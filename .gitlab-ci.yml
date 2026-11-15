@@ -44,6 +44,7 @@ inspect-own-namespaces:
   allow_failure: true
   script:
     - for area in staging prod; do kubectl get pods,deployments,jobs -n "$TEAM-$area"; done
+    - kubectl get pods,svc -n "$TEAM-platform"
     - kubectl get pods,jobs -n "$TEAM-jobs"
 # Build success establishes a deployable image, not a working model or passing SLO.
 # Add reviewed model packaging, staging acceptance, and manually approved production
