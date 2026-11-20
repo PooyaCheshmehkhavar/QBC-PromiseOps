@@ -150,11 +150,6 @@ inspect-own-namespaces:
     INSPECT_RESOURCES: "pods,deployments,jobs"
     INSPECT_NAMESPACE: ""
   script:
-    - if [ -n "$INSPECT_NAMESPACE" ]; then
-        kubectl get "$INSPECT_RESOURCES" -n "$INSPECT_NAMESPACE";
-      else
-        for area in staging prod; do kubectl get pods,deployments,jobs -n "$TEAM-$area"; done
-        kubectl get pods,deployments,jobs -n "$TEAM-jobs"
-      fi
+    - if [ -n "$INSPECT_NAMESPACE" ]; then kubectl get "$INSPECT_RESOURCES" -n "$INSPECT_NAMESPACE"; else for area in staging prod; do kubectl get pods,deployments,jobs -n "$TEAM-$area"; done; kubectl get pods,deployments,jobs -n "$TEAM-jobs"; fi
 # prepare-release verifies the human-approved bundle, then the image build bakes it
 # in and carries its digest through staging smoke and a manually approved prod promotion.
