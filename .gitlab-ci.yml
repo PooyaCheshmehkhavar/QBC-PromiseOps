@@ -111,6 +111,8 @@ sync-dags:
   resource_group: dags-sync
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - dags/**/*
   variables:
     DAGS_CONFIGMAP: "team-dags"
     DAGS_NAMESPACE: "g03-platform"
@@ -142,8 +144,17 @@ inspect-own-namespaces:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
   allow_failure: true
+  variables:
+    # Set on manual trigger: comma-separated resource types and namespace to inspect.
+    # Examples: INSPECT_RESOURCES="pods,svc,configmap" INSPECT_NAMESPACE="g03-platform"
+    INSPECT_RESOURCES: "pods,deployments,jobs"
+    INSPECT_NAMESPACE: ""
   script:
-    - for area in staging prod; do kubectl get pods,deployments,jobs -n "$TEAM-$area"; done
-    - kubectl get pods,deployments,jobs -n "$TEAM-jobs"
+    - if [ -n "$INSPECT_NAMESPACE" ]; then
+        kubectl get "$INSPECT_RESOURCES" -n "$INSPECT_NAMESPACE";
+      else
+        for area in staging prod; do kubectl get pods,deployments,jobs -n "$TEAM-$area"; done
+        kubectl get pods,deployments,jobs -n "$TEAM-jobs"
+      fi
 # prepare-release verifies the human-approved bundle, then the image build bakes it
 # in and carries its digest through staging smoke and a manually approved prod promotion.
