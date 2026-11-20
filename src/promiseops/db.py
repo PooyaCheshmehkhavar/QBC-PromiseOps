@@ -20,6 +20,27 @@ SCHEMA_VERSION = 4
 _SCHEMA_LOCK_KEY = 0x50524F4D_53434845  # "PROMSCHE"
 
 
+class SchemaNotReady(RuntimeError):
+    """The worker image and database migration are not ready to run together."""
+
+
+def require_schema(connection: psycopg.Connection) -> None:
+    """Read-only preflight; a worker must never apply a production migration implicitly."""
+    required = ("schema_version", "ingest_batches", "customers", "sellers", "products", "orders",
+                "order_items", "order_payments", "outcomes", "predictions", "prediction_snapshots",
+                "monitoring_decisions")
+    missing = [name for name, relation in connection.execute(
+        "SELECT name, to_regclass('promiseops.' || name) FROM unnest(%s::text[]) AS name", (list(required),))
+        if relation is None]
+    if missing:
+        raise SchemaNotReady(f"Missing promiseops tables: {', '.join(missing)}; deploy owner must run "
+                             "the reviewed promiseops db-init migration before enabling workers")
+    version = connection.execute("SELECT max(version) FROM promiseops.schema_version").fetchone()[0]
+    if version != SCHEMA_VERSION:
+        raise SchemaNotReady(f"Database schema version {version} does not match worker {SCHEMA_VERSION}; "
+                             "coordinate the reviewed migration/image; no migration was attempted")
+
+
 def connect(url: str | None = None, *, connect_timeout: int | None = None,
             statement_timeout_ms: int | None = None) -> psycopg.Connection:
     """Open an autocommit connection; transactions are opened explicitly with ``conn.transaction()``.

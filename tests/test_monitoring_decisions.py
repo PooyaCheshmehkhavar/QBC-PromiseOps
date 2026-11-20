@@ -36,6 +36,10 @@ class _Client:
         self.events.append(("create_run",))
         return SimpleNamespace(info=SimpleNamespace(run_id="run-1"))
 
+    def log_param(self, run_id, key, value):
+        # Source metadata does not change the decision publication ordering under test.
+        assert (key, value) == ("prediction_history_source", "none")
+
     def set_terminated(self, run_id, status="FINISHED"):
         self.events.append(("terminated", status))
         if self.terminate_error is not None:
@@ -57,7 +61,7 @@ def events(monkeypatch, tmp_path):
     """run_monitor_train with MLflow, the bundle, the report and training faked; returns the event log."""
     seen = []
     monkeypatch.setattr(monitor_train.tracking, "ensure_experiment", lambda client, name: "experiment-1")
-    monkeypatch.setattr(monitor_train.bundle, "copy_bundle", lambda source, target: "incumbent")
+    monkeypatch.setattr(monitor_train.bundle, "copy_bundle", lambda source, target: SimpleNamespace(reference=None))
     monkeypatch.setattr(monitor_train, "assess", lambda *args, **kwargs: _record(retrain_recommended=False))
     monkeypatch.setattr(monitor_train, "persist_record", lambda client, run_id, record: seen.append(("persist",)))
     monkeypatch.setattr(monitor_train.training, "close_failed",

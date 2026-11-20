@@ -1,12 +1,12 @@
 """Ingestion DAG: fetch the feed from the company gateway and run the idempotent CLI.
 
-Daily schedule; each run ingests every entry published by its ``as_of``
-(the ``as_of`` param, default the data interval end). ``promiseops ingest-feed``
+Daily schedule; each run ingests every entry published by its company ``as_of``
+(explicit param or promiseops_company_as_of Variable; never the scheduler clock). ``promiseops ingest-feed``
 replays already-committed batches as no-ops, so the full re-ingest is safe and
 keeps every run self-contained.
 
-# ponytail: full re-ingest + full re-download each run; switch to incremental
-# state when the dataset or the gateway makes it worth the complexity.
+Download and ingestion share one task's temporary directory, so task executors
+never exchange machine-local filesystem paths through XCom.
 """
 
 from __future__ import annotations
@@ -35,31 +35,33 @@ INGESTED_ASSET = Asset("promiseops://feed/ingested")
             None,
             type=["null", "string"],
             format="date-time",
-            description="replay cutoff; default: the run's data interval end",
+            description="Company cutoff; default: Variable promiseops_company_as_of (never wall clock)",
         )
     },
     tags=["promiseops", "ingestion"],
 )
 def ingest_feed():
-    @task(retries=2, retry_delay=timedelta(minutes=2))
-    def download_feed(**context):
-        as_of = context["params"].get("as_of") or context["data_interval_end"].isoformat()
-        dest = Path(tempfile.mkdtemp(prefix="promiseops-feed-"))
-        gateway.fetch_feed(as_of, dest)
-        return {"as_of": as_of, "dir": str(dest)}
+    @task
+    def resolve_feed(**context):
+        return {"as_of": gateway.ingestion_as_of(context["params"])}
 
-    @task(retries=0, outlets=[INGESTED_ASSET])
-    def ingest(ref: dict):
-        result = gateway.run_cli(["ingest-feed", ref["dir"], "--as-of", ref["as_of"]])
+    @task(retries=2, retry_delay=timedelta(minutes=2), outlets=[INGESTED_ASSET])
+    def ingest(ref: dict, **context):
+        # Download and consume in ONE task: separate Airflow workers do not share /tmp.
+        with tempfile.TemporaryDirectory(prefix="promiseops-feed-") as folder:
+            gateway.fetch_feed(ref["as_of"], Path(folder))
+            result = gateway.run_cli(["ingest-feed", folder, "--as-of", ref["as_of"]])
         if result.returncode == 3:
             # Exit 3 = a batch was rejected (corrupted data): retrying cannot help.
             raise AirflowFailException("ingest-feed rejected a batch; payload quarantined in the database")
         if result.returncode != 0:
             raise AirflowException(f"ingest-feed failed (exit {result.returncode}): {result.stderr[-1000:]}")
         receipts = [json.loads(line) for line in result.stdout.splitlines() if line]
+        if context.get("outlet_events") is not None:
+            context["outlet_events"][INGESTED_ASSET].extra = {"as_of": ref["as_of"]}
         return {"as_of": ref["as_of"], "receipts": receipts}
 
-    ingest(download_feed())
+    ingest(resolve_feed())
 
 
 ingest_feed_dag = ingest_feed()

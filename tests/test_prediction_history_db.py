@@ -31,6 +31,10 @@ def test_snapshots_roundtrip_and_retry_do_not_change_observed_inputs(trained_rel
     for name, value in expected.items():
         assert rows[0][name] == value
     assert rows[0]["risk_probability"] == first.json()["risk_probability"]
+    assert prediction_history.export_history(connection, model_version=loaded.manifest.model_version, as_of=AS_OF,
+                                               artifact_sha256=loaded.manifest.artifact_sha256) == rows
+    assert prediction_history.export_history(connection, model_version=loaded.manifest.model_version, as_of=AS_OF,
+                                               artifact_sha256="f" * 64) == []
     # A restart/retry returns the old response and cannot create another snapshot.
     assert predict(client_for(monkeypatch, release), oid).json() == first.json()
     assert connection.execute("SELECT count(*) FROM promiseops.prediction_snapshots").fetchone()[0] == 1

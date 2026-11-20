@@ -53,7 +53,7 @@ python -m promiseops.worker --mode monitor-train \
   --as-of 2018-06-30T00:00:00Z
 ```
 
-بدون فایل snapshot، متغیر history را تنظیم نکنید: گزارش `no_prediction_history` ثبت می‌شود و آموزشی انجام نمی‌شود. تاریخ‌های train/validation باید با سیاست آموزش مجدد انتخاب شوند؛ این مثال فقط شکل اجرای worker را نشان می‌دهد.
+بدون فایل snapshot، متغیر history را تنظیم نکنید: worker از `prediction_snapshots` در PostgreSQL برای نسخه و checksum دقیق incumbent و تا `as_of` خروجی می‌گیرد. اگر snapshot ثبت‌شده‌ای نباشد، گزارش `no_prediction_history` ثبت می‌شود و آموزشی انجام نمی‌شود. فایل صریح همچنان اولویت دارد. خروجی استفاده‌شده با checksum در MLflow ذخیره و بازخوانی می‌شود؛ هیچ پیش‌بینی قدیمی دوباره ساخته یا backdate نمی‌شود. تاریخ‌های train/validation باید با سیاست آموزش مجدد انتخاب شوند؛ این مثال فقط شکل اجرای worker را نشان می‌دهد.
 
 ## بررسی
 

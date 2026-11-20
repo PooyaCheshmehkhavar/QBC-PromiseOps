@@ -114,11 +114,32 @@ def load_champion(incumbent: Path, workdir: Path) -> IncumbentChampion:
     version = copied.manifest.model_version
     if copied.lineage is None:
         return IncumbentChampion(None, version, f"baseline: incumbent {version} has no model record")
+    record.ModelRecord(manifest=copied.manifest, lineage=copied.lineage)
     if tuple(copied.manifest.feature_names) not in (FEATURE_NAMES, EXTENDED_FEATURE_NAMES):
         raise TrainingError(f"incumbent {version} was trained on other features than the current code; "
                             f"it cannot be scored on the same validation rows")
     return IncumbentChampion(model.Champion(model_version=version, model=copied.model), version,
                              f"incumbent: {version}", copied)
+
+
+def validate_champion_cutoffs(incumbent: IncumbentChampion, cutoffs: cohorts.Cutoffs) -> None:
+    """Reject backdated comparisons before fitting; an auditable baseline needs no dates.
+
+    The validation window is (train_end, validation_end]. A champion trained past
+    its start has already trained on the comparison period. A later selection
+    window or source snapshot also must not be imported into an earlier replay.
+    Equal cutoffs remain valid for a repeat comparison on the documented cohort.
+    """
+    if incumbent.loaded is None:
+        return
+    lineage = incumbent.loaded.lineage
+    for name in ("train_end", "validation_end", "as_of"):
+        if getattr(lineage, name) > getattr(cutoffs, name):
+            raise TrainingError(
+                f"incumbent {incumbent.incumbent_model_version} {name}="
+                f"{getattr(lineage, name).isoformat()} is later than requested "
+                f"{name}={getattr(cutoffs, name).isoformat()}; backdated champion comparison refused. "
+                "Choose and document compatible replay cutoffs; do not discard the champion or lower gates.")
 
 
 def build_lineage(candidate: model.Candidate, decision: model.GateDecision, *, source_commit: str,
@@ -184,6 +205,11 @@ def _train_in_run(connection: psycopg.Connection, client: Any, settings: Trainin
     incumbent = load_champion(settings.incumbent, workdir)
     client.set_tag(run_id, TAG_INCUMBENT, incumbent.incumbent_model_version)
     client.set_tag(run_id, TAG_CHAMPION_SOURCE, incumbent.source)
+    for name in ("train_end", "validation_end", "as_of"):
+        client.log_param(run_id, f"requested.{name}", getattr(cutoffs, name).isoformat())
+        if incumbent.loaded is not None:
+            client.log_param(run_id, f"champion.{name}", getattr(incumbent.loaded.lineage, name).isoformat())
+    validate_champion_cutoffs(incumbent, cutoffs)
 
     candidate = model.train_candidate(connection, train_end=cutoffs.train_end,
                                       validation_end=cutoffs.validation_end, as_of=cutoffs.as_of, include_history=True)

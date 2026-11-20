@@ -1,0 +1,24 @@
+{
+  "source_commit": "7125ff67b5c0aaee511dcbf02a88d78483d841e1",
+  "focused_passed": 44,
+  "full_passed": 604,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 1,
+  "lint": "full native Linux ruff passed",
+  "local_mlflow_run_id": "f58e45ffb6de486db12e5517c794a343",
+  "database": "disposable promiseops_test",
+  "dataset_kind": "synthetic_software_tests",
+  "group_airflow_acceptance": false,
+  "live_model_retrained": false,
+  "production_deployed": false,
+  "release_build_blocker": {
+    "worker_image": "not built",
+    "job_id": 3690,
+    "current_user_access_level": 30,
+    "pipeline_id": 1038,
+    "error": "RELEASE_BUNDLE_URL is not set",
+    "configuration_owner_role": "Maintainer"
+  },
+  "junit_sha256": "5d21ea2fcf158a6a9314ac2a57a53bccc5fcc7eb46de3c1b1d7da9f3c2b6dd07"
+}

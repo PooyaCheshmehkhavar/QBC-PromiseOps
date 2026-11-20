@@ -12,6 +12,8 @@ Configuration (Airflow Variables, never in Git):
     promiseops_database_url   own-team PostgreSQL for the promiseops CLI
     promiseops_worker_image   digest-pinned worker image for POST /training
     promiseops_worker_commit  40-hex commit the worker image was built from
+    promiseops_company_as_of  explicit company-time replay cutoff for scheduled ingestion
+    promiseops_training_cutoffs  JSON with reviewed train_end and validation_end
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import urllib.error
 import urllib.parse
@@ -32,6 +35,8 @@ VARIABLE_FEED_KEY = "promiseops_feed_key"
 VARIABLE_DATABASE_URL = "promiseops_database_url"
 VARIABLE_WORKER_IMAGE = "promiseops_worker_image"
 VARIABLE_WORKER_COMMIT = "promiseops_worker_commit"
+VARIABLE_COMPANY_AS_OF = "promiseops_company_as_of"
+VARIABLE_TRAINING_CUTOFFS = "promiseops_training_cutoffs"
 
 
 class GatewayError(RuntimeError):
@@ -66,10 +71,58 @@ def validate_cutoffs(*, train_end: str, validation_end: str, as_of: str) -> None
 
 
 def _parse_instant(value: str) -> datetime:
+    if not isinstance(value, str):
+        raise TypeError("company cutoff must be an aware ISO timestamp string")
     parsed = datetime.fromisoformat(value)
     if parsed.tzinfo is None:
         raise ValueError(f"{value!r}: timezone-aware timestamp required")
     return parsed
+
+
+def ingestion_as_of(params: Mapping) -> str:
+    """Company replay time is explicit configuration, never the scheduler wall clock."""
+    value = params.get("as_of") or variable(VARIABLE_COMPANY_AS_OF)
+    _parse_instant(value)
+    return value
+
+
+def event_as_of(events) -> str:
+    """Queued ingestion events can be coalesced; use their latest declared company cutoff."""
+    values = []
+    for event in events:
+        if not isinstance(event.extra, Mapping) or not event.extra.get("as_of"):
+            raise ValueError("Ingestion event has no company as_of metadata; rerun the updated ingestion DAG")
+        values.append(event.extra["as_of"])
+    if not values:
+        raise ValueError("No ingestion event with company as_of; supply an explicit replay cutoff")
+    return max(values, key=_parse_instant)
+
+
+def training_cutoffs(params: Mapping, as_of: str) -> dict:
+    """Use a reviewed split from params or one nonsecret JSON Airflow Variable."""
+    plan = {}
+    if not all(params.get(name) for name in ("train_end", "validation_end")):
+        try:
+            plan = json.loads(variable(VARIABLE_TRAINING_CUTOFFS))
+        except (KeyError, ValueError, TypeError):
+            raise ValueError(f"Set train_end/validation_end or JSON Variable {VARIABLE_TRAINING_CUTOFFS}") from None
+        if not isinstance(plan, dict) or set(plan) != {"train_end", "validation_end"}:
+            raise ValueError("training cutoff Variable must contain exactly train_end and validation_end")
+    cutoffs = {name: params.get(name) or plan[name] for name in ("train_end", "validation_end")}
+    cutoffs["as_of"] = as_of
+    validate_cutoffs(**cutoffs)
+    return cutoffs
+
+
+def worker_reference(params: Mapping) -> dict:
+    """Resolve once per run; retrying submission must not pick up changed Variables."""
+    image = params.get("image") or variable(VARIABLE_WORKER_IMAGE)
+    commit = params.get("source_commit") or variable(VARIABLE_WORKER_COMMIT)
+    if not isinstance(image, str) or not re.fullmatch(r"[^\s@]+@sha256:[0-9a-f]{64}", image):
+        raise ValueError("Worker image must be pinned by a full sha256 digest")
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("Worker source_commit must be 40 lowercase hexadecimal characters")
+    return {"image": image, "source_commit": commit}
 
 
 def _config() -> tuple[str, str]:
