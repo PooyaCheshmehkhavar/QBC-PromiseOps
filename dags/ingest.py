@@ -1,9 +1,13 @@
-"""Ingestion DAG: fetch the feed from the company gateway and run the idempotent CLI.
+"""Ingestion DAG: fetch the feed from the company gateway (or the course feed package) and run the idempotent CLI.
 
 Daily schedule; each run ingests every entry published by its company ``as_of``
 (explicit param or promiseops_company_as_of Variable; never the scheduler clock). ``promiseops ingest-feed``
 replays already-committed batches as no-ops, so the full re-ingest is safe and
 keeps every run self-contained.
+
+Alternative source: the ``feed_zip_url`` param downloads and unzips the course
+feed package (student-company-feed.zip, same manifest layout as ``GET /feed``)
+into the same temporary directory — no gateway Variables needed for data.
 
 Download and ingestion share one task's temporary directory, so task executors
 never exchange machine-local filesystem paths through XCom.
@@ -36,7 +40,12 @@ INGESTED_ASSET = Asset("promiseops://feed/ingested")
             type=["null", "string"],
             format="date-time",
             description="Company cutoff; default: Variable promiseops_company_as_of (never wall clock)",
-        )
+        ),
+        "feed_zip_url": Param(
+            None,
+            type=["null", "string"],
+            description="Course feed package URL (http:// or file://); overrides the gateway",
+        ),
     },
     tags=["promiseops", "ingestion"],
 )
@@ -48,8 +57,12 @@ def ingest_feed():
     @task(retries=2, retry_delay=timedelta(minutes=2), outlets=[INGESTED_ASSET])
     def ingest(ref: dict, **context):
         # Download and consume in ONE task: separate Airflow workers do not share /tmp.
+        zip_url = (context.get("params") or {}).get("feed_zip_url")
         with tempfile.TemporaryDirectory(prefix="promiseops-feed-") as folder:
-            gateway.fetch_feed(ref["as_of"], Path(folder))
+            if zip_url:
+                gateway.fetch_feed_package(zip_url, Path(folder))
+            else:
+                gateway.fetch_feed(ref["as_of"], Path(folder))
             result = gateway.run_cli(["ingest-feed", folder, "--as-of", ref["as_of"]])
         if result.returncode == 3:
             # Exit 3 = a batch was rejected (corrupted data): retrying cannot help.

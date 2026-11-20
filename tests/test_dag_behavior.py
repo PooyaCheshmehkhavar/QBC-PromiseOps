@@ -186,6 +186,22 @@ def test_scheduler_never_fits_the_model():
             assert forbidden not in source, f"{name} must not {forbidden} in the scheduler"
 
 
+def test_ingest_task_uses_feed_package_when_url_param_is_set(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(gateway, "fetch_feed",
+                        lambda *args: calls.append("gateway-fetch") or (_ for _ in ()).throw(AssertionError("gateway fetch used")))
+    package_zip = tmp_path / "feed.zip"
+    import zipfile
+    with zipfile.ZipFile(package_zip, "w") as archive:
+        archive.writestr("manifest.json", '{"releases": []}')
+    monkeypatch.setattr(gateway, "fetch_feed_package", lambda url, dest: zipfile.ZipFile(package_zip).extractall(dest))
+    monkeypatch.setattr(gateway, "run_cli", lambda args: SimpleNamespace(
+        returncode=0, stdout="", stderr=""))
+    node = _task("promiseops_ingest_feed", "ingest")
+    node.fn({"as_of": "2018-01-01T00:00:00Z"}, params={"feed_zip_url": "https://example/feed.zip"})
+    assert calls == []
+
+
 def test_ingest_task_zero_exit_returns_receipts(monkeypatch):
     monkeypatch.setattr(gateway, "fetch_feed", lambda *args: None)
     receipt = {"batch_id": "orders-1", "status": "committed"}
