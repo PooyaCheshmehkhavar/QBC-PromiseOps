@@ -173,17 +173,23 @@ def fetch_feed(as_of: str, dest: str | Path, *, url: str | None = None, key: str
     return dest
 
 
-def fetch_feed_package(url: str, dest: str | Path) -> Path:
+def fetch_feed_package(url: str, dest: str | Path, *, token: str | None = None) -> Path:
     """Download and unzip the course feed package (student-company-feed.zip) into ``dest``.
 
     The package is the same data as ``GET /feed``: a ``manifest.json`` next to the batch
     files, accepted by promiseops.feed.load_index (docs/promiseops_gateway.py, "releases").
     urllib also accepts ``file://`` URLs, so a pre-staged local copy works without the network.
+    An access token is optional (env ``GITLAB_TOKEN``): private GitLab packages download
+    only with ``PRIVATE-TOKEN``; a public package needs none.
     """
     import io
+    import os
     import zipfile
 
     request = urllib.request.Request(url)
+    token = token or os.environ.get("GITLAB_TOKEN")
+    if token:
+        request.add_header("PRIVATE-TOKEN", token)
     with urllib.request.urlopen(request, timeout=300) as response:
         zipfile.ZipFile(io.BytesIO(response.read())).extractall(dest)
     return Path(dest)
