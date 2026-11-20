@@ -1,0 +1,355 @@
+{
+  "folds": [
+    {
+      "name": "earlier",
+      "cutoffs": {
+        "train_end": "2017-10-31T23:59:59Z",
+        "validation_end": "2017-12-31T23:59:59Z",
+        "as_of": "2018-02-28T23:59:59Z"
+      },
+      "dataset_identity": "receipts-sha256:4cb1cb0846304701f950bb2a200a69453b3493943b1fcf5fb5c8b564e196a5c8",
+      "train": {
+        "n": 28203,
+        "late": 916,
+        "prevalence": 0.0325,
+        "cohort_sha256": "efc9fb5ca3dda2c6a2c3a27857343ff49d1a07ee0df9bbe8318917a67a10e28f",
+        "approved_from": "2016-10-04T12:43:32+00:00",
+        "approved_to": "2017-10-23T13:35:25+00:00"
+      },
+      "validation": {
+        "n": 12797,
+        "late": 1287,
+        "prevalence": 0.1006,
+        "cohort_sha256": "6a8ece8df387ec711a29e8564a5bba7ca48e4dd5cf5cb6030afb956e3d90a734",
+        "approved_from": "2017-11-01T00:06:03+00:00",
+        "approved_to": "2017-12-31T23:27:24+00:00"
+      },
+      "reference": {
+        "n": 12797,
+        "prevalence": 0.10057044619832774,
+        "k": 1280,
+        "recall_at_10": 0.17404817404817405,
+        "precision_at_10": 0.175,
+        "pr_auc": 0.1464955237455504,
+        "brier": 0.0942830736608987
+      },
+      "results": [
+        {
+          "mode": "frozen",
+          "approach": "logistic_regression",
+          "validation": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.19036519036519037,
+            "precision_at_10": 0.19140625,
+            "pr_auc": 0.15819304445859983,
+            "brier": 0.09550725250910888
+          },
+          "gate_vs_engineered_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.1904 vs champion 0.1740 (must not decrease)",
+              "pass: PR-AUC candidate 0.1582 vs champion 0.1465 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0955 vs champion 0.0943 (may increase by at most 0.005)"
+            ]
+          },
+          "training_features_invariant_to_future_labels": true
+        },
+        {
+          "mode": "frozen",
+          "approach": "hist_gradient_boosting",
+          "validation": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.12276612276612277,
+            "precision_at_10": 0.1234375,
+            "pr_auc": 0.11183405169663849,
+            "brier": 0.1004404100361257
+          },
+          "gate_vs_engineered_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1228 vs champion 0.1740 (must not decrease)",
+              "FAIL: PR-AUC candidate 0.1118 vs champion 0.1465 (may decrease by at most 0.02)",
+              "FAIL: Brier candidate 0.1004 vs champion 0.0943 (may increase by at most 0.005)"
+            ]
+          },
+          "training_features_invariant_to_future_labels": true
+        },
+        {
+          "mode": "rolling",
+          "approach": "logistic_regression",
+          "validation": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.1895881895881896,
+            "precision_at_10": 0.190625,
+            "pr_auc": 0.15625113040936525,
+            "brier": 0.09584896503492576
+          },
+          "gate_vs_engineered_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.1896 vs champion 0.1740 (must not decrease)",
+              "pass: PR-AUC candidate 0.1563 vs champion 0.1465 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0958 vs champion 0.0943 (may increase by at most 0.005)"
+            ]
+          },
+          "training_features_invariant_to_future_labels": true
+        },
+        {
+          "mode": "rolling",
+          "approach": "hist_gradient_boosting",
+          "validation": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.1414141414141414,
+            "precision_at_10": 0.1421875,
+            "pr_auc": 0.12647415343310842,
+            "brier": 0.10043810553098324
+          },
+          "gate_vs_engineered_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1414 vs champion 0.1740 (must not decrease)",
+              "FAIL: PR-AUC candidate 0.1265 vs champion 0.1465 (may decrease by at most 0.02)",
+              "FAIL: Brier candidate 0.1004 vs champion 0.0943 (may increase by at most 0.005)"
+            ]
+          },
+          "training_features_invariant_to_future_labels": true
+        }
+      ]
+    },
+    {
+      "name": "current",
+      "cutoffs": {
+        "train_end": "2017-12-31T23:59:59Z",
+        "validation_end": "2018-02-28T23:59:59Z",
+        "as_of": "2018-04-30T00:00:00Z"
+      },
+      "dataset_identity": "receipts-sha256:7d1168ded2ab113e1ff7dc0906fed381658c78b419ea9f9b5f777c14e69b49df",
+      "train": {
+        "n": 39837,
+        "late": 1556,
+        "prevalence": 0.0391,
+        "cohort_sha256": "42cff1df1f2c155621c2afb9d75a827c81509df32240da23ee97d0f8e7574349",
+        "approved_from": "2016-10-04T12:43:32+00:00",
+        "approved_to": "2017-12-22T04:39:31+00:00"
+      },
+      "validation": {
+        "n": 13377,
+        "late": 1165,
+        "prevalence": 0.0871,
+        "cohort_sha256": "56fff7738c417877f981d271f884e5b8f7b62a2daee69fd3629cd44d07ac08d2",
+        "approved_from": "2018-01-01T00:26:35+00:00",
+        "approved_to": "2018-02-28T23:55:58+00:00"
+      },
+      "reference": {
+        "n": 13377,
+        "prevalence": 0.08708978096733198,
+        "k": 1338,
+        "recall_at_10": 0.248068669527897,
+        "precision_at_10": 0.21599402092675635,
+        "pr_auc": 0.1665094903868585,
+        "brier": 0.0801804344814786
+      },
+      "results": [
+        {
+          "mode": "frozen",
+          "approach": "logistic_regression",
+          "validation": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.28068669527896994,
+            "precision_at_10": 0.24439461883408073,
+            "pr_auc": 0.1889155547938317,
+            "brier": 0.0802316991631956
+          },
+          "gate_vs_engineered_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.2807 vs champion 0.2481 (must not decrease)",
+              "pass: PR-AUC candidate 0.1889 vs champion 0.1665 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0802 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "training_features_invariant_to_future_labels": true
+        },
+        {
+          "mode": "frozen",
+          "approach": "hist_gradient_boosting",
+          "validation": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.13390557939914163,
+            "precision_at_10": 0.11659192825112108,
+            "pr_auc": 0.10815977318959824,
+            "brier": 0.08686530455644022
+          },
+          "gate_vs_engineered_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1339 vs champion 0.2481 (must not decrease)",
+              "FAIL: PR-AUC candidate 0.1082 vs champion 0.1665 (may decrease by at most 0.02)",
+              "FAIL: Brier candidate 0.0869 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "training_features_invariant_to_future_labels": true
+        },
+        {
+          "mode": "rolling",
+          "approach": "logistic_regression",
+          "validation": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.1905579399141631,
+            "precision_at_10": 0.16591928251121077,
+            "pr_auc": 0.13475031472086296,
+            "brier": 0.08206770725574347
+          },
+          "gate_vs_engineered_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1906 vs champion 0.2481 (must not decrease)",
+              "FAIL: PR-AUC candidate 0.1348 vs champion 0.1665 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0821 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "training_features_invariant_to_future_labels": true
+        },
+        {
+          "mode": "rolling",
+          "approach": "hist_gradient_boosting",
+          "validation": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.14678111587982834,
+            "precision_at_10": 0.12780269058295965,
+            "pr_auc": 0.11740876470601634,
+            "brier": 0.08684408696493989
+          },
+          "gate_vs_engineered_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1468 vs champion 0.2481 (must not decrease)",
+              "FAIL: PR-AUC candidate 0.1174 vs champion 0.1665 (may decrease by at most 0.02)",
+              "FAIL: Brier candidate 0.0868 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "training_features_invariant_to_future_labels": true
+        }
+      ]
+    }
+  ],
+  "dataset_kind": "real_olist",
+  "test_used": false,
+  "registry_changed": false,
+  "software_versions": {
+    "python": "3.12.16",
+    "scikit-learn": "1.9.0",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "joblib": "1.6.0",
+    "pydantic": "2.13.5",
+    "mlflow": "3.17.2"
+  },
+  "limitations": [
+    "Rolling validation uses earlier available validation outcomes as operational state, never to refit the model.",
+    "Historical replay uses outcome knowledge times; batch release is a separate clock per CONTRACTS.",
+    "Repeated validation use and overlapping folds do not establish unbiased final-test performance."
+  ],
+  "plan": {
+    "base_commit": "d78101d6ef4ac5c383f19b65fc3b6c268d5effb9",
+    "source_sha256": {
+      "__init__.py": "bbff3b16b48b1e4036112900d2b4ae839bdc47823e9e0c01f7dcf088483b08ba",
+      "api.py": "8cab17482287bff4b335d0955eeeef8adf6a33afedb089436eac86c3ec0ef134",
+      "approaches.py": "f8dc84bac7a20c9d7a0ce1a0e09414b365e59d3cc32092c35d339949d85aaf42",
+      "bundle.py": "652232b9d152e417a2270abf14e0cc50f20e9895f9f6f42140f035dc6e19bad9",
+      "cli.py": "354bae82bbd8aa42a0a8cd105cf67e44edb53f5d641356eb5a108d383e9cb866",
+      "cohorts.py": "5aeb46b3b4bb8f68d9eb2ecfc9eebc56bddc5c04448d52f8f3eccb3ed5996d25",
+      "contracts.py": "cd482d36910ed9b2a06bb82ebfa8b6b07aacf4e8e5f210e1be447c6dde9bf4b0",
+      "data.py": "977ab354effc6b07d6c89b672b7d1ae60492b57633174dd4128f30000c2d6e69",
+      "db.py": "e2f83d6020246ead4654d17f7c9cc3f8e02a480b5d80b0f42905afb7a7ee3d0e",
+      "diagnostics.py": "6715cd57d7edbf89fbafba00a25e0ef5b2f50d0f1cf310e07a86fd83caabf79d",
+      "drift.py": "52eda9a70f0768b63f6d0a4633e10f037936fd90d50aa667211b04d248ba80e2",
+      "evaluation.py": "2971e1bb7cebb1d34e650d1974de88ea7944875690c516846ca10de6750586a3",
+      "experiment_log.py": "8fc402ce7797caf8a912aa94abe5d433fff5c6bccd78f05b2ee166c31e0623a3",
+      "feature_study.py": "77762d37d800108bca5c02435c20d8520a40f24df38b67e83d65303cda832a55",
+      "features.py": "2f23572b40aed14a87eed9add70b90142940c289cd49c8702ae66ca61a6e6883",
+      "feed.py": "4fa71b9cbb877e45db75a3c1131ea7ba69c5dcb8ad71625d14313a75d5d29898",
+      "gates.py": "f19f3a5a12dedebd474f4c282ab0413f041529f680aa5f708c800b5847912125",
+      "history_features.py": "30e6b745164968d3d66f340f253d826221ef90d4455881f89b22639453a107a4",
+      "history_study.py": "34ec5539d5c67f6dde0cc16c03b31a5735622adb39365b61dd361659ca7d069b",
+      "maturity.py": "1dfac03591153f2b58d2e4a14d70aeb5ac2e87ffe79c59197ecc8f738b9fac76",
+      "metrics.py": "86c2d55fadcadc9fbf03d1304651775b48f20d34fb70563274899dfb1d348404",
+      "model.py": "322944a43461cce35bfb398e6608765b0fc8940a73248d690a3f88ff169e2a08",
+      "monitor.py": "782c719b57ab0f25ed60419d098fc64b28f8a1d1c710d83455740a0ed98cced2",
+      "monitor_train.py": "c69a8f277aa3dfc9be44926d154f3b66666b71aef03e0816154516623dd663ee",
+      "record.py": "231ffdd296d8804a43870bff76151130d4cda463da17a20bc4e01e14284ead35",
+      "registry.py": "12b91f0f705bd088fb7f0e4e57eadf422c4f064a631495e3c780cc9f4ca02074",
+      "tracking.py": "4953bf454a8033722b3b31de4edb17dc0db46601a1ea87c1c15601244709017c",
+      "training.py": "fdad05633c4c65ef86d253ec0da03dd5cc7c7840035afdd7470620e559c6016c",
+      "validation.py": "9ac2a18ff8627d6ac0b047ecd7776b74f47b5c7c59f641f5b8e46df3a19d7844",
+      "verification.py": "e5d6094bd7b9dd0f303719663233086dfddec6228dfa03be2d4310dcf336c560",
+      "worker.py": "72d98b85793c72b160cb407be281c793dd87f1201f4428c91e0d2d94cb184669"
+    },
+    "folds": [
+      [
+        "earlier",
+        "2017-10-31T23:59:59Z",
+        "2017-12-31T23:59:59Z",
+        "2018-02-28T23:59:59Z"
+      ],
+      [
+        "current",
+        "2017-12-31T23:59:59Z",
+        "2018-02-28T23:59:59Z",
+        "2018-04-30T00:00:00Z"
+      ]
+    ],
+    "seed": 0,
+    "smoothing": 20,
+    "cold_start_prior": 0.05,
+    "recent_days": 30,
+    "workload_days": 7,
+    "modes": [
+      "frozen",
+      "rolling"
+    ],
+    "models": [
+      "logistic_regression",
+      "hist_gradient_boosting"
+    ],
+    "test_used": false,
+    "event_boundary": "label_available_at strictly less than approval; no future label means",
+    "history_columns": [
+      "history_global_count",
+      "history_global_rate",
+      "history_global_recent_count",
+      "history_global_recent_rate",
+      "history_seller_count",
+      "history_seller_rate",
+      "history_seller_recent_count",
+      "history_seller_recent_rate",
+      "history_customer_state_count",
+      "history_customer_state_rate",
+      "history_customer_state_recent_count",
+      "history_customer_state_recent_rate",
+      "history_route_count",
+      "history_route_rate",
+      "history_route_recent_count",
+      "history_route_recent_rate",
+      "seller_orders_7d"
+    ],
+    "selection": "report all variants; no automatic registration"
+  },
+  "mlflow_run_id": "bffcc285114e47779ef4c2dbb5fe9c38"
+}

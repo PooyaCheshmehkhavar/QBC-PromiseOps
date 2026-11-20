@@ -4,7 +4,7 @@
       "additionalProperties": false,
       "properties": {
         "customer_id": {
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
           "title": "Customer Id",
           "type": "string"
         },
@@ -25,7 +25,7 @@
       "additionalProperties": false,
       "properties": {
         "order_id": {
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
           "title": "Order Id",
           "type": "string"
         },
@@ -35,12 +35,12 @@
           "type": "integer"
         },
         "product_id": {
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
           "title": "Product Id",
           "type": "string"
         },
         "seller_id": {
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
           "title": "Seller Id",
           "type": "string"
         },
@@ -72,12 +72,12 @@
       "additionalProperties": false,
       "properties": {
         "order_id": {
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
           "title": "Order Id",
           "type": "string"
         },
         "customer_id": {
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
           "title": "Customer Id",
           "type": "string"
         },
@@ -105,7 +105,7 @@
       "additionalProperties": false,
       "properties": {
         "order_id": {
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
           "title": "Order Id",
           "type": "string"
         },
@@ -132,7 +132,7 @@
       "additionalProperties": false,
       "properties": {
         "order_id": {
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
           "title": "Order Id",
           "type": "string"
         },
@@ -174,7 +174,7 @@
       "additionalProperties": false,
       "properties": {
         "product_id": {
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
           "title": "Product Id",
           "type": "string"
         },
@@ -203,7 +203,7 @@
       "additionalProperties": false,
       "properties": {
         "seller_id": {
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
           "title": "Seller Id",
           "type": "string"
         },
@@ -230,7 +230,7 @@
       "type": "string"
     },
     "batch_id": {
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
       "title": "Batch Id",
       "type": "string"
     },

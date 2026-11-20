@@ -1,0 +1,3 @@
+🏃 View run test-logistic_regression-52d3211cb171 at: http://127.0.0.1:5000/#/experiments/2/runs/384758397cff47fdadc6ac9523224dd2
+🧪 View experiment at: http://127.0.0.1:5000/#/experiments/2
+{"baseline_recall_at_10": 0.10112359550561797, "brier": 0.03939312361513863, "mlflow_run_id": "384758397cff47fdadc6ac9523224dd2", "model_version": "logistic_regression-52d3211cb171", "n": 6353, "pr_auc": 0.09508044518414066, "prevalence": 0.042027388635290416, "recall_at_10": 0.2808988764044944, "status": "ok", "unlabeled_orders": 566, "validation_recall_at_10": 0.2772532188841202}

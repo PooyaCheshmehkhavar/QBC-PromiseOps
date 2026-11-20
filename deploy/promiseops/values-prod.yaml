@@ -1,0 +1,15 @@
+replicaCount: 2
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
+
+# Enable only once `promiseops score` is implemented in src/promiseops/cli.py.
+cronjob:
+  enabled: false
+  schedule: "0 3 * * *"
+
+metricsService:
+  enabled: true

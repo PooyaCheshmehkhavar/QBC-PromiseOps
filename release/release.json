@@ -1,0 +1,22 @@
+{
+  "model_version": "baseline-constant-v1",
+  "feature_names": [
+    "item_count",
+    "seller_count",
+    "total_price",
+    "total_freight",
+    "total_weight_g",
+    "payment_total",
+    "max_installments",
+    "promise_days",
+    "approval_hour",
+    "approval_weekday",
+    "interstate_fraction",
+    "customer_state",
+    "primary_seller_state",
+    "primary_category",
+    "primary_payment_type"
+  ],
+  "artifact_sha256": "8dbbcf93af9239a0074373f5a41dbc0f5493b58eb91598dbae8c43cff2bd48f6",
+  "source_commit": "0000000000000000000000000000000000000000"
+}

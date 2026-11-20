@@ -1,0 +1,1155 @@
+{
+  "dataset_kind": "real_olist",
+  "folds": [
+    {
+      "fold": "earlier",
+      "cutoffs": {
+        "train_end": "2017-10-31T23:59:59Z",
+        "validation_end": "2017-12-31T23:59:59Z",
+        "as_of": "2018-02-28T23:59:59Z"
+      },
+      "base_train_end": "2017-08-31T23:59:59+00:00",
+      "history_freeze_at": "2017-08-31T23:59:59+00:00",
+      "source_snapshot": "2018-02-28T23:59:59Z",
+      "dataset_identity": "receipts-sha256:4cb1cb0846304701f950bb2a200a69453b3493943b1fcf5fb5c8b564e196a5c8",
+      "base_train": {
+        "n": 19845,
+        "late": 582,
+        "prevalence": 0.0293,
+        "cohort_sha256": "339b8b7906e9c1070d80bfd06911525db40d3684e2da8cf02f1bf631fc9f4eab",
+        "approved_from": "2016-10-04T12:43:32+00:00",
+        "approved_to": "2017-08-23T14:30:14+00:00"
+      },
+      "calibration_train": {
+        "n": 6041,
+        "late": 154,
+        "prevalence": 0.0255,
+        "cohort_sha256": "e0b070c2e41d131ebaa5942a1577cba239781b9f9a7a7b7269d3e8c9a99396ba",
+        "approved_from": "2017-09-01T00:05:06+00:00",
+        "approved_to": "2017-10-23T13:35:25+00:00"
+      },
+      "calibration_approved_pool": 8610,
+      "calibration_labels_unavailable_by_training_cutoff": 2569,
+      "outer_validation": {
+        "n": 12797,
+        "late": 1287,
+        "prevalence": 0.1006,
+        "cohort_sha256": "6a8ece8df387ec711a29e8564a5bba7ca48e4dd5cf5cb6030afb956e3d90a734",
+        "approved_from": "2017-11-01T00:06:03+00:00",
+        "approved_to": "2017-12-31T23:27:24+00:00"
+      },
+      "base_calibration_before_fit": {
+        "metrics": {
+          "n": 6041,
+          "prevalence": 0.02549246813441483,
+          "k": 605,
+          "recall_at_10": 0.2792207792207792,
+          "precision_at_10": 0.07107438016528926,
+          "pr_auc": 0.06461094632554984,
+          "brier": 0.024580324998381826
+        },
+        "mean_risk": 0.01654072527679929,
+        "observed_prevalence": 0.02549246813441483,
+        "log_loss": 0.11248251509209224,
+        "unique_probabilities": 6037,
+        "ece_fixed_10_bins": 0.009103409684503752,
+        "reliability": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "n": 6039,
+            "mean_risk": 0.01647034471709367,
+            "observed_prevalence": 0.025500910746812388
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "n": 2,
+            "mean_risk": 0.22905482530791704,
+            "observed_prevalence": 0.0
+          }
+        ]
+      },
+      "full_train_reference": {
+        "metrics": {
+          "n": 12797,
+          "prevalence": 0.10057044619832774,
+          "k": 1280,
+          "recall_at_10": 0.17560217560217561,
+          "precision_at_10": 0.1765625,
+          "pr_auc": 0.15487569379227423,
+          "brier": 0.09542604012941867
+        },
+        "mean_risk": 0.022614784562420272,
+        "observed_prevalence": 0.10057044619832774,
+        "log_loss": 0.39629022788750295,
+        "unique_probabilities": 12786,
+        "ece_fixed_10_bins": 0.07800586495921127,
+        "reliability": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "n": 12641,
+            "mean_risk": 0.021191892768232266,
+            "observed_prevalence": 0.09951744324024998
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "n": 147,
+            "mean_risk": 0.13009403599394745,
+            "observed_prevalence": 0.17687074829931973
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "n": 7,
+            "mean_risk": 0.23227160644376538,
+            "observed_prevalence": 0.2857142857142857
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 1,
+            "mean_risk": 0.32122596415946764,
+            "observed_prevalence": 0.0
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1,
+            "mean_risk": 0.4437310616920826,
+            "observed_prevalence": 1.0
+          }
+        ]
+      },
+      "base_hyperparameters": {
+        "engineer.accept_sparse": "False",
+        "engineer.check_inverse": "True",
+        "engineer.feature_names_out": "None",
+        "engineer.inv_kw_args": "None",
+        "engineer.inverse_func": "None",
+        "engineer.kw_args": "None",
+        "engineer.validate": "False",
+        "model.C": "0.05",
+        "model.class_weight": "None",
+        "model.dual": "False",
+        "model.fit_intercept": "True",
+        "model.intercept_scaling": "1",
+        "model.l1_ratio": "0.0",
+        "model.max_iter": "2000",
+        "model.n_jobs": "None",
+        "model.penalty": "deprecated",
+        "model.random_state": "0",
+        "model.solver": "lbfgs",
+        "model.tol": "0.0001",
+        "model.verbose": "0",
+        "model.warm_start": "False",
+        "preprocess.categorical.categories": "auto",
+        "preprocess.categorical.drop": "None",
+        "preprocess.categorical.feature_name_combiner": "concat",
+        "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+        "preprocess.categorical.max_categories": "None",
+        "preprocess.categorical.min_frequency": "20",
+        "preprocess.categorical.sparse_output": "False",
+        "preprocess.n_jobs": "None",
+        "preprocess.numeric.copy": "True",
+        "preprocess.numeric.with_mean": "True",
+        "preprocess.numeric.with_std": "True",
+        "preprocess.promise_spline.degree": "3",
+        "preprocess.promise_spline.extrapolation": "constant",
+        "preprocess.promise_spline.handle_missing": "error",
+        "preprocess.promise_spline.include_bias": "True",
+        "preprocess.promise_spline.knots": "uniform",
+        "preprocess.promise_spline.n_knots": "5",
+        "preprocess.promise_spline.order": "C",
+        "preprocess.promise_spline.sparse_output": "False",
+        "preprocess.remainder": "drop",
+        "preprocess.sparse_threshold": "0.3",
+        "preprocess.transformer_weights": "None",
+        "preprocess.verbose": "False",
+        "preprocess.verbose_feature_names_out": "False"
+      },
+      "results": [
+        {
+          "method": "prefix_uncalibrated",
+          "calibration_apparent": {
+            "metrics": {
+              "n": 6041,
+              "prevalence": 0.02549246813441483,
+              "k": 605,
+              "recall_at_10": 0.2792207792207792,
+              "precision_at_10": 0.07107438016528926,
+              "pr_auc": 0.06461094632554984,
+              "brier": 0.024580324998381826
+            },
+            "mean_risk": 0.01654072527679929,
+            "observed_prevalence": 0.02549246813441483,
+            "log_loss": 0.11248251509209224,
+            "unique_probabilities": 6037,
+            "ece_fixed_10_bins": 0.009103409684503752,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 6039,
+                "mean_risk": 0.01647034471709367,
+                "observed_prevalence": 0.025500910746812388
+              },
+              {
+                "lower": 0.2,
+                "upper": 0.3,
+                "n": 2,
+                "mean_risk": 0.22905482530791704,
+                "observed_prevalence": 0.0
+              }
+            ]
+          },
+          "outer_validation": {
+            "metrics": {
+              "n": 12797,
+              "prevalence": 0.10057044619832774,
+              "k": 1280,
+              "recall_at_10": 0.15073815073815075,
+              "precision_at_10": 0.1515625,
+              "pr_auc": 0.1364996827576966,
+              "brier": 0.09750035730221134
+            },
+            "mean_risk": 0.013936994926907356,
+            "observed_prevalence": 0.10057044619832774,
+            "log_loss": 0.4407096068870385,
+            "unique_probabilities": 12786,
+            "ece_fixed_10_bins": 0.08663345127142037,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 12789,
+                "mean_risk": 0.013869713832355187,
+                "observed_prevalence": 0.10039878020173587
+              },
+              {
+                "lower": 0.1,
+                "upper": 0.2,
+                "n": 8,
+                "mean_risk": 0.12149423470536894,
+                "observed_prevalence": 0.375
+              }
+            ]
+          },
+          "gate_vs_full_train_reference": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1507 vs champion 0.1756 (must not decrease)",
+              "pass: PR-AUC candidate 0.1365 vs champion 0.1549 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0975 vs champion 0.0954 (may increase by at most 0.005)"
+            ]
+          },
+          "brier_change_vs_same_base": 0.0,
+          "top_k_ids_changed_vs_same_base": 0
+        },
+        {
+          "method": "sigmoid",
+          "calibration_apparent": {
+            "metrics": {
+              "n": 6041,
+              "prevalence": 0.02549246813441483,
+              "k": 605,
+              "recall_at_10": 0.2792207792207792,
+              "precision_at_10": 0.07107438016528926,
+              "pr_auc": 0.06461094632554984,
+              "brier": 0.02447693615798169
+            },
+            "mean_risk": 0.02549453419306567,
+            "observed_prevalence": 0.02549246813441483,
+            "log_loss": 0.10979710778875997,
+            "unique_probabilities": 6037,
+            "ece_fixed_10_bins": 0.0010244454578556006,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 5950,
+                "mean_risk": 0.023742437810149744,
+                "observed_prevalence": 0.024201680672268907
+              },
+              {
+                "lower": 0.1,
+                "upper": 0.2,
+                "n": 86,
+                "mean_risk": 0.12848905916242545,
+                "observed_prevalence": 0.10465116279069768
+              },
+              {
+                "lower": 0.2,
+                "upper": 0.3,
+                "n": 3,
+                "mean_risk": 0.2147993514370141,
+                "observed_prevalence": 0.3333333333333333
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 2,
+                "mean_risk": 0.5252594738195588,
+                "observed_prevalence": 0.0
+              }
+            ]
+          },
+          "outer_validation": {
+            "metrics": {
+              "n": 12797,
+              "prevalence": 0.10057044619832774,
+              "k": 1280,
+              "recall_at_10": 0.15073815073815075,
+              "precision_at_10": 0.1515625,
+              "pr_auc": 0.1364996827576966,
+              "brier": 0.09623269365980147
+            },
+            "mean_risk": 0.02031482728309876,
+            "observed_prevalence": 0.10057044619832774,
+            "log_loss": 0.41573380691672523,
+            "unique_probabilities": 12786,
+            "ece_fixed_10_bins": 0.0804075225487733,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 12696,
+                "mean_risk": 0.019326497867049958,
+                "observed_prevalence": 0.10011027095148078
+              },
+              {
+                "lower": 0.1,
+                "upper": 0.2,
+                "n": 90,
+                "mean_risk": 0.12956412142225726,
+                "observed_prevalence": 0.14444444444444443
+              },
+              {
+                "lower": 0.2,
+                "upper": 0.3,
+                "n": 8,
+                "mean_risk": 0.24649442490417695,
+                "observed_prevalence": 0.125
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 3,
+                "mean_risk": 0.3223004981706616,
+                "observed_prevalence": 0.6666666666666666
+              }
+            ]
+          },
+          "gate_vs_full_train_reference": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1507 vs champion 0.1756 (must not decrease)",
+              "pass: PR-AUC candidate 0.1365 vs champion 0.1549 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0962 vs champion 0.0954 (may increase by at most 0.005)"
+            ]
+          },
+          "brier_change_vs_same_base": -0.0012676636424098636,
+          "top_k_ids_changed_vs_same_base": 0
+        },
+        {
+          "method": "isotonic",
+          "calibration_apparent": {
+            "metrics": {
+              "n": 6041,
+              "prevalence": 0.02549246813441483,
+              "k": 605,
+              "recall_at_10": 0.2987012987012987,
+              "precision_at_10": 0.07603305785123966,
+              "pr_auc": 0.06565299921899308,
+              "brier": 0.024244593600532417
+            },
+            "mean_risk": 0.02549246813441483,
+            "observed_prevalence": 0.02549246813441483,
+            "log_loss": 0.10759095106629778,
+            "unique_probabilities": 19,
+            "ece_fixed_10_bins": 0.0,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 5936,
+                "mean_risk": 0.023753369272237198,
+                "observed_prevalence": 0.023753369272237198
+              },
+              {
+                "lower": 0.1,
+                "upper": 0.2,
+                "n": 100,
+                "mean_risk": 0.12,
+                "observed_prevalence": 0.12
+              },
+              {
+                "lower": 0.2,
+                "upper": 0.3,
+                "n": 5,
+                "mean_risk": 0.2,
+                "observed_prevalence": 0.2
+              }
+            ]
+          },
+          "outer_validation": {
+            "metrics": {
+              "n": 12797,
+              "prevalence": 0.10057044619832774,
+              "k": 1280,
+              "recall_at_10": 0.14918414918414918,
+              "precision_at_10": 0.15,
+              "pr_auc": 0.13128744860807248,
+              "brier": 0.09626192305266901
+            },
+            "mean_risk": 0.019714603300396646,
+            "observed_prevalence": 0.10057044619832774,
+            "log_loss": 0.5118111210154519,
+            "unique_probabilities": 51,
+            "ece_fixed_10_bins": 0.08085584289793107,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 12688,
+                "mean_risk": 0.018782268345295963,
+                "observed_prevalence": 0.1001733921815889
+              },
+              {
+                "lower": 0.1,
+                "upper": 0.2,
+                "n": 98,
+                "mean_risk": 0.12018732316388493,
+                "observed_prevalence": 0.1326530612244898
+              },
+              {
+                "lower": 0.2,
+                "upper": 0.3,
+                "n": 11,
+                "mean_risk": 0.2,
+                "observed_prevalence": 0.2727272727272727
+              }
+            ]
+          },
+          "gate_vs_full_train_reference": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1492 vs champion 0.1756 (must not decrease)",
+              "FAIL: PR-AUC candidate 0.1313 vs champion 0.1549 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0963 vs champion 0.0954 (may increase by at most 0.005)"
+            ]
+          },
+          "brier_change_vs_same_base": -0.0012384342495423278,
+          "top_k_ids_changed_vs_same_base": 76
+        },
+        {
+          "method": "calibration_prior_baseline",
+          "calibration_apparent": {
+            "metrics": {
+              "n": 6041,
+              "prevalence": 0.02549246813441483,
+              "k": 605,
+              "recall_at_10": 0.1038961038961039,
+              "precision_at_10": 0.026446280991735537,
+              "pr_auc": 0.02549246813441483,
+              "brier": 0.024842602202830667
+            },
+            "mean_risk": 0.02549246813441483,
+            "observed_prevalence": 0.02549246813441483,
+            "log_loss": 0.11870609315627587,
+            "unique_probabilities": 1,
+            "ece_fixed_10_bins": 0.0,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 6041,
+                "mean_risk": 0.02549246813441483,
+                "observed_prevalence": 0.02549246813441483
+              }
+            ]
+          },
+          "outer_validation": {
+            "metrics": {
+              "n": 12797,
+              "prevalence": 0.10057044619832774,
+              "k": 1280,
+              "recall_at_10": 0.08857808857808858,
+              "precision_at_10": 0.0890625,
+              "pr_auc": 0.10057044619832774,
+              "brier": 0.09609273433996238
+            },
+            "mean_risk": 0.02549246813441483,
+            "observed_prevalence": 0.10057044619832774,
+            "log_loss": 0.39225640056527655,
+            "unique_probabilities": 1,
+            "ece_fixed_10_bins": 0.0750779780639129,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 12797,
+                "mean_risk": 0.02549246813441483,
+                "observed_prevalence": 0.10057044619832774
+              }
+            ]
+          },
+          "gate_vs_full_train_reference": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.0886 vs champion 0.1756 (must not decrease)",
+              "FAIL: PR-AUC candidate 0.1006 vs champion 0.1549 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0961 vs champion 0.0954 (may increase by at most 0.005)"
+            ]
+          },
+          "brier_change_vs_same_base": -0.0014076229622489583,
+          "top_k_ids_changed_vs_same_base": 2272
+        }
+      ]
+    },
+    {
+      "fold": "current",
+      "cutoffs": {
+        "train_end": "2017-12-31T23:59:59Z",
+        "validation_end": "2018-02-28T23:59:59Z",
+        "as_of": "2018-04-30T00:00:00Z"
+      },
+      "base_train_end": "2017-10-31T23:59:59+00:00",
+      "history_freeze_at": "2017-10-31T23:59:59+00:00",
+      "source_snapshot": "2018-04-30T00:00:00Z",
+      "dataset_identity": "receipts-sha256:7d1168ded2ab113e1ff7dc0906fed381658c78b419ea9f9b5f777c14e69b49df",
+      "base_train": {
+        "n": 28203,
+        "late": 916,
+        "prevalence": 0.0325,
+        "cohort_sha256": "efc9fb5ca3dda2c6a2c3a27857343ff49d1a07ee0df9bbe8318917a67a10e28f",
+        "approved_from": "2016-10-04T12:43:32+00:00",
+        "approved_to": "2017-10-23T13:35:25+00:00"
+      },
+      "calibration_train": {
+        "n": 9066,
+        "late": 429,
+        "prevalence": 0.0473,
+        "cohort_sha256": "6aae6ff82a26d740502af72387d34170476ae82aa73bd6f56bebb2117791eff5",
+        "approved_from": "2017-11-01T00:06:03+00:00",
+        "approved_to": "2017-12-22T04:39:31+00:00"
+      },
+      "calibration_approved_pool": 12832,
+      "calibration_labels_unavailable_by_training_cutoff": 3766,
+      "outer_validation": {
+        "n": 13377,
+        "late": 1165,
+        "prevalence": 0.0871,
+        "cohort_sha256": "56fff7738c417877f981d271f884e5b8f7b62a2daee69fd3629cd44d07ac08d2",
+        "approved_from": "2018-01-01T00:26:35+00:00",
+        "approved_to": "2018-02-28T23:55:58+00:00"
+      },
+      "base_calibration_before_fit": {
+        "metrics": {
+          "n": 9066,
+          "prevalence": 0.04731965585704831,
+          "k": 907,
+          "recall_at_10": 0.20046620046620048,
+          "precision_at_10": 0.09481808158765159,
+          "pr_auc": 0.08267194462637112,
+          "brier": 0.04515233220006767
+        },
+        "mean_risk": 0.023506875441308916,
+        "observed_prevalence": 0.04731965585704831,
+        "log_loss": 0.19351161486467083,
+        "unique_probabilities": 9061,
+        "ece_fixed_10_bins": 0.024558654352313754,
+        "reliability": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "n": 8944,
+            "mean_risk": 0.021996006953982003,
+            "observed_prevalence": 0.046511627906976744
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "n": 117,
+            "mean_risk": 0.12947575614997794,
+            "observed_prevalence": 0.1111111111111111
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "n": 4,
+            "mean_risk": 0.22778928019617067,
+            "observed_prevalence": 0.0
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 1,
+            "mean_risk": 0.32122596415946764,
+            "observed_prevalence": 0.0
+          }
+        ]
+      },
+      "full_train_reference": {
+        "metrics": {
+          "n": 13377,
+          "prevalence": 0.08708978096733198,
+          "k": 1338,
+          "recall_at_10": 0.2772532188841202,
+          "precision_at_10": 0.2414050822122571,
+          "pr_auc": 0.19033761948005323,
+          "brier": 0.07999231105879966
+        },
+        "mean_risk": 0.031705035382122805,
+        "observed_prevalence": 0.08708978096733198,
+        "log_loss": 0.3134242406726214,
+        "unique_probabilities": 13353,
+        "ece_fixed_10_bins": 0.05558909513907537,
+        "reliability": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "n": 12932,
+            "mean_risk": 0.02790741888413024,
+            "observed_prevalence": 0.07871945561398082
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "n": 399,
+            "mean_risk": 0.1273681630979648,
+            "observed_prevalence": 0.3283208020050125
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "n": 34,
+            "mean_risk": 0.23261537772792432,
+            "observed_prevalence": 0.35294117647058826
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 10,
+            "mean_risk": 0.3366791991034094,
+            "observed_prevalence": 0.2
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1,
+            "mean_risk": 0.40183102373614266,
+            "observed_prevalence": 1.0
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "n": 1,
+            "mean_risk": 0.7220743634769031,
+            "observed_prevalence": 1.0
+          }
+        ]
+      },
+      "base_hyperparameters": {
+        "engineer.accept_sparse": "False",
+        "engineer.check_inverse": "True",
+        "engineer.feature_names_out": "None",
+        "engineer.inv_kw_args": "None",
+        "engineer.inverse_func": "None",
+        "engineer.kw_args": "None",
+        "engineer.validate": "False",
+        "model.C": "0.05",
+        "model.class_weight": "None",
+        "model.dual": "False",
+        "model.fit_intercept": "True",
+        "model.intercept_scaling": "1",
+        "model.l1_ratio": "0.0",
+        "model.max_iter": "2000",
+        "model.n_jobs": "None",
+        "model.penalty": "deprecated",
+        "model.random_state": "0",
+        "model.solver": "lbfgs",
+        "model.tol": "0.0001",
+        "model.verbose": "0",
+        "model.warm_start": "False",
+        "preprocess.categorical.categories": "auto",
+        "preprocess.categorical.drop": "None",
+        "preprocess.categorical.feature_name_combiner": "concat",
+        "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+        "preprocess.categorical.max_categories": "None",
+        "preprocess.categorical.min_frequency": "20",
+        "preprocess.categorical.sparse_output": "False",
+        "preprocess.n_jobs": "None",
+        "preprocess.numeric.copy": "True",
+        "preprocess.numeric.with_mean": "True",
+        "preprocess.numeric.with_std": "True",
+        "preprocess.promise_spline.degree": "3",
+        "preprocess.promise_spline.extrapolation": "constant",
+        "preprocess.promise_spline.handle_missing": "error",
+        "preprocess.promise_spline.include_bias": "True",
+        "preprocess.promise_spline.knots": "uniform",
+        "preprocess.promise_spline.n_knots": "5",
+        "preprocess.promise_spline.order": "C",
+        "preprocess.promise_spline.sparse_output": "False",
+        "preprocess.remainder": "drop",
+        "preprocess.sparse_threshold": "0.3",
+        "preprocess.transformer_weights": "None",
+        "preprocess.verbose": "False",
+        "preprocess.verbose_feature_names_out": "False"
+      },
+      "results": [
+        {
+          "method": "prefix_uncalibrated",
+          "calibration_apparent": {
+            "metrics": {
+              "n": 9066,
+              "prevalence": 0.04731965585704831,
+              "k": 907,
+              "recall_at_10": 0.20046620046620048,
+              "precision_at_10": 0.09481808158765159,
+              "pr_auc": 0.08267194462637112,
+              "brier": 0.04515233220006767
+            },
+            "mean_risk": 0.023506875441308916,
+            "observed_prevalence": 0.04731965585704831,
+            "log_loss": 0.19351161486467083,
+            "unique_probabilities": 9061,
+            "ece_fixed_10_bins": 0.024558654352313754,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 8944,
+                "mean_risk": 0.021996006953982003,
+                "observed_prevalence": 0.046511627906976744
+              },
+              {
+                "lower": 0.1,
+                "upper": 0.2,
+                "n": 117,
+                "mean_risk": 0.12947575614997794,
+                "observed_prevalence": 0.1111111111111111
+              },
+              {
+                "lower": 0.2,
+                "upper": 0.3,
+                "n": 4,
+                "mean_risk": 0.22778928019617067,
+                "observed_prevalence": 0.0
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 1,
+                "mean_risk": 0.32122596415946764,
+                "observed_prevalence": 0.0
+              }
+            ]
+          },
+          "outer_validation": {
+            "metrics": {
+              "n": 13377,
+              "prevalence": 0.08708978096733198,
+              "k": 1338,
+              "recall_at_10": 0.18798283261802576,
+              "precision_at_10": 0.16367713004484305,
+              "pr_auc": 0.15009000867152344,
+              "brier": 0.08251247000711008
+            },
+            "mean_risk": 0.02183252141458919,
+            "observed_prevalence": 0.08708978096733198,
+            "log_loss": 0.3456653851071581,
+            "unique_probabilities": 13353,
+            "ece_fixed_10_bins": 0.0652572595527428,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 13211,
+                "mean_risk": 0.020364491818253654,
+                "observed_prevalence": 0.08477783665127545
+              },
+              {
+                "lower": 0.1,
+                "upper": 0.2,
+                "n": 156,
+                "mean_risk": 0.13077440030475931,
+                "observed_prevalence": 0.26282051282051283
+              },
+              {
+                "lower": 0.2,
+                "upper": 0.3,
+                "n": 8,
+                "mean_risk": 0.2151169972132359,
+                "observed_prevalence": 0.25
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 1,
+                "mean_risk": 0.31098064472188025,
+                "observed_prevalence": 1.0
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1,
+                "mean_risk": 0.5856144820403115,
+                "observed_prevalence": 1.0
+              }
+            ]
+          },
+          "gate_vs_full_train_reference": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1880 vs champion 0.2773 (must not decrease)",
+              "FAIL: PR-AUC candidate 0.1501 vs champion 0.1903 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0825 vs champion 0.0800 (may increase by at most 0.005)"
+            ]
+          },
+          "brier_change_vs_same_base": 0.0,
+          "top_k_ids_changed_vs_same_base": 0
+        },
+        {
+          "method": "sigmoid",
+          "calibration_apparent": {
+            "metrics": {
+              "n": 9066,
+              "prevalence": 0.04731965585704831,
+              "k": 907,
+              "recall_at_10": 0.20046620046620048,
+              "precision_at_10": 0.09481808158765159,
+              "pr_auc": 0.08267194462637112,
+              "brier": 0.044505586141205006
+            },
+            "mean_risk": 0.04732014221170788,
+            "observed_prevalence": 0.04731965585704831,
+            "log_loss": 0.18303771536918206,
+            "unique_probabilities": 9061,
+            "ece_fixed_10_bins": 0.003596662717471329,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 8596,
+                "mean_risk": 0.04254287256251446,
+                "observed_prevalence": 0.04443927408096789
+              },
+              {
+                "lower": 0.1,
+                "upper": 0.2,
+                "n": 446,
+                "mean_risk": 0.1295834353395489,
+                "observed_prevalence": 0.09641255605381166
+              },
+              {
+                "lower": 0.2,
+                "upper": 0.3,
+                "n": 23,
+                "mean_risk": 0.22469438448537235,
+                "observed_prevalence": 0.17391304347826086
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 1,
+                "mean_risk": 0.3436937393669866,
+                "observed_prevalence": 0.0
+              }
+            ]
+          },
+          "outer_validation": {
+            "metrics": {
+              "n": 13377,
+              "prevalence": 0.08708978096733198,
+              "k": 1338,
+              "recall_at_10": 0.18798283261802576,
+              "precision_at_10": 0.16367713004484305,
+              "pr_auc": 0.15009000867152344,
+              "brier": 0.07971897180556663
+            },
+            "mean_risk": 0.04464528456997025,
+            "observed_prevalence": 0.08708978096733198,
+            "log_loss": 0.3017309212991848,
+            "unique_probabilities": 13353,
+            "ece_fixed_10_bins": 0.042444496397361725,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 12785,
+                "mean_risk": 0.04037283937535031,
+                "observed_prevalence": 0.08236214313648807
+              },
+              {
+                "lower": 0.1,
+                "upper": 0.2,
+                "n": 554,
+                "mean_risk": 0.1300617506208512,
+                "observed_prevalence": 0.17328519855595667
+              },
+              {
+                "lower": 0.2,
+                "upper": 0.3,
+                "n": 36,
+                "mean_risk": 0.22539774910434757,
+                "observed_prevalence": 0.3888888888888889
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 1,
+                "mean_risk": 0.33549071013696496,
+                "observed_prevalence": 1.0
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1,
+                "mean_risk": 0.5492007567934212,
+                "observed_prevalence": 1.0
+              }
+            ]
+          },
+          "gate_vs_full_train_reference": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1880 vs champion 0.2773 (must not decrease)",
+              "FAIL: PR-AUC candidate 0.1501 vs champion 0.1903 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0797 vs champion 0.0800 (may increase by at most 0.005)"
+            ]
+          },
+          "brier_change_vs_same_base": -0.002793498201543454,
+          "top_k_ids_changed_vs_same_base": 0
+        },
+        {
+          "method": "isotonic",
+          "calibration_apparent": {
+            "metrics": {
+              "n": 9066,
+              "prevalence": 0.04731965585704831,
+              "k": 907,
+              "recall_at_10": 0.20745920745920746,
+              "precision_at_10": 0.09812568908489526,
+              "pr_auc": 0.08220685867924772,
+              "brier": 0.044175826051321816
+            },
+            "mean_risk": 0.04731965585704831,
+            "observed_prevalence": 0.04731965585704831,
+            "log_loss": 0.18001697730111388,
+            "unique_probabilities": 14,
+            "ece_fixed_10_bins": 0.0,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 8920,
+                "mean_risk": 0.0460762331838565,
+                "observed_prevalence": 0.0460762331838565
+              },
+              {
+                "lower": 0.1,
+                "upper": 0.2,
+                "n": 146,
+                "mean_risk": 0.1232876712328767,
+                "observed_prevalence": 0.1232876712328767
+              }
+            ]
+          },
+          "outer_validation": {
+            "metrics": {
+              "n": 13377,
+              "prevalence": 0.08708978096733198,
+              "k": 1338,
+              "recall_at_10": 0.19484978540772532,
+              "precision_at_10": 0.1696562032884903,
+              "pr_auc": 0.1366996264407176,
+              "brier": 0.07974414691224992
+            },
+            "mean_risk": 0.04404074833398527,
+            "observed_prevalence": 0.08708978096733198,
+            "log_loss": 0.31072061300573967,
+            "unique_probabilities": 47,
+            "ece_fixed_10_bins": 0.0430490326333467,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 13194,
+                "mean_risk": 0.04290696312119941,
+                "observed_prevalence": 0.08458390177353342
+              },
+              {
+                "lower": 0.1,
+                "upper": 0.2,
+                "n": 183,
+                "mean_risk": 0.1257848035115632,
+                "observed_prevalence": 0.2677595628415301
+              }
+            ]
+          },
+          "gate_vs_full_train_reference": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1948 vs champion 0.2773 (must not decrease)",
+              "FAIL: PR-AUC candidate 0.1367 vs champion 0.1903 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0797 vs champion 0.0800 (may increase by at most 0.005)"
+            ]
+          },
+          "brier_change_vs_same_base": -0.0027683230948601645,
+          "top_k_ids_changed_vs_same_base": 194
+        },
+        {
+          "method": "calibration_prior_baseline",
+          "calibration_apparent": {
+            "metrics": {
+              "n": 9066,
+              "prevalence": 0.04731965585704831,
+              "k": 907,
+              "recall_at_10": 0.10023310023310024,
+              "precision_at_10": 0.047409040793825796,
+              "pr_auc": 0.04731965585704831,
+              "brier": 0.045080506026618825
+            },
+            "mean_risk": 0.04731965585704831,
+            "observed_prevalence": 0.04731965585704831,
+            "log_loss": 0.19054619418952773,
+            "unique_probabilities": 1,
+            "ece_fixed_10_bins": 0.0,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 9066,
+                "mean_risk": 0.04731965585704831,
+                "observed_prevalence": 0.04731965585704831
+              }
+            ]
+          },
+          "outer_validation": {
+            "metrics": {
+              "n": 13377,
+              "prevalence": 0.08708978096733198,
+              "k": 1338,
+              "recall_at_10": 0.12103004291845494,
+              "precision_at_10": 0.10538116591928251,
+              "pr_auc": 0.08708978096733198,
+              "brier": 0.08108681386968172
+            },
+            "mean_risk": 0.04731965585704832,
+            "observed_prevalence": 0.08708978096733198,
+            "log_loss": 0.3099501748870556,
+            "unique_probabilities": 1,
+            "ece_fixed_10_bins": 0.03977012511028366,
+            "reliability": [
+              {
+                "lower": 0.0,
+                "upper": 0.1,
+                "n": 13377,
+                "mean_risk": 0.04731965585704832,
+                "observed_prevalence": 0.08708978096733198
+              }
+            ]
+          },
+          "gate_vs_full_train_reference": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1210 vs champion 0.2773 (must not decrease)",
+              "FAIL: PR-AUC candidate 0.0871 vs champion 0.1903 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0811 vs champion 0.0800 (may increase by at most 0.005)"
+            ]
+          },
+          "brier_change_vs_same_base": -0.0014256561374283577,
+          "top_k_ids_changed_vs_same_base": 2388
+        }
+      ]
+    }
+  ],
+  "test_used": false,
+  "production_or_alias_changed": false,
+  "software_versions": {
+    "python": "3.12.16",
+    "scikit-learn": "1.9.0",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "joblib": "1.6.0",
+    "pydantic": "2.13.5",
+    "mlflow": "3.17.2"
+  },
+  "limitations": [
+    "Calibration fitting labels are maturity-biased by the outer training cutoff.",
+    "The calibrated base is fit on an older prefix; it is never refit on calibration labels.",
+    "Isotonic introduces ties and may change top-K recall; calibration need not improve ranking.",
+    "Outer windows are previously inspected and overlapping; no untouched-test claim.",
+    "Calibrated artifacts are experimental and require distinct base/calibration/history cutoffs in release metadata."
+  ],
+  "plan": {
+    "base_commit": "6f0a886171eb60b8d311497899a2dffd0203c6f1",
+    "source_sha256": {
+      "__init__.py": "bbff3b16b48b1e4036112900d2b4ae839bdc47823e9e0c01f7dcf088483b08ba",
+      "api.py": "094cd68cddd1d2f518c3d96309c70a4c73c75ddbdc131b3bf8a909e42707450c",
+      "approaches.py": "8627054641f930c232e17d80a25130131ba885b3bc3bdded2f8538d57890cdd0",
+      "bundle.py": "a6271d9bdc90112d411ffc6b5a1ce725bfd4dbd18a111fd2a12c0e15d28e2397",
+      "calibration_study.py": "83e3a402874c7ae4cf6ac1483b52b2198e99a27bbd9f334b557947a7f1406d97",
+      "cli.py": "354bae82bbd8aa42a0a8cd105cf67e44edb53f5d641356eb5a108d383e9cb866",
+      "cohorts.py": "5aeb46b3b4bb8f68d9eb2ecfc9eebc56bddc5c04448d52f8f3eccb3ed5996d25",
+      "contracts.py": "92bd7b0179aa45b241cd70895956326cb8d8a977e960434ff9666e514aa68b84",
+      "data.py": "977ab354effc6b07d6c89b672b7d1ae60492b57633174dd4128f30000c2d6e69",
+      "data_audit.py": "a37b51acb4f08fb7cdf956865418304a1ceeb0ad4361ab2c7f1d23c256ffdd09",
+      "db.py": "e2f83d6020246ead4654d17f7c9cc3f8e02a480b5d80b0f42905afb7a7ee3d0e",
+      "diagnostics.py": "5ef8c70ca588a95b4613a88c1401d2ccda4f07096f178a44cdc06f29e9cf4417",
+      "drift.py": "9706e9c5a19465aa27e40c8bbb2954eceef01c313356265a7c90ab085670ef60",
+      "evaluation.py": "c2ae5b86464a0c8d5d96785014ca8838c858b404d58da306c690c84112a35d48",
+      "experiment_log.py": "f0ec46a9479410ab93fa546e045a4af4ddde90459776a1de67038a9460c6bc63",
+      "feature_study.py": "3d5789556b03560516e063fa1631797783f6fffc28c40d121be5d537913275c9",
+      "features.py": "68564e9e03b1aeb1bf54cb57b788eee7b62ae84564e4b4793e8807d79409e3c8",
+      "feed.py": "4fa71b9cbb877e45db75a3c1131ea7ba69c5dcb8ad71625d14313a75d5d29898",
+      "fit_audit.py": "dde4cf9582bcec68bea425de13e9058bd7e325218a8dec998287bfa7a9c38661",
+      "gates.py": "f19f3a5a12dedebd474f4c282ab0413f041529f680aa5f708c800b5847912125",
+      "history_features.py": "86a6f0e4204fa6ca32e0bd17e6540b1853c3e380a0957eb28472fdb171defc17",
+      "history_study.py": "a17f397753c99ac8815484fc1012b6d24d615bbe3708dc2ed30fac0f880cf631",
+      "inference.py": "4745ce5bd1d5a8a06e09ba92ab67dc27718b09cd6ee7aa11daf2221088904472",
+      "maturity.py": "09af27ef76bce19f01ec481a4725bafbcf11a34165595163033ed2e566098b12",
+      "metrics.py": "e2c810aa97ca1b4e1ccfa4949dcf781883d1eb47bdea3cf283edf5f46311f267",
+      "model.py": "5631c7ec0138f5ee1c4df01837f5efb70031e0016ef25c6ee92534a527b7cef5",
+      "monitor.py": "782c719b57ab0f25ed60419d098fc64b28f8a1d1c710d83455740a0ed98cced2",
+      "monitor_train.py": "672d2517a721ce91696c77d6ab06ea44517105987098f0bf758c32669fdbe7b9",
+      "paired_validation.py": "5a6cd9bf8bb709ecb0539885ed16671b93141d4f6bda257660265f958fa88120",
+      "record.py": "284f52e4d3fa38375882572aa4d2051dc785ded18cea68022e2fbb2ba6201e6c",
+      "registry.py": "46742258201dd6fc10537c0b2821f83afda8505483130006d3462ca8afe776e3",
+      "selection_study.py": "2bf3ff38c93bcc78873b025a5210421071511824c2706edcd1a8f9a8cb473612",
+      "tracking.py": "4953bf454a8033722b3b31de4edb17dc0db46601a1ea87c1c15601244709017c",
+      "training.py": "7bc913925917e4e31fafa0f8bcd6ee1f149b133ece632c758a5c9294ed1c2d45",
+      "validation.py": "9ac2a18ff8627d6ac0b047ecd7776b74f47b5c7c59f641f5b8e46df3a19d7844",
+      "verification.py": "390b36faf21d5536c70d027df906e0789aa6440166ed746187196d932bf0bb3c",
+      "worker.py": "72d98b85793c72b160cb407be281c793dd87f1201f4428c91e0d2d94cb184669"
+    },
+    "folds": [
+      [
+        "earlier",
+        "2017-10-31T23:59:59Z",
+        "2017-12-31T23:59:59Z",
+        "2018-02-28T23:59:59Z"
+      ],
+      [
+        "current",
+        "2017-12-31T23:59:59Z",
+        "2018-02-28T23:59:59Z",
+        "2018-04-30T00:00:00Z"
+      ]
+    ],
+    "base_gap_days": 61,
+    "methods": [
+      "sigmoid",
+      "isotonic"
+    ],
+    "base_model": "unchanged LR C=0.05 with history",
+    "calibration_label_cutoff": "outer train_end",
+    "calibration_base": "FrozenEstimator; never refit on calibration rows",
+    "test_used": false,
+    "selection": "report both methods and controls; no production changes"
+  },
+  "mlflow_run_id": "754840a2659b4ba692bf5a824420fa2f"
+}

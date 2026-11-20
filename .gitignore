@@ -6,6 +6,8 @@ __pycache__/
 *.kubeconfig
 data/
 artifacts/
+mlruns/
+mlartifacts/
 wheelhouse/
 tracking-wheelhouse/
 .pytest_cache/

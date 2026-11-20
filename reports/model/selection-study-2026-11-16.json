@@ -1,0 +1,2451 @@
+{
+  "dataset_kind": "real_olist",
+  "folds": [
+    {
+      "fold": "earlier",
+      "cutoffs": {
+        "train_end": "2017-10-31T23:59:59Z",
+        "validation_end": "2017-12-31T23:59:59Z",
+        "as_of": "2018-02-28T23:59:59Z"
+      },
+      "dataset_identity": "receipts-sha256:4cb1cb0846304701f950bb2a200a69453b3493943b1fcf5fb5c8b564e196a5c8",
+      "train": {
+        "n": 28203,
+        "late": 916,
+        "prevalence": 0.0325,
+        "cohort_sha256": "efc9fb5ca3dda2c6a2c3a27857343ff49d1a07ee0df9bbe8318917a67a10e28f",
+        "approved_from": "2016-10-04T12:43:32+00:00",
+        "approved_to": "2017-10-23T13:35:25+00:00"
+      },
+      "validation": {
+        "n": 12797,
+        "late": 1287,
+        "prevalence": 0.1006,
+        "cohort_sha256": "6a8ece8df387ec711a29e8564a5bba7ca48e4dd5cf5cb6030afb956e3d90a734",
+        "approved_from": "2017-11-01T00:06:03+00:00",
+        "approved_to": "2017-12-31T23:27:24+00:00"
+      },
+      "results": [
+        {
+          "variant": "baseline",
+          "history": false,
+          "metrics": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.08857808857808858,
+            "precision_at_10": 0.0890625,
+            "pr_auc": 0.10057044619832774,
+            "brier": 0.09509250188293977
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.0886 vs champion 0.0886 (must not decrease)",
+              "pass: PR-AUC candidate 0.1006 vs champion 0.1006 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0951 vs champion 0.0951 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 640,
+              "late_found": 51,
+              "false_positives": 589,
+              "late_missed": 1236,
+              "recall": 0.039627039627039624,
+              "precision": 0.0796875,
+              "lift_over_random": 0.7923550407925407
+            },
+            "0.1": {
+              "k": 1280,
+              "late_found": 114,
+              "false_positives": 1166,
+              "late_missed": 1173,
+              "recall": 0.08857808857808858,
+              "precision": 0.0890625,
+              "lift_over_random": 0.8855732808857808
+            },
+            "0.2": {
+              "k": 2560,
+              "late_found": 258,
+              "false_positives": 2302,
+              "late_missed": 1029,
+              "recall": 0.20046620046620048,
+              "precision": 0.10078125,
+              "lift_over_random": 1.002096081002331
+            }
+          },
+          "mean_risk": 0.03247881431053434,
+          "observed_prevalence": 0.10057044619832774,
+          "duration_seconds": 0.026593626000021686,
+          "hyperparameters": {
+            "model.constant": "None",
+            "model.random_state": "None",
+            "model.strategy": "prior"
+          }
+        },
+        {
+          "variant": "merged_lr",
+          "history": false,
+          "metrics": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.16083916083916083,
+            "precision_at_10": 0.16171875,
+            "pr_auc": 0.14298795806468573,
+            "brier": 0.0945623012296952
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.1608 vs champion 0.1608 (must not decrease)",
+              "pass: PR-AUC candidate 0.1430 vs champion 0.1430 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0946 vs champion 0.0946 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 640,
+              "late_found": 99,
+              "false_positives": 541,
+              "late_missed": 1188,
+              "recall": 0.07692307692307693,
+              "precision": 0.1546875,
+              "lift_over_random": 1.5381009615384615
+            },
+            "0.1": {
+              "k": 1280,
+              "late_found": 207,
+              "false_positives": 1073,
+              "late_missed": 1080,
+              "recall": 0.16083916083916083,
+              "precision": 0.16171875,
+              "lift_over_random": 1.6080146416083914
+            },
+            "0.2": {
+              "k": 2560,
+              "late_found": 398,
+              "false_positives": 2162,
+              "late_missed": 889,
+              "recall": 0.30924630924630925,
+              "precision": 0.15546875,
+              "lift_over_random": 1.5458691482128981
+            }
+          },
+          "mean_risk": 0.030449760643223026,
+          "observed_prevalence": 0.10057044619832774,
+          "duration_seconds": 0.7513384880001013,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "1.0",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            89
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "lr_C005",
+          "history": false,
+          "metrics": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.1686091686091686,
+            "precision_at_10": 0.16953125,
+            "pr_auc": 0.1479383805774589,
+            "brier": 0.09419635951931925
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.1686 vs champion 0.1608 (must not decrease)",
+              "pass: PR-AUC candidate 0.1479 vs champion 0.1430 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0942 vs champion 0.0946 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 640,
+              "late_found": 107,
+              "false_positives": 533,
+              "late_missed": 1180,
+              "recall": 0.08313908313908314,
+              "precision": 0.1671875,
+              "lift_over_random": 1.6623919483294483
+            },
+            "0.1": {
+              "k": 1280,
+              "late_found": 217,
+              "false_positives": 1063,
+              "late_missed": 1070,
+              "recall": 0.1686091686091686,
+              "precision": 0.16953125,
+              "lift_over_random": 1.6856965083527582
+            },
+            "0.2": {
+              "k": 2560,
+              "late_found": 402,
+              "false_positives": 2158,
+              "late_missed": 885,
+              "recall": 0.3123543123543124,
+              "precision": 0.15703125,
+              "lift_over_random": 1.5614055215617717
+            }
+          },
+          "mean_risk": 0.031313761714641675,
+          "observed_prevalence": 0.10057044619832774,
+          "duration_seconds": 0.4513826140000674,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "0.05",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            43
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "lr_C02",
+          "history": false,
+          "metrics": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.16705516705516704,
+            "precision_at_10": 0.16796875,
+            "pr_auc": 0.14557021330528558,
+            "brier": 0.09434913883243824
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.1671 vs champion 0.1608 (must not decrease)",
+              "pass: PR-AUC candidate 0.1456 vs champion 0.1430 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0943 vs champion 0.0946 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 640,
+              "late_found": 109,
+              "false_positives": 531,
+              "late_missed": 1178,
+              "recall": 0.08469308469308469,
+              "precision": 0.1703125,
+              "lift_over_random": 1.6934646950271948
+            },
+            "0.1": {
+              "k": 1280,
+              "late_found": 215,
+              "false_positives": 1065,
+              "late_missed": 1072,
+              "recall": 0.16705516705516704,
+              "precision": 0.16796875,
+              "lift_over_random": 1.6701601350038848
+            },
+            "0.2": {
+              "k": 2560,
+              "late_found": 405,
+              "false_positives": 2155,
+              "late_missed": 882,
+              "recall": 0.3146853146853147,
+              "precision": 0.158203125,
+              "lift_over_random": 1.5730578015734265
+            }
+          },
+          "mean_risk": 0.03088119965000933,
+          "observed_prevalence": 0.10057044619832774,
+          "duration_seconds": 0.5755520870000055,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "0.2",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            66
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "lr_C5",
+          "history": false,
+          "metrics": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.15773115773115773,
+            "precision_at_10": 0.15859375,
+            "pr_auc": 0.1410937835432966,
+            "brier": 0.09473862186407843
+          },
+          "gate_vs_merged_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1577 vs champion 0.1608 (must not decrease)",
+              "pass: PR-AUC candidate 0.1411 vs champion 0.1430 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0947 vs champion 0.0946 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 640,
+              "late_found": 95,
+              "false_positives": 545,
+              "late_missed": 1192,
+              "recall": 0.07381507381507381,
+              "precision": 0.1484375,
+              "lift_over_random": 1.4759554681429679
+            },
+            "0.1": {
+              "k": 1280,
+              "late_found": 203,
+              "false_positives": 1077,
+              "late_missed": 1084,
+              "recall": 0.15773115773115773,
+              "precision": 0.15859375,
+              "lift_over_random": 1.5769418949106448
+            },
+            "0.2": {
+              "k": 2560,
+              "late_found": 399,
+              "false_positives": 2161,
+              "late_missed": 888,
+              "recall": 0.31002331002331,
+              "precision": 0.155859375,
+              "lift_over_random": 1.5497532415501165
+            }
+          },
+          "mean_risk": 0.03007081696911415,
+          "observed_prevalence": 0.10057044619832774,
+          "duration_seconds": 1.0823989189998429,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "5.0",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            178
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "lr_no_target_encoding",
+          "history": false,
+          "metrics": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.16317016317016317,
+            "precision_at_10": 0.1640625,
+            "pr_auc": 0.1434320840973438,
+            "brier": 0.09456108910104405
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.1632 vs champion 0.1608 (must not decrease)",
+              "pass: PR-AUC candidate 0.1434 vs champion 0.1430 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0946 vs champion 0.0946 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 640,
+              "late_found": 101,
+              "false_positives": 539,
+              "late_missed": 1186,
+              "recall": 0.07847707847707848,
+              "precision": 0.1578125,
+              "lift_over_random": 1.5691737082362083
+            },
+            "0.1": {
+              "k": 1280,
+              "late_found": 210,
+              "false_positives": 1070,
+              "late_missed": 1077,
+              "recall": 0.16317016317016317,
+              "precision": 0.1640625,
+              "lift_over_random": 1.6313192016317015
+            },
+            "0.2": {
+              "k": 2560,
+              "late_found": 397,
+              "false_positives": 2163,
+              "late_missed": 890,
+              "recall": 0.3084693084693085,
+              "precision": 0.155078125,
+              "lift_over_random": 1.54198505487568
+            }
+          },
+          "mean_risk": 0.030474591922008104,
+          "observed_prevalence": 0.10057044619832774,
+          "duration_seconds": 0.5661112519999278,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "1.0",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc": "drop",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            81
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "lr_balanced",
+          "history": false,
+          "metrics": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.16006216006216006,
+            "precision_at_10": 0.1609375,
+            "pr_auc": 0.1430623902193298,
+            "brier": 0.19664043418271712
+          },
+          "gate_vs_merged_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1601 vs champion 0.1608 (must not decrease)",
+              "pass: PR-AUC candidate 0.1431 vs champion 0.1430 (may decrease by at most 0.02)",
+              "FAIL: Brier candidate 0.1966 vs champion 0.0946 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 640,
+              "late_found": 99,
+              "false_positives": 541,
+              "late_missed": 1188,
+              "recall": 0.07692307692307693,
+              "precision": 0.1546875,
+              "lift_over_random": 1.5381009615384615
+            },
+            "0.1": {
+              "k": 1280,
+              "late_found": 206,
+              "false_positives": 1074,
+              "late_missed": 1081,
+              "recall": 0.16006216006216006,
+              "precision": 0.1609375,
+              "lift_over_random": 1.6002464549339548
+            },
+            "0.2": {
+              "k": 2560,
+              "late_found": 406,
+              "false_positives": 2154,
+              "late_missed": 881,
+              "recall": 0.31546231546231546,
+              "precision": 0.15859375,
+              "lift_over_random": 1.5769418949106448
+            }
+          },
+          "mean_risk": 0.3886691264993595,
+          "observed_prevalence": 0.10057044619832774,
+          "duration_seconds": 1.7772482519999357,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "1.0",
+            "model.class_weight": "balanced",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            301
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "history_lr_C005",
+          "history": true,
+          "metrics": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.17560217560217561,
+            "precision_at_10": 0.1765625,
+            "pr_auc": 0.15487569379227423,
+            "brier": 0.09542604012941867
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.1756 vs champion 0.1608 (must not decrease)",
+              "pass: PR-AUC candidate 0.1549 vs champion 0.1430 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0954 vs champion 0.0946 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 640,
+              "late_found": 114,
+              "false_positives": 526,
+              "late_missed": 1173,
+              "recall": 0.08857808857808858,
+              "precision": 0.178125,
+              "lift_over_random": 1.7711465617715616
+            },
+            "0.1": {
+              "k": 1280,
+              "late_found": 226,
+              "false_positives": 1054,
+              "late_missed": 1061,
+              "recall": 0.17560217560217561,
+              "precision": 0.1765625,
+              "lift_over_random": 1.7556101884226885
+            },
+            "0.2": {
+              "k": 2560,
+              "late_found": 432,
+              "false_positives": 2128,
+              "late_missed": 855,
+              "recall": 0.3356643356643357,
+              "precision": 0.16875,
+              "lift_over_random": 1.6779283216783216
+            }
+          },
+          "mean_risk": 0.022614784562420272,
+          "observed_prevalence": 0.10057044619832774,
+          "duration_seconds": 0.48558885500006,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "0.05",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            51
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "history_lr_C02",
+          "history": true,
+          "metrics": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.18104118104118105,
+            "precision_at_10": 0.18203125,
+            "pr_auc": 0.15451067696911774,
+            "brier": 0.09556526703328731
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.1810 vs champion 0.1608 (must not decrease)",
+              "pass: PR-AUC candidate 0.1545 vs champion 0.1430 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0956 vs champion 0.0946 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 640,
+              "late_found": 114,
+              "false_positives": 526,
+              "late_missed": 1173,
+              "recall": 0.08857808857808858,
+              "precision": 0.178125,
+              "lift_over_random": 1.7711465617715616
+            },
+            "0.1": {
+              "k": 1280,
+              "late_found": 233,
+              "false_positives": 1047,
+              "late_missed": 1054,
+              "recall": 0.18104118104118105,
+              "precision": 0.18203125,
+              "lift_over_random": 1.8099874951437451
+            },
+            "0.2": {
+              "k": 2560,
+              "late_found": 433,
+              "false_positives": 2127,
+              "late_missed": 854,
+              "recall": 0.33644133644133645,
+              "precision": 0.169140625,
+              "lift_over_random": 1.68181241501554
+            }
+          },
+          "mean_risk": 0.02173899197124482,
+          "observed_prevalence": 0.10057044619832774,
+          "duration_seconds": 0.5573201340000651,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "0.2",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            72
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "merged_hgb",
+          "history": false,
+          "metrics": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.16083916083916083,
+            "precision_at_10": 0.16171875,
+            "pr_auc": 0.13753962805918235,
+            "brier": 0.09518871312030096
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.1608 vs champion 0.1608 (must not decrease)",
+              "pass: PR-AUC candidate 0.1375 vs champion 0.1430 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0952 vs champion 0.0946 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 640,
+              "late_found": 112,
+              "false_positives": 528,
+              "late_missed": 1175,
+              "recall": 0.08702408702408702,
+              "precision": 0.175,
+              "lift_over_random": 1.7400738150738149
+            },
+            "0.1": {
+              "k": 1280,
+              "late_found": 207,
+              "false_positives": 1073,
+              "late_missed": 1080,
+              "recall": 0.16083916083916083,
+              "precision": 0.16171875,
+              "lift_over_random": 1.6080146416083914
+            },
+            "0.2": {
+              "k": 2560,
+              "late_found": 383,
+              "false_positives": 2177,
+              "late_missed": 904,
+              "recall": 0.2975912975912976,
+              "precision": 0.149609375,
+              "lift_over_random": 1.487607748154623
+            }
+          },
+          "mean_risk": 0.026918979693983745,
+          "observed_prevalence": 0.10057044619832774,
+          "duration_seconds": 0.9208522240001003,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.categorical_features": "False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True",
+            "model.class_weight": "None",
+            "model.early_stopping": "False",
+            "model.interaction_cst": "None",
+            "model.l2_regularization": "10.0",
+            "model.learning_rate": "0.05",
+            "model.loss": "log_loss",
+            "model.max_bins": "255",
+            "model.max_depth": "None",
+            "model.max_features": "1.0",
+            "model.max_iter": "350",
+            "model.max_leaf_nodes": "15",
+            "model.min_samples_leaf": "120",
+            "model.monotonic_cst": "None",
+            "model.n_iter_no_change": "10",
+            "model.random_state": "0",
+            "model.scoring": "loss",
+            "model.tol": "1e-07",
+            "model.validation_fraction": "0.1",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.encoded_missing_value": "-1",
+            "preprocess.categorical.handle_unknown": "use_encoded_value",
+            "preprocess.categorical.max_categories": "200",
+            "preprocess.categorical.min_frequency": "None",
+            "preprocess.categorical.unknown_value": "-1",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric": "passthrough",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": 350,
+          "iteration_limit": 350
+        },
+        {
+          "variant": "hgb_shallow",
+          "history": false,
+          "metrics": {
+            "n": 12797,
+            "prevalence": 0.10057044619832774,
+            "k": 1280,
+            "recall_at_10": 0.15151515151515152,
+            "precision_at_10": 0.15234375,
+            "pr_auc": 0.14104492660504828,
+            "brier": 0.09476493374343059
+          },
+          "gate_vs_merged_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.1515 vs champion 0.1608 (must not decrease)",
+              "pass: PR-AUC candidate 0.1410 vs champion 0.1430 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0948 vs champion 0.0946 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 640,
+              "late_found": 111,
+              "false_positives": 529,
+              "late_missed": 1176,
+              "recall": 0.08624708624708624,
+              "precision": 0.1734375,
+              "lift_over_random": 1.7245374417249415
+            },
+            "0.1": {
+              "k": 1280,
+              "late_found": 195,
+              "false_positives": 1085,
+              "late_missed": 1092,
+              "recall": 0.15151515151515152,
+              "precision": 0.15234375,
+              "lift_over_random": 1.5147964015151514
+            },
+            "0.2": {
+              "k": 2560,
+              "late_found": 387,
+              "false_positives": 2173,
+              "late_missed": 900,
+              "recall": 0.3006993006993007,
+              "precision": 0.151171875,
+              "lift_over_random": 1.5031441215034962
+            }
+          },
+          "mean_risk": 0.028694076487010983,
+          "observed_prevalence": 0.10057044619832774,
+          "duration_seconds": 0.7530445029999555,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.categorical_features": "False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True",
+            "model.class_weight": "None",
+            "model.early_stopping": "False",
+            "model.interaction_cst": "None",
+            "model.l2_regularization": "20.0",
+            "model.learning_rate": "0.05",
+            "model.loss": "log_loss",
+            "model.max_bins": "255",
+            "model.max_depth": "None",
+            "model.max_features": "1.0",
+            "model.max_iter": "350",
+            "model.max_leaf_nodes": "7",
+            "model.min_samples_leaf": "200",
+            "model.monotonic_cst": "None",
+            "model.n_iter_no_change": "10",
+            "model.random_state": "0",
+            "model.scoring": "loss",
+            "model.tol": "1e-07",
+            "model.validation_fraction": "0.1",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.encoded_missing_value": "-1",
+            "preprocess.categorical.handle_unknown": "use_encoded_value",
+            "preprocess.categorical.max_categories": "200",
+            "preprocess.categorical.min_frequency": "None",
+            "preprocess.categorical.unknown_value": "-1",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric": "passthrough",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": 350,
+          "iteration_limit": 350
+        }
+      ]
+    },
+    {
+      "fold": "current",
+      "cutoffs": {
+        "train_end": "2017-12-31T23:59:59Z",
+        "validation_end": "2018-02-28T23:59:59Z",
+        "as_of": "2018-04-30T00:00:00Z"
+      },
+      "dataset_identity": "receipts-sha256:7d1168ded2ab113e1ff7dc0906fed381658c78b419ea9f9b5f777c14e69b49df",
+      "train": {
+        "n": 39837,
+        "late": 1556,
+        "prevalence": 0.0391,
+        "cohort_sha256": "42cff1df1f2c155621c2afb9d75a827c81509df32240da23ee97d0f8e7574349",
+        "approved_from": "2016-10-04T12:43:32+00:00",
+        "approved_to": "2017-12-22T04:39:31+00:00"
+      },
+      "validation": {
+        "n": 13377,
+        "late": 1165,
+        "prevalence": 0.0871,
+        "cohort_sha256": "56fff7738c417877f981d271f884e5b8f7b62a2daee69fd3629cd44d07ac08d2",
+        "approved_from": "2018-01-01T00:26:35+00:00",
+        "approved_to": "2018-02-28T23:55:58+00:00"
+      },
+      "results": [
+        {
+          "variant": "baseline",
+          "history": false,
+          "metrics": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.12103004291845494,
+            "precision_at_10": 0.10538116591928251,
+            "pr_auc": 0.08708978096733198,
+            "brier": 0.08181209098274894
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.1210 vs champion 0.1210 (must not decrease)",
+              "pass: PR-AUC candidate 0.0871 vs champion 0.0871 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0818 vs champion 0.0818 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 669,
+              "late_found": 60,
+              "false_positives": 609,
+              "late_missed": 1105,
+              "recall": 0.05150214592274678,
+              "precision": 0.08968609865470852,
+              "lift_over_random": 1.0298119671279278
+            },
+            "0.1": {
+              "k": 1338,
+              "late_found": 141,
+              "false_positives": 1197,
+              "late_missed": 1024,
+              "recall": 0.12103004291845494,
+              "precision": 0.10538116591928251,
+              "lift_over_random": 1.2100290613753153
+            },
+            "0.2": {
+              "k": 2676,
+              "late_found": 252,
+              "false_positives": 2424,
+              "late_missed": 913,
+              "recall": 0.21630901287553647,
+              "precision": 0.09417040358744394,
+              "lift_over_random": 1.0813025654843242
+            }
+          },
+          "mean_risk": 0.039059166101865106,
+          "observed_prevalence": 0.08708978096733198,
+          "duration_seconds": 0.01768802699984917,
+          "hyperparameters": {
+            "model.constant": "None",
+            "model.random_state": "None",
+            "model.strategy": "prior"
+          }
+        },
+        {
+          "variant": "merged_lr",
+          "history": false,
+          "metrics": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.24377682403433476,
+            "precision_at_10": 0.21225710014947682,
+            "pr_auc": 0.16318256514794766,
+            "brier": 0.08023736974295932
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.2438 vs champion 0.2438 (must not decrease)",
+              "pass: PR-AUC candidate 0.1632 vs champion 0.1632 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0802 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 669,
+              "late_found": 155,
+              "false_positives": 514,
+              "late_missed": 1010,
+              "recall": 0.13304721030042918,
+              "precision": 0.23168908819133036,
+              "lift_over_random": 2.6603475817471467
+            },
+            "0.1": {
+              "k": 1338,
+              "late_found": 284,
+              "false_positives": 1054,
+              "late_missed": 881,
+              "recall": 0.24377682403433476,
+              "precision": 0.21225710014947682,
+              "lift_over_random": 2.4372216555360957
+            },
+            "0.2": {
+              "k": 2676,
+              "late_found": 447,
+              "false_positives": 2229,
+              "late_missed": 718,
+              "recall": 0.38369098712446353,
+              "precision": 0.16704035874439463,
+              "lift_over_random": 1.9180247887757658
+            }
+          },
+          "mean_risk": 0.03456838396867494,
+          "observed_prevalence": 0.08708978096733198,
+          "duration_seconds": 1.2686858629999733,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "1.0",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            102
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "lr_C005",
+          "history": false,
+          "metrics": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.2506437768240343,
+            "precision_at_10": 0.21823617339312407,
+            "pr_auc": 0.1751738673741643,
+            "brier": 0.08010066644588432
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.2506 vs champion 0.2438 (must not decrease)",
+              "pass: PR-AUC candidate 0.1752 vs champion 0.1632 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0801 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 669,
+              "late_found": 173,
+              "false_positives": 496,
+              "late_missed": 992,
+              "recall": 0.14849785407725322,
+              "precision": 0.2585949177877429,
+              "lift_over_random": 2.969291171885525
+            },
+            "0.1": {
+              "k": 1338,
+              "late_found": 292,
+              "false_positives": 1046,
+              "late_missed": 873,
+              "recall": 0.2506437768240343,
+              "precision": 0.21823617339312407,
+              "lift_over_random": 2.5058757866779575
+            },
+            "0.2": {
+              "k": 2676,
+              "late_found": 468,
+              "false_positives": 2208,
+              "late_missed": 697,
+              "recall": 0.40171673819742487,
+              "precision": 0.17488789237668162,
+              "lift_over_random": 2.0081333358994593
+            }
+          },
+          "mean_risk": 0.035395089658980985,
+          "observed_prevalence": 0.08708978096733198,
+          "duration_seconds": 0.7586385669999345,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "0.05",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            51
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "lr_C02",
+          "history": false,
+          "metrics": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.2446351931330472,
+            "precision_at_10": 0.21300448430493274,
+            "pr_auc": 0.16878302523273964,
+            "brier": 0.08009955963156161
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.2446 vs champion 0.2438 (must not decrease)",
+              "pass: PR-AUC candidate 0.1688 vs champion 0.1632 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0801 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 669,
+              "late_found": 160,
+              "false_positives": 509,
+              "late_missed": 1005,
+              "recall": 0.13733905579399142,
+              "precision": 0.23916292974588937,
+              "lift_over_random": 2.746165245674474
+            },
+            "0.1": {
+              "k": 1338,
+              "late_found": 285,
+              "false_positives": 1053,
+              "late_missed": 880,
+              "recall": 0.2446351931330472,
+              "precision": 0.21300448430493274,
+              "lift_over_random": 2.4458034219288285
+            },
+            "0.2": {
+              "k": 2676,
+              "late_found": 455,
+              "false_positives": 2221,
+              "late_missed": 710,
+              "recall": 0.3905579399141631,
+              "precision": 0.17002989536621824,
+              "lift_over_random": 1.9523518543466967
+            }
+          },
+          "mean_risk": 0.03497759193247956,
+          "observed_prevalence": 0.08708978096733198,
+          "duration_seconds": 0.7985452120001355,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "0.2",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            60
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "lr_C5",
+          "history": false,
+          "metrics": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.24120171673819743,
+            "precision_at_10": 0.2100149476831091,
+            "pr_auc": 0.1594277085169381,
+            "brier": 0.08041048796576333
+          },
+          "gate_vs_merged_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.2412 vs champion 0.2438 (must not decrease)",
+              "pass: PR-AUC candidate 0.1594 vs champion 0.1632 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0804 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 669,
+              "late_found": 153,
+              "false_positives": 516,
+              "late_missed": 1012,
+              "recall": 0.1313304721030043,
+              "precision": 0.22869955156950672,
+              "lift_over_random": 2.626020516176216
+            },
+            "0.1": {
+              "k": 1338,
+              "late_found": 281,
+              "false_positives": 1057,
+              "late_missed": 884,
+              "recall": 0.24120171673819743,
+              "precision": 0.2100149476831091,
+              "lift_over_random": 2.411476356357898
+            },
+            "0.2": {
+              "k": 2676,
+              "late_found": 443,
+              "false_positives": 2233,
+              "late_missed": 722,
+              "recall": 0.3802575107296137,
+              "precision": 0.1655455904334828,
+              "lift_over_random": 1.9008612559903
+            }
+          },
+          "mean_risk": 0.034050794767707,
+          "observed_prevalence": 0.08708978096733198,
+          "duration_seconds": 1.966872505000083,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "5.0",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            189
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "lr_no_target_encoding",
+          "history": false,
+          "metrics": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.24206008583690988,
+            "precision_at_10": 0.21076233183856502,
+            "pr_auc": 0.16329219298558906,
+            "brier": 0.0802112173494644
+          },
+          "gate_vs_merged_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.2421 vs champion 0.2438 (must not decrease)",
+              "pass: PR-AUC candidate 0.1633 vs champion 0.1632 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0802 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 669,
+              "late_found": 156,
+              "false_positives": 513,
+              "late_missed": 1009,
+              "recall": 0.13390557939914163,
+              "precision": 0.23318385650224216,
+              "lift_over_random": 2.6775111145326123
+            },
+            "0.1": {
+              "k": 1338,
+              "late_found": 282,
+              "false_positives": 1056,
+              "late_missed": 883,
+              "recall": 0.24206008583690988,
+              "precision": 0.21076233183856502,
+              "lift_over_random": 2.4200581227506306
+            },
+            "0.2": {
+              "k": 2676,
+              "late_found": 442,
+              "false_positives": 2234,
+              "late_missed": 723,
+              "recall": 0.37939914163090127,
+              "precision": 0.16517189835575485,
+              "lift_over_random": 1.8965703727939336
+            }
+          },
+          "mean_risk": 0.03466935080651907,
+          "observed_prevalence": 0.08708978096733198,
+          "duration_seconds": 1.0783542399999533,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "1.0",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc": "drop",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            94
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "lr_balanced",
+          "history": false,
+          "metrics": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.24377682403433476,
+            "precision_at_10": 0.21225710014947682,
+            "pr_auc": 0.161952701564613,
+            "brier": 0.18631097874681182
+          },
+          "gate_vs_merged_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "pass: recall@10% candidate 0.2438 vs champion 0.2438 (must not decrease)",
+              "pass: PR-AUC candidate 0.1620 vs champion 0.1632 (may decrease by at most 0.02)",
+              "FAIL: Brier candidate 0.1863 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 669,
+              "late_found": 163,
+              "false_positives": 506,
+              "late_missed": 1002,
+              "recall": 0.13991416309012875,
+              "precision": 0.2436472346786248,
+              "lift_over_random": 2.7976558440308703
+            },
+            "0.1": {
+              "k": 1338,
+              "late_found": 284,
+              "false_positives": 1054,
+              "late_missed": 881,
+              "recall": 0.24377682403433476,
+              "precision": 0.21225710014947682,
+              "lift_over_random": 2.4372216555360957
+            },
+            "0.2": {
+              "k": 2676,
+              "late_found": 448,
+              "false_positives": 2228,
+              "late_missed": 717,
+              "recall": 0.384549356223176,
+              "precision": 0.16741405082212257,
+              "lift_over_random": 1.9223156719721322
+            }
+          },
+          "mean_risk": 0.381121224749322,
+          "observed_prevalence": 0.08708978096733198,
+          "duration_seconds": 3.6012825949999296,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "1.0",
+            "model.class_weight": "balanced",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            358
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "history_lr_C005",
+          "history": true,
+          "metrics": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.2772532188841202,
+            "precision_at_10": 0.2414050822122571,
+            "pr_auc": 0.19033761948005323,
+            "brier": 0.07999231105879966
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.2773 vs champion 0.2438 (must not decrease)",
+              "pass: PR-AUC candidate 0.1903 vs champion 0.1632 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0800 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 669,
+              "late_found": 199,
+              "false_positives": 470,
+              "late_missed": 966,
+              "recall": 0.17081545064377682,
+              "precision": 0.2974588938714499,
+              "lift_over_random": 3.415543024307627
+            },
+            "0.1": {
+              "k": 1338,
+              "late_found": 323,
+              "false_positives": 1015,
+              "late_missed": 842,
+              "recall": 0.2772532188841202,
+              "precision": 0.2414050822122571,
+              "lift_over_random": 2.7719105448526724
+            },
+            "0.2": {
+              "k": 2676,
+              "late_found": 492,
+              "false_positives": 2184,
+              "late_missed": 673,
+              "recall": 0.4223175965665236,
+              "precision": 0.18385650224215247,
+              "lift_over_random": 2.1111145326122522
+            }
+          },
+          "mean_risk": 0.031705035382122805,
+          "observed_prevalence": 0.08708978096733198,
+          "duration_seconds": 1.0063546440001119,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "0.05",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            59
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "history_lr_C02",
+          "history": true,
+          "metrics": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.26609442060085836,
+            "precision_at_10": 0.23168908819133036,
+            "pr_auc": 0.18591866028460216,
+            "brier": 0.08010633198103359
+          },
+          "gate_vs_merged_lr": {
+            "decision": "accepted",
+            "reasons": [
+              "pass: recall@10% candidate 0.2661 vs champion 0.2438 (must not decrease)",
+              "pass: PR-AUC candidate 0.1859 vs champion 0.1632 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0801 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 669,
+              "late_found": 191,
+              "false_positives": 478,
+              "late_missed": 974,
+              "recall": 0.16394849785407725,
+              "precision": 0.28550074738415543,
+              "lift_over_random": 3.2782347620239034
+            },
+            "0.1": {
+              "k": 1338,
+              "late_found": 310,
+              "false_positives": 1028,
+              "late_missed": 855,
+              "recall": 0.26609442060085836,
+              "precision": 0.23168908819133036,
+              "lift_over_random": 2.6603475817471467
+            },
+            "0.2": {
+              "k": 2676,
+              "late_found": 479,
+              "false_positives": 2197,
+              "late_missed": 686,
+              "recall": 0.4111587982832618,
+              "precision": 0.1789985052316891,
+              "lift_over_random": 2.055333051059489
+            }
+          },
+          "mean_risk": 0.031250172793341024,
+          "observed_prevalence": 0.08708978096733198,
+          "duration_seconds": 0.9589885440000216,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.C": "0.2",
+            "model.class_weight": "None",
+            "model.dual": "False",
+            "model.fit_intercept": "True",
+            "model.intercept_scaling": "1",
+            "model.l1_ratio": "0.0",
+            "model.max_iter": "2000",
+            "model.n_jobs": "None",
+            "model.penalty": "deprecated",
+            "model.random_state": "0",
+            "model.solver": "lbfgs",
+            "model.tol": "0.0001",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.drop": "None",
+            "preprocess.categorical.feature_name_combiner": "concat",
+            "preprocess.categorical.handle_unknown": "infrequent_if_exist",
+            "preprocess.categorical.max_categories": "None",
+            "preprocess.categorical.min_frequency": "20",
+            "preprocess.categorical.sparse_output": "False",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric.copy": "True",
+            "preprocess.numeric.with_mean": "True",
+            "preprocess.numeric.with_std": "True",
+            "preprocess.promise_spline.degree": "3",
+            "preprocess.promise_spline.extrapolation": "constant",
+            "preprocess.promise_spline.handle_missing": "error",
+            "preprocess.promise_spline.include_bias": "True",
+            "preprocess.promise_spline.knots": "uniform",
+            "preprocess.promise_spline.n_knots": "5",
+            "preprocess.promise_spline.order": "C",
+            "preprocess.promise_spline.sparse_output": "False",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": [
+            77
+          ],
+          "iteration_limit": 2000
+        },
+        {
+          "variant": "merged_hgb",
+          "history": false,
+          "metrics": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.2206008583690987,
+            "precision_at_10": 0.1920777279521674,
+            "pr_auc": 0.15173561624539728,
+            "brier": 0.0808500768174785
+          },
+          "gate_vs_merged_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.2206 vs champion 0.2438 (must not decrease)",
+              "pass: PR-AUC candidate 0.1517 vs champion 0.1632 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0809 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 669,
+              "late_found": 149,
+              "false_positives": 520,
+              "late_missed": 1016,
+              "recall": 0.1278969957081545,
+              "precision": 0.2227204783258595,
+              "lift_over_random": 2.5573663850343538
+            },
+            "0.1": {
+              "k": 1338,
+              "late_found": 257,
+              "false_positives": 1081,
+              "late_missed": 908,
+              "recall": 0.2206008583690987,
+              "precision": 0.1920777279521674,
+              "lift_over_random": 2.205513962932312
+            },
+            "0.2": {
+              "k": 2676,
+              "late_found": 398,
+              "false_positives": 2278,
+              "late_missed": 767,
+              "recall": 0.34163090128755363,
+              "precision": 0.14872944693572496,
+              "lift_over_random": 1.7077715121538135
+            }
+          },
+          "mean_risk": 0.032305345152081645,
+          "observed_prevalence": 0.08708978096733198,
+          "duration_seconds": 1.2425535620000119,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.categorical_features": "False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True",
+            "model.class_weight": "None",
+            "model.early_stopping": "False",
+            "model.interaction_cst": "None",
+            "model.l2_regularization": "10.0",
+            "model.learning_rate": "0.05",
+            "model.loss": "log_loss",
+            "model.max_bins": "255",
+            "model.max_depth": "None",
+            "model.max_features": "1.0",
+            "model.max_iter": "350",
+            "model.max_leaf_nodes": "15",
+            "model.min_samples_leaf": "120",
+            "model.monotonic_cst": "None",
+            "model.n_iter_no_change": "10",
+            "model.random_state": "0",
+            "model.scoring": "loss",
+            "model.tol": "1e-07",
+            "model.validation_fraction": "0.1",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.encoded_missing_value": "-1",
+            "preprocess.categorical.handle_unknown": "use_encoded_value",
+            "preprocess.categorical.max_categories": "200",
+            "preprocess.categorical.min_frequency": "None",
+            "preprocess.categorical.unknown_value": "-1",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric": "passthrough",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": 350,
+          "iteration_limit": 350
+        },
+        {
+          "variant": "hgb_shallow",
+          "history": false,
+          "metrics": {
+            "n": 13377,
+            "prevalence": 0.08708978096733198,
+            "k": 1338,
+            "recall_at_10": 0.2240343347639485,
+            "precision_at_10": 0.19506726457399104,
+            "pr_auc": 0.1533018851780527,
+            "brier": 0.08064773024310476
+          },
+          "gate_vs_merged_lr": {
+            "decision": "rejected",
+            "reasons": [
+              "FAIL: recall@10% candidate 0.2240 vs champion 0.2438 (must not decrease)",
+              "pass: PR-AUC candidate 0.1533 vs champion 0.1632 (may decrease by at most 0.02)",
+              "pass: Brier candidate 0.0806 vs champion 0.0802 (may increase by at most 0.005)"
+            ]
+          },
+          "budget_curve": {
+            "0.05": {
+              "k": 669,
+              "late_found": 146,
+              "false_positives": 523,
+              "late_missed": 1019,
+              "recall": 0.12532188841201716,
+              "precision": 0.21823617339312407,
+              "lift_over_random": 2.5058757866779575
+            },
+            "0.1": {
+              "k": 1338,
+              "late_found": 261,
+              "false_positives": 1077,
+              "late_missed": 904,
+              "recall": 0.2240343347639485,
+              "precision": 0.19506726457399104,
+              "lift_over_random": 2.239841028503243
+            },
+            "0.2": {
+              "k": 2676,
+              "late_found": 420,
+              "false_positives": 2256,
+              "late_missed": 745,
+              "recall": 0.3605150214592275,
+              "precision": 0.15695067264573992,
+              "lift_over_random": 1.8021709424738739
+            }
+          },
+          "mean_risk": 0.03410230538970205,
+          "observed_prevalence": 0.08708978096733198,
+          "duration_seconds": 1.0330435259998012,
+          "hyperparameters": {
+            "engineer.accept_sparse": "False",
+            "engineer.check_inverse": "True",
+            "engineer.feature_names_out": "None",
+            "engineer.inv_kw_args": "None",
+            "engineer.inverse_func": "None",
+            "engineer.kw_args": "None",
+            "engineer.validate": "False",
+            "model.categorical_features": "False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True",
+            "model.class_weight": "None",
+            "model.early_stopping": "False",
+            "model.interaction_cst": "None",
+            "model.l2_regularization": "20.0",
+            "model.learning_rate": "0.05",
+            "model.loss": "log_loss",
+            "model.max_bins": "255",
+            "model.max_depth": "None",
+            "model.max_features": "1.0",
+            "model.max_iter": "350",
+            "model.max_leaf_nodes": "7",
+            "model.min_samples_leaf": "200",
+            "model.monotonic_cst": "None",
+            "model.n_iter_no_change": "10",
+            "model.random_state": "0",
+            "model.scoring": "loss",
+            "model.tol": "1e-07",
+            "model.validation_fraction": "0.1",
+            "model.verbose": "0",
+            "model.warm_start": "False",
+            "preprocess.categorical.categories": "auto",
+            "preprocess.categorical.encoded_missing_value": "-1",
+            "preprocess.categorical.handle_unknown": "use_encoded_value",
+            "preprocess.categorical.max_categories": "200",
+            "preprocess.categorical.min_frequency": "None",
+            "preprocess.categorical.unknown_value": "-1",
+            "preprocess.n_jobs": "None",
+            "preprocess.numeric": "passthrough",
+            "preprocess.remainder": "drop",
+            "preprocess.sparse_threshold": "0.3",
+            "preprocess.target_enc.categories": "auto",
+            "preprocess.target_enc.random_state": "deprecated",
+            "preprocess.target_enc.shuffle": "deprecated",
+            "preprocess.target_enc.smooth": "20.0",
+            "preprocess.target_enc.target_type": "auto",
+            "preprocess.transformer_weights": "None",
+            "preprocess.verbose": "False",
+            "preprocess.verbose_feature_names_out": "False"
+          },
+          "iterations": 350,
+          "iteration_limit": 350
+        }
+      ]
+    }
+  ],
+  "test_used": false,
+  "registry_changed": false,
+  "software_versions": {
+    "python": "3.12.16",
+    "scikit-learn": "1.9.0",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "joblib": "1.6.0",
+    "pydantic": "2.13.5",
+    "mlflow": "3.17.2"
+  },
+  "limitations": [
+    "Previously inspected, overlapping validation folds; exploratory selection optimism remains.",
+    "History mode is experimental; production release integration is incomplete.",
+    "Random cross-fit target encoding is not a point-in-time historical risk feature."
+  ],
+  "plan": {
+    "base_commit": "21380d2a6083ba80cb36aaf1e9a49866b5f5f3e3",
+    "variants": {
+      "baseline": [
+        "baseline",
+        false,
+        {}
+      ],
+      "merged_lr": [
+        "logistic_regression",
+        false,
+        {}
+      ],
+      "lr_C005": [
+        "logistic_regression",
+        false,
+        {
+          "model__C": 0.05
+        }
+      ],
+      "lr_C02": [
+        "logistic_regression",
+        false,
+        {
+          "model__C": 0.2
+        }
+      ],
+      "lr_C5": [
+        "logistic_regression",
+        false,
+        {
+          "model__C": 5.0
+        }
+      ],
+      "lr_no_target_encoding": [
+        "logistic_regression",
+        false,
+        {
+          "preprocess__target_enc": "drop"
+        }
+      ],
+      "lr_balanced": [
+        "logistic_regression",
+        false,
+        {
+          "model__class_weight": "balanced"
+        }
+      ],
+      "history_lr_C005": [
+        "logistic_regression",
+        true,
+        {
+          "model__C": 0.05
+        }
+      ],
+      "history_lr_C02": [
+        "logistic_regression",
+        true,
+        {
+          "model__C": 0.2
+        }
+      ],
+      "merged_hgb": [
+        "hist_gradient_boosting",
+        false,
+        {}
+      ],
+      "hgb_shallow": [
+        "hist_gradient_boosting",
+        false,
+        {
+          "model__max_leaf_nodes": 7,
+          "model__min_samples_leaf": 200,
+          "model__l2_regularization": 20.0
+        }
+      ]
+    },
+    "folds": [
+      [
+        "earlier",
+        "2017-10-31T23:59:59Z",
+        "2017-12-31T23:59:59Z",
+        "2018-02-28T23:59:59Z"
+      ],
+      [
+        "current",
+        "2017-12-31T23:59:59Z",
+        "2018-02-28T23:59:59Z",
+        "2018-04-30T00:00:00Z"
+      ]
+    ],
+    "test_used": false,
+    "seed": 0,
+    "primary_budget": 0.1,
+    "history_policy": "frozen at training cutoff",
+    "source_sha256": {
+      "__init__.py": "bbff3b16b48b1e4036112900d2b4ae839bdc47823e9e0c01f7dcf088483b08ba",
+      "api.py": "8cab17482287bff4b335d0955eeeef8adf6a33afedb089436eac86c3ec0ef134",
+      "approaches.py": "f7f5e593e3876cf5f4ba00597ee8d58a4702a9eda38331cd3c41aa9af2453d85",
+      "bundle.py": "652232b9d152e417a2270abf14e0cc50f20e9895f9f6f42140f035dc6e19bad9",
+      "cli.py": "354bae82bbd8aa42a0a8cd105cf67e44edb53f5d641356eb5a108d383e9cb866",
+      "cohorts.py": "5aeb46b3b4bb8f68d9eb2ecfc9eebc56bddc5c04448d52f8f3eccb3ed5996d25",
+      "contracts.py": "cd482d36910ed9b2a06bb82ebfa8b6b07aacf4e8e5f210e1be447c6dde9bf4b0",
+      "data.py": "977ab354effc6b07d6c89b672b7d1ae60492b57633174dd4128f30000c2d6e69",
+      "db.py": "e2f83d6020246ead4654d17f7c9cc3f8e02a480b5d80b0f42905afb7a7ee3d0e",
+      "diagnostics.py": "a901b4ccf826e501021bb2ee8b824283431772bb37327049abd208231bff2374",
+      "drift.py": "52eda9a70f0768b63f6d0a4633e10f037936fd90d50aa667211b04d248ba80e2",
+      "evaluation.py": "2971e1bb7cebb1d34e650d1974de88ea7944875690c516846ca10de6750586a3",
+      "experiment_log.py": "f0ec46a9479410ab93fa546e045a4af4ddde90459776a1de67038a9460c6bc63",
+      "feature_study.py": "3d5789556b03560516e063fa1631797783f6fffc28c40d121be5d537913275c9",
+      "features.py": "804797a3f80995c6a878d110adad7dc5b98e57bdc67d2534cd024b5ee0b7ce2b",
+      "feed.py": "4fa71b9cbb877e45db75a3c1131ea7ba69c5dcb8ad71625d14313a75d5d29898",
+      "gates.py": "f19f3a5a12dedebd474f4c282ab0413f041529f680aa5f708c800b5847912125",
+      "history_features.py": "be358e0c4b20db1a7f9fbc2045e89c6a1a6608d8f0387e49069a5c1aadd11ad0",
+      "history_study.py": "a17f397753c99ac8815484fc1012b6d24d615bbe3708dc2ed30fac0f880cf631",
+      "maturity.py": "09af27ef76bce19f01ec481a4725bafbcf11a34165595163033ed2e566098b12",
+      "metrics.py": "86c2d55fadcadc9fbf03d1304651775b48f20d34fb70563274899dfb1d348404",
+      "model.py": "8a13f4fd49f4a1abcfc069e925e9d0629fc07f524b333245394718dd5d200627",
+      "monitor.py": "782c719b57ab0f25ed60419d098fc64b28f8a1d1c710d83455740a0ed98cced2",
+      "monitor_train.py": "c69a8f277aa3dfc9be44926d154f3b66666b71aef03e0816154516623dd663ee",
+      "paired_validation.py": "5a6cd9bf8bb709ecb0539885ed16671b93141d4f6bda257660265f958fa88120",
+      "record.py": "231ffdd296d8804a43870bff76151130d4cda463da17a20bc4e01e14284ead35",
+      "registry.py": "46742258201dd6fc10537c0b2821f83afda8505483130006d3462ca8afe776e3",
+      "selection_study.py": "4e0ae260f33a720022d8eda49dcda7843a42b10dc14e95e4f562ea29a86c8d54",
+      "tracking.py": "4953bf454a8033722b3b31de4edb17dc0db46601a1ea87c1c15601244709017c",
+      "training.py": "fdad05633c4c65ef86d253ec0da03dd5cc7c7840035afdd7470620e559c6016c",
+      "validation.py": "9ac2a18ff8627d6ac0b047ecd7776b74f47b5c7c59f641f5b8e46df3a19d7844",
+      "verification.py": "390b36faf21d5536c70d027df906e0789aa6440166ed746187196d932bf0bb3c",
+      "worker.py": "72d98b85793c72b160cb407be281c793dd87f1201f4428c91e0d2d94cb184669"
+    }
+  },
+  "mlflow_run_id": "07972c32e5014ad6b7500a2a201eb2b9"
+}

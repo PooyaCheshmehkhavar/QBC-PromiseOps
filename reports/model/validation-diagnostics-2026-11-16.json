@@ -1,0 +1,695 @@
+{
+  "ece_fixed_10_bins": 0.05558909513907537,
+  "global_metrics": {
+    "brier": 0.07999231105879966,
+    "k": 1338,
+    "n": 13377,
+    "pr_auc": 0.19033761948005323,
+    "precision_at_10": 0.2414050822122571,
+    "prevalence": 0.08708978096733198,
+    "recall_at_10": 0.2772532188841202
+  },
+  "lift_at_actual_budget": 2.7719105448526724,
+  "maximum_recall_at_budget": 1.0,
+  "mean_risk": 0.031705035382122805,
+  "observed_expected_ratio": 2.746875375399783,
+  "reliability": [
+    {
+      "lower": 0.0,
+      "mean_risk": 0.02790741888413024,
+      "n": 12932,
+      "observed_prevalence": 0.07871945561398082,
+      "upper": 0.1
+    },
+    {
+      "lower": 0.1,
+      "mean_risk": 0.1273681630979648,
+      "n": 399,
+      "observed_prevalence": 0.3283208020050125,
+      "upper": 0.2
+    },
+    {
+      "lower": 0.2,
+      "mean_risk": 0.23261537772792432,
+      "n": 34,
+      "observed_prevalence": 0.35294117647058826,
+      "upper": 0.3
+    },
+    {
+      "lower": 0.3,
+      "mean_risk": 0.3366791991034094,
+      "n": 10,
+      "observed_prevalence": 0.2,
+      "upper": 0.4
+    },
+    {
+      "lower": 0.4,
+      "mean_risk": 0.40183102373614266,
+      "n": 1,
+      "observed_prevalence": 1.0,
+      "upper": 0.5
+    },
+    {
+      "lower": 0.7,
+      "mean_risk": 0.7220743634769031,
+      "n": 1,
+      "observed_prevalence": 1.0,
+      "upper": 0.8
+    }
+  ],
+  "slice_policy": {
+    "minimum_late": 20,
+    "minimum_orders": 100,
+    "note": "Global-budget recall differs from re-ranking the top 10% inside each slice; slices overlap."
+  },
+  "slices": [
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 0,
+      "global_budget_recall_in_slice": null,
+      "global_budget_selected": 1,
+      "group": "AC",
+      "late": 0,
+      "n": 9,
+      "prevalence": 0.0,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 19,
+      "global_budget_recall_in_slice": 0.8636363636363636,
+      "global_budget_selected": 50,
+      "group": "AL",
+      "late": 22,
+      "n": 62,
+      "prevalence": 0.3548387096774194,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 0,
+      "global_budget_recall_in_slice": 0.0,
+      "global_budget_selected": 0,
+      "group": "AM",
+      "late": 1,
+      "n": 20,
+      "prevalence": 0.05,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 0,
+      "global_budget_recall_in_slice": null,
+      "global_budget_selected": 0,
+      "group": "AP",
+      "late": 0,
+      "n": 13,
+      "prevalence": 0.0,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 22,
+      "global_budget_recall_in_slice": 0.4489795918367347,
+      "global_budget_selected": 127,
+      "group": "BA",
+      "late": 49,
+      "n": 425,
+      "prevalence": 0.11529411764705882,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.10304412370813038,
+        "k": 43,
+        "n": 425,
+        "pr_auc": 0.24161543759739415,
+        "precision_at_10": 0.23255813953488372,
+        "prevalence": 0.11529411764705882,
+        "recall_at_10": 0.20408163265306123
+      }
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 14,
+      "global_budget_recall_in_slice": 0.4,
+      "global_budget_selected": 51,
+      "group": "CE",
+      "late": 35,
+      "n": 153,
+      "prevalence": 0.22875816993464052,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.2030244390412917,
+        "k": 16,
+        "n": 153,
+        "pr_auc": 0.3147959754624003,
+        "precision_at_10": 0.5,
+        "prevalence": 0.22875816993464052,
+        "recall_at_10": 0.22857142857142856
+      }
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 2,
+      "global_budget_recall_in_slice": 0.08695652173913043,
+      "global_budget_selected": 15,
+      "group": "DF",
+      "late": 23,
+      "n": 299,
+      "prevalence": 0.07692307692307693,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.07170040917104452,
+        "k": 30,
+        "n": 299,
+        "pr_auc": 0.16854560878451502,
+        "precision_at_10": 0.1,
+        "prevalence": 0.07692307692307693,
+        "recall_at_10": 0.13043478260869565
+      }
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 17,
+      "global_budget_recall_in_slice": 0.6538461538461539,
+      "global_budget_selected": 105,
+      "group": "ES",
+      "late": 26,
+      "n": 290,
+      "prevalence": 0.0896551724137931,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.08036320171016828,
+        "k": 29,
+        "n": 290,
+        "pr_auc": 0.2257508057037561,
+        "precision_at_10": 0.1724137931034483,
+        "prevalence": 0.0896551724137931,
+        "recall_at_10": 0.19230769230769232
+      }
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 4,
+      "global_budget_recall_in_slice": 0.13793103448275862,
+      "global_budget_selected": 5,
+      "group": "GO",
+      "late": 29,
+      "n": 286,
+      "prevalence": 0.10139860139860139,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.09331291248763578,
+        "k": 29,
+        "n": 286,
+        "pr_auc": 0.41423047458021667,
+        "precision_at_10": 0.3448275862068966,
+        "prevalence": 0.10139860139860139,
+        "recall_at_10": 0.3448275862068966
+      }
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 9,
+      "global_budget_recall_in_slice": 0.5625,
+      "global_budget_selected": 75,
+      "group": "MA",
+      "late": 16,
+      "n": 103,
+      "prevalence": 0.1553398058252427,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 0,
+      "global_budget_recall_in_slice": 0.0,
+      "global_budget_selected": 2,
+      "group": "MG",
+      "late": 90,
+      "n": 1622,
+      "prevalence": 0.055487053020961775,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.05375571689241488,
+        "k": 163,
+        "n": 1622,
+        "pr_auc": 0.08286759485646406,
+        "precision_at_10": 0.09815950920245399,
+        "prevalence": 0.055487053020961775,
+        "recall_at_10": 0.17777777777777778
+      }
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 6,
+      "global_budget_recall_in_slice": 0.42857142857142855,
+      "global_budget_selected": 20,
+      "group": "MS",
+      "late": 14,
+      "n": 131,
+      "prevalence": 0.10687022900763359,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 2,
+      "global_budget_recall_in_slice": 0.2222222222222222,
+      "global_budget_selected": 7,
+      "group": "MT",
+      "late": 9,
+      "n": 146,
+      "prevalence": 0.06164383561643835,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 0,
+      "global_budget_recall_in_slice": 0.0,
+      "global_budget_selected": 3,
+      "group": "PA",
+      "late": 8,
+      "n": 120,
+      "prevalence": 0.06666666666666667,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 4,
+      "global_budget_recall_in_slice": 0.6666666666666666,
+      "global_budget_selected": 30,
+      "group": "PB",
+      "late": 6,
+      "n": 65,
+      "prevalence": 0.09230769230769231,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 4,
+      "global_budget_recall_in_slice": 0.25,
+      "global_budget_selected": 53,
+      "group": "PE",
+      "late": 16,
+      "n": 218,
+      "prevalence": 0.07339449541284404,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 9,
+      "global_budget_recall_in_slice": 0.75,
+      "global_budget_selected": 48,
+      "group": "PI",
+      "late": 12,
+      "n": 79,
+      "prevalence": 0.1518987341772152,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 2,
+      "global_budget_recall_in_slice": 0.06060606060606061,
+      "global_budget_selected": 3,
+      "group": "PR",
+      "late": 33,
+      "n": 693,
+      "prevalence": 0.047619047619047616,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.044429751415801425,
+        "k": 70,
+        "n": 693,
+        "pr_auc": 0.13044397862206553,
+        "precision_at_10": 0.1,
+        "prevalence": 0.047619047619047616,
+        "recall_at_10": 0.21212121212121213
+      }
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 181,
+      "global_budget_recall_in_slice": 0.5468277945619335,
+      "global_budget_selected": 550,
+      "group": "RJ",
+      "late": 331,
+      "n": 1645,
+      "prevalence": 0.2012158054711246,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.17621266554298048,
+        "k": 165,
+        "n": 1645,
+        "pr_auc": 0.3559595563235499,
+        "precision_at_10": 0.45454545454545453,
+        "prevalence": 0.2012158054711246,
+        "recall_at_10": 0.22658610271903323
+      }
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 1,
+      "global_budget_recall_in_slice": 0.3333333333333333,
+      "global_budget_selected": 19,
+      "group": "RN",
+      "late": 3,
+      "n": 67,
+      "prevalence": 0.04477611940298507,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 0,
+      "global_budget_recall_in_slice": 0.0,
+      "global_budget_selected": 1,
+      "group": "RO",
+      "late": 1,
+      "n": 33,
+      "prevalence": 0.030303030303030304,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 0,
+      "global_budget_recall_in_slice": null,
+      "global_budget_selected": 0,
+      "group": "RR",
+      "late": 0,
+      "n": 3,
+      "prevalence": 0.0,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 1,
+      "global_budget_recall_in_slice": 0.014084507042253521,
+      "global_budget_selected": 6,
+      "group": "RS",
+      "late": 71,
+      "n": 715,
+      "prevalence": 0.0993006993006993,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.09443816272391826,
+        "k": 72,
+        "n": 715,
+        "pr_auc": 0.21196942317772094,
+        "precision_at_10": 0.2777777777777778,
+        "prevalence": 0.0993006993006993,
+        "recall_at_10": 0.28169014084507044
+      }
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 12,
+      "global_budget_recall_in_slice": 0.13636363636363635,
+      "global_budget_selected": 44,
+      "group": "SC",
+      "late": 88,
+      "n": 560,
+      "prevalence": 0.15714285714285714,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.14541512067191933,
+        "k": 56,
+        "n": 560,
+        "pr_auc": 0.24323102836210836,
+        "precision_at_10": 0.2857142857142857,
+        "prevalence": 0.15714285714285714,
+        "recall_at_10": 0.18181818181818182
+      }
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 2,
+      "global_budget_recall_in_slice": 1.0,
+      "global_budget_selected": 25,
+      "group": "SE",
+      "late": 2,
+      "n": 33,
+      "prevalence": 0.06060606060606061,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 8,
+      "global_budget_recall_in_slice": 0.029304029304029304,
+      "global_budget_selected": 86,
+      "group": "SP",
+      "late": 273,
+      "n": 5553,
+      "prevalence": 0.04916261480280929,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.04720145126911741,
+        "k": 556,
+        "n": 5553,
+        "pr_auc": 0.06793565222875325,
+        "precision_at_10": 0.07014388489208633,
+        "prevalence": 0.04916261480280929,
+        "recall_at_10": 0.14285714285714285
+      }
+    },
+    {
+      "axis": "customer_state",
+      "global_budget_late_found": 4,
+      "global_budget_recall_in_slice": 0.5714285714285714,
+      "global_budget_selected": 12,
+      "group": "TO",
+      "late": 7,
+      "n": 34,
+      "prevalence": 0.20588235294117646,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "primary_payment_type",
+      "global_budget_late_found": 70,
+      "global_budget_recall_in_slice": 0.28688524590163933,
+      "global_budget_selected": 326,
+      "group": "boleto",
+      "late": 244,
+      "n": 2683,
+      "prevalence": 0.09094297428251957,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.08251782553827736,
+        "k": 269,
+        "n": 2683,
+        "pr_auc": 0.21474903471422205,
+        "precision_at_10": 0.2527881040892193,
+        "prevalence": 0.09094297428251957,
+        "recall_at_10": 0.2786885245901639
+      }
+    },
+    {
+      "axis": "primary_payment_type",
+      "global_budget_late_found": 242,
+      "global_budget_recall_in_slice": 0.275,
+      "global_budget_selected": 942,
+      "group": "credit_card",
+      "late": 880,
+      "n": 10111,
+      "prevalence": 0.08703392344970824,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.08016242080202161,
+        "k": 1012,
+        "n": 10111,
+        "pr_auc": 0.1887318702125017,
+        "precision_at_10": 0.24802371541501977,
+        "prevalence": 0.08703392344970824,
+        "recall_at_10": 0.2852272727272727
+      }
+    },
+    {
+      "axis": "primary_payment_type",
+      "global_budget_late_found": 2,
+      "global_budget_recall_in_slice": 0.18181818181818182,
+      "global_budget_selected": 20,
+      "group": "debit_card",
+      "late": 11,
+      "n": 172,
+      "prevalence": 0.06395348837209303,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "primary_payment_type",
+      "global_budget_late_found": 9,
+      "global_budget_recall_in_slice": 0.3,
+      "global_budget_selected": 50,
+      "group": "voucher",
+      "late": 30,
+      "n": 411,
+      "prevalence": 0.072992700729927,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.06737256247264796,
+        "k": 42,
+        "n": 411,
+        "pr_auc": 0.16620602955301028,
+        "precision_at_10": 0.21428571428571427,
+        "prevalence": 0.072992700729927,
+        "recall_at_10": 0.3
+      }
+    },
+    {
+      "axis": "promise_days",
+      "global_budget_late_found": 293,
+      "global_budget_recall_in_slice": 0.3048907388137357,
+      "global_budget_selected": 1120,
+      "group": "15-30",
+      "late": 961,
+      "n": 9857,
+      "prevalence": 0.09749416658212438,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.08909362895910732,
+        "k": 986,
+        "n": 9857,
+        "pr_auc": 0.2114608183228278,
+        "precision_at_10": 0.2738336713995943,
+        "prevalence": 0.09749416658212438,
+        "recall_at_10": 0.2809573361082206
+      }
+    },
+    {
+      "axis": "promise_days",
+      "global_budget_late_found": 7,
+      "global_budget_recall_in_slice": 0.20588235294117646,
+      "global_budget_selected": 67,
+      "group": "8-14",
+      "late": 34,
+      "n": 710,
+      "prevalence": 0.04788732394366197,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.04474788663621942,
+        "k": 71,
+        "n": 710,
+        "pr_auc": 0.12261667536721692,
+        "precision_at_10": 0.09859154929577464,
+        "prevalence": 0.04788732394366197,
+        "recall_at_10": 0.20588235294117646
+      }
+    },
+    {
+      "axis": "promise_days",
+      "global_budget_late_found": 4,
+      "global_budget_recall_in_slice": 1.0,
+      "global_budget_selected": 5,
+      "group": "<=7",
+      "late": 4,
+      "n": 5,
+      "prevalence": 0.8,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "promise_days",
+      "global_budget_late_found": 19,
+      "global_budget_recall_in_slice": 0.1144578313253012,
+      "global_budget_selected": 146,
+      "group": ">30",
+      "late": 166,
+      "n": 2805,
+      "prevalence": 0.05918003565062389,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.056404075241368735,
+        "k": 281,
+        "n": 2805,
+        "pr_auc": 0.09685405963292207,
+        "precision_at_10": 0.13167259786476868,
+        "prevalence": 0.05918003565062389,
+        "recall_at_10": 0.22289156626506024
+      }
+    },
+    {
+      "axis": "interstate_fraction",
+      "global_budget_late_found": 316,
+      "global_budget_recall_in_slice": 0.3295099061522419,
+      "global_budget_selected": 1247,
+      "group": "all_interstate",
+      "late": 959,
+      "n": 8743,
+      "prevalence": 0.10968775020016013,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.09977315559285686,
+        "k": 875,
+        "n": 8743,
+        "pr_auc": 0.2217045741089956,
+        "precision_at_10": 0.27885714285714286,
+        "prevalence": 0.10968775020016013,
+        "recall_at_10": 0.25443169968717416
+      }
+    },
+    {
+      "axis": "interstate_fraction",
+      "global_budget_late_found": 0,
+      "global_budget_recall_in_slice": null,
+      "global_budget_selected": 0,
+      "group": "mixed",
+      "late": 0,
+      "n": 26,
+      "prevalence": 0.0,
+      "sufficient": false,
+      "within_slice_top10_metrics": null
+    },
+    {
+      "axis": "interstate_fraction",
+      "global_budget_late_found": 7,
+      "global_budget_recall_in_slice": 0.03398058252427184,
+      "global_budget_selected": 91,
+      "group": "same_state",
+      "late": 206,
+      "n": 4608,
+      "prevalence": 0.04470486111111111,
+      "sufficient": true,
+      "within_slice_top10_metrics": {
+        "brier": 0.042912331607675554,
+        "k": 461,
+        "n": 4608,
+        "pr_auc": 0.06316845497465186,
+        "precision_at_10": 0.06073752711496746,
+        "prevalence": 0.04470486111111111,
+        "recall_at_10": 0.13592233009708737
+      }
+    }
+  ],
+  "worst_supported_slice": {
+    "axis": "customer_state",
+    "global_budget_late_found": 0,
+    "global_budget_recall_in_slice": 0.0,
+    "global_budget_selected": 2,
+    "group": "MG",
+    "late": 90,
+    "n": 1622,
+    "prevalence": 0.055487053020961775,
+    "sufficient": true,
+    "within_slice_top10_metrics": {
+      "brier": 0.05375571689241488,
+      "k": 163,
+      "n": 1622,
+      "pr_auc": 0.08286759485646406,
+      "precision_at_10": 0.09815950920245399,
+      "prevalence": 0.055487053020961775,
+      "recall_at_10": 0.17777777777777778
+    }
+  }
+}

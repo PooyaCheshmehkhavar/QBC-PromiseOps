@@ -1,0 +1,11 @@
+{
+  "package_id": 20,
+  "status": "published_candidate_pending_review",
+  "package_url": "https://gitlab.mlops.qbootcamp.ir/qbc13/g03/promiseops/-/packages/20",
+  "archive_url": "https://gitlab.mlops.qbootcamp.ir/api/v4/projects/4/packages/generic/promiseops-model-bundle/candidate-52d3211cb171/bundle.tar.gz",
+  "manifest_url": "https://gitlab.mlops.qbootcamp.ir/api/v4/projects/4/packages/generic/promiseops-model-bundle/candidate-52d3211cb171/manifest.json",
+  "archive_sha256": "d0db9e2687166f11565ece2315e32e256a5157569688d12a7b05a445340daac1",
+  "registry_hashes_verified": true,
+  "authenticated_download_sha256_verified": true,
+  "production_changed": false
+}

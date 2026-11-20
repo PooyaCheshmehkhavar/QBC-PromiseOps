@@ -1,0 +1,21 @@
+{{- if .Values.serviceMonitor.enabled }}
+# Prometheus Operator ServiceMonitor: discovers the promiseops pods through the
+# main Service and scrapes the named `metrics` port (/metrics endpoint).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "promiseops.fullname" . }}
+  labels:
+    {{- include "promiseops.labels" . | nindent 4 }}
+    {{- with .Values.serviceMonitor.selectorLabels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "promiseops.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: {{ .Values.serviceMonitor.interval }}
+{{- end }}

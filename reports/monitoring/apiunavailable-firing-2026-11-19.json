@@ -1,0 +1,71 @@
+{
+  "captured_at_utc": "2026-11-19T11:39:32.991Z",
+  "source": "Team Prometheus via team Grafana (https://g03-grafana.mlops.qbootcamp.ir), datasource 'Team Prometheus'; Prometheus HTTP API, read-only",
+  "context": "Nothing deployed to g03 production yet: no scrape target for job g03-production, so the staff rule APIUnavailable fires through absent(...).",
+  "develop_commit_at_capture": "970c76ac3c43f3a0cf232df4f98765012d6ce63b",
+  "staff_rule_group": {
+    "name": "promiseops",
+    "file": "/etc/prometheus/alerts.yaml",
+    "rules": [
+      {
+        "name": "APIUnavailable",
+        "query": "up{job=\"g03-production\"} == 0 or absent(up{job=\"g03-production\"})",
+        "for_seconds": 120,
+        "state": "firing",
+        "alerts": [
+          {
+            "labels": {
+              "alertname": "APIUnavailable",
+              "job": "g03-production"
+            },
+            "state": "firing",
+            "activeAt": "2026-11-19T00:54:14.95824109Z",
+            "value": "1e+00"
+          }
+        ]
+      },
+      {
+        "name": "SlowPredictions",
+        "query": "histogram_quantile(0.95, sum by (le) (rate(promiseops_http_request_duration_seconds_bucket{route=\"/predict\"}[5m]))) > 0.5",
+        "for_seconds": 180,
+        "state": "inactive",
+        "alerts": []
+      },
+      {
+        "name": "RetrainingRecommended",
+        "query": "promiseops_retraining_required == 1",
+        "for_seconds": 60,
+        "state": "inactive",
+        "alerts": []
+      }
+    ]
+  },
+  "queries": {
+    "up{job=\"g03-production\"}": [],
+    "absent(up{job=\"g03-production\"})": [
+      {
+        "metric": {
+          "job": "g03-production"
+        },
+        "value": [
+          1795088372.991,
+          "1"
+        ]
+      }
+    ],
+    "ALERTS{alertname=\"APIUnavailable\"}": [
+      {
+        "metric": {
+          "__name__": "ALERTS",
+          "alertname": "APIUnavailable",
+          "alertstate": "firing",
+          "job": "g03-production"
+        },
+        "value": [
+          1795088372.991,
+          "1"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "source_commit": "2fa5c1a87c1e2304b8b96edfc8471d1d3e311dca",
+  "archive_sha256": "d0db9e2687166f11565ece2315e32e256a5157569688d12a7b05a445340daac1",
+  "model_sha256": "52d3211cb17113b7eeea3c9c27f5e81eee462a8683be77ba3c722b26da033657",
+  "packaging_bundle_record_tests_passed": 48,
+  "full_native_linux_ruff": "passed",
+  "registry_download": "verified identical archive and all five files",
+  "existing_prepare_release_extract_and_verify": "passed in isolated temporary directory",
+  "real_data_prediction_smoke": {
+    "orders": 10,
+    "features": 32,
+    "read_only_database": true,
+    "predictions_equal_original_bundle": true,
+    "risk_min": 0.009703523761705924,
+    "risk_max": 0.10870952430582859,
+    "scope": "inference smoke only; not a new model-quality evaluation"
+  },
+  "production_changed": false,
+  "documented_score_command": {
+    "status": "passed",
+    "scored_count": 7536,
+    "priority_count": 754,
+    "selection": "order release time (2018-05-01, 2018-06-01]",
+    "read_only_database": true,
+    "raw_predictions_committed": false
+  },
+  "local_mlflow_delivery_run_id": "89e060485e354bdebfcd4151c1db675b"
+}

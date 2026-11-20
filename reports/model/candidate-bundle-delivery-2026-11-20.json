@@ -1,0 +1,47 @@
+{
+  "archive_sha256": "d0db9e2687166f11565ece2315e32e256a5157569688d12a7b05a445340daac1",
+  "artifact_sha256": "52d3211cb17113b7eeea3c9c27f5e81eee462a8683be77ba3c722b26da033657",
+  "deployment_status": "not_deployed",
+  "evaluation_merge_request": 61,
+  "evaluation_run_id": "384758397cff47fdadc6ac9523224dd2",
+  "evaluation_scope": "additional frozen temporal evaluation; not pristine unseen holdout",
+  "evaluation_summary": {
+    "n": 6353,
+    "recall_at_10": 0.2808988764044944,
+    "unlabeled_orders": 566
+  },
+  "feature_count": 32,
+  "files": {
+    "dataset_manifest.json": {
+      "bytes": 10674,
+      "sha256": "821989780f035b27c323ef8de0bf8f1fd4018499ad5d44e8863847d135d785a9"
+    },
+    "lineage.json": {
+      "bytes": 1726,
+      "sha256": "34f8bfd9afb2ad225a177b82c22219c941b285c5628a701a3141d042b2a9388f"
+    },
+    "model.joblib": {
+      "bytes": 37905,
+      "sha256": "52d3211cb17113b7eeea3c9c27f5e81eee462a8683be77ba3c722b26da033657"
+    },
+    "reference.json": {
+      "bytes": 22250,
+      "sha256": "054d37554be3e0a95b73573dfd4b2288a6b2c1dae4d9d3b65bd6a5e588a89a7c"
+    },
+    "release.json": {
+      "bytes": 1122,
+      "sha256": "cd94e9d0e074f4f963cd7532fb4935cb2e297c67d35a46027c039b51dcd9e5a7"
+    }
+  },
+  "history_policy": "frozen-at-train-end-v1",
+  "independent_reviewer": "qbc13-g03-01",
+  "model_source_commit": "33087533de58a083c5b6d0888c4523936f0f2e47",
+  "model_version": "logistic_regression-52d3211cb171",
+  "package_name": "promiseops-model-bundle",
+  "package_version": "candidate-52d3211cb171",
+  "packaging_source_commit": "2fa5c1a87c1e2304b8b96edfc8471d1d3e311dca",
+  "schema_version": "1.0",
+  "status": "candidate_pending_independent_review",
+  "training_gate_decision": "accepted",
+  "training_run_id": "b6cfb758a1d749e4a7eaf6c01fc94fb6"
+}

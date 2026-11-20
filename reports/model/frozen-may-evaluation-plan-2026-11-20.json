@@ -1,0 +1,34 @@
+{
+  "plan_schema_version": "1.0",
+  "status": "frozen_before_scoring",
+  "purpose": "additional temporal evaluation of an existing frozen 32-feature model; not model selection",
+  "model_version": "logistic_regression-52d3211cb171",
+  "artifact_sha256": "52d3211cb17113b7eeea3c9c27f5e81eee462a8683be77ba3c722b26da033657",
+  "model_source_commit": "33087533de58a083c5b6d0888c4523936f0f2e47",
+  "training_run_id": "b6cfb758a1d749e4a7eaf6c01fc94fb6",
+  "training_dataset_identity": "receipts-sha256:7d1168ded2ab113e1ff7dc0906fed381658c78b419ea9f9b5f777c14e69b49df",
+  "train_end": "2017-12-31T23:59:59Z",
+  "validation_end": "2018-02-28T23:59:59Z",
+  "training_as_of": "2018-04-30T00:00:00Z",
+  "test_start_exclusive": "2018-04-30T23:59:59Z",
+  "test_end_inclusive": "2018-05-31T23:59:59Z",
+  "label_cutoff": "2018-06-18T00:00:00Z",
+  "window_rationale": "next full calendar month after the previously inspected March-April period; label cutoff is the last available source publication, not chosen from performance",
+  "prior_inspection": "May operational replay samples (200 orders) were previously predicted; outcomes were insufficient for quality measurement. Do not call this a pristine unseen holdout.",
+  "primary_metric": "recall_at_10",
+  "secondary_metrics": ["precision_at_10", "pr_auc", "brier", "n", "k", "prevalence"],
+  "comparison": "constant training-prevalence baseline on identical eligible order IDs",
+  "guards": [
+    "verify exact artifact checksum and model lineage before loading",
+    "require unchanged training-time receipt identity",
+    "database connections enforce default_transaction_read_only=on",
+    "at least 100 labeled orders and both classes; report excluded unlabeled orders",
+    "shared release feature builder and fitted preprocessing; no fit or hyperparameter search",
+    "no alternate windows, seed selection, calibration fitting, registration, alias changes or production promotion based on this result"
+  ],
+  "limitations": [
+    "label maturity can selectively exclude slow late orders; observed cohort recall is conditional on available labels",
+    "different calendar cohorts have different prevalence; do not treat a higher recall than validation as proof of improvement",
+    "local MLflow evidence does not demonstrate group-server training"
+  ]
+}

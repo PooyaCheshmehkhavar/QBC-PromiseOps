@@ -13,8 +13,10 @@ COPY src ./src
 RUN --network=none uv pip install --python /opt/venv/bin/python --no-index --no-deps --no-build-isolation .
 FROM ${BASE_IMAGE}
 COPY --from=build /opt/venv /opt/venv
-ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+# The incumbent bundle is baked into the image; CI's prepare-release job replaces
+# the repo placeholder with the human-approved, verified bundle before this build.
+COPY release /opt/promiseops/release
+ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PROMISEOPS_RELEASE=/opt/promiseops/release/release.json
 USER 10001:10001
 EXPOSE 8080
-# Add your reviewed, immutable model bundle before enabling staging/production.
 ENTRYPOINT ["uvicorn", "promiseops.api:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080"]
