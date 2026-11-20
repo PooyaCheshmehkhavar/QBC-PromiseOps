@@ -173,6 +173,22 @@ def fetch_feed(as_of: str, dest: str | Path, *, url: str | None = None, key: str
     return dest
 
 
+def fetch_feed_package(url: str, dest: str | Path) -> Path:
+    """Download and unzip the course feed package (student-company-feed.zip) into ``dest``.
+
+    The package is the same data as ``GET /feed``: a ``manifest.json`` next to the batch
+    files, accepted by promiseops.feed.load_index (docs/promiseops_gateway.py, "releases").
+    urllib also accepts ``file://`` URLs, so a pre-staged local copy works without the network.
+    """
+    import io
+    import zipfile
+
+    request = urllib.request.Request(url)
+    with urllib.request.urlopen(request, timeout=300) as response:
+        zipfile.ZipFile(io.BytesIO(response.read())).extractall(dest)
+    return Path(dest)
+
+
 def submit_training(payload: Mapping[str, str], *, url: str | None = None, key: str | None = None) -> dict:
     """POST /training; a 202 means submitted for admission, not completed (CONTRACTS.md)."""
     base, key = (url, key) if url and key else _config()
