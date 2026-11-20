@@ -9,6 +9,7 @@ Configuration (Airflow Variables, never in Git):
 
     promiseops_gateway_url    gateway base URL, e.g. https://gateway.../ (no /feed suffix)
     promiseops_feed_key       team bearer key for /feed and /training
+    promiseops_gitlab_token   optional GitLab token for the feed package download
     promiseops_database_url   own-team PostgreSQL for the promiseops CLI
     promiseops_worker_image   digest-pinned worker image for POST /training
     promiseops_worker_commit  40-hex commit the worker image was built from
@@ -179,8 +180,9 @@ def fetch_feed_package(url: str, dest: str | Path, *, token: str | None = None) 
     The package is the same data as ``GET /feed``: a ``manifest.json`` next to the batch
     files, accepted by promiseops.feed.load_index (docs/promiseops_gateway.py, "releases").
     urllib also accepts ``file://`` URLs, so a pre-staged local copy works without the network.
-    An access token is optional (env ``GITLAB_TOKEN``): private GitLab packages download
-    only with ``PRIVATE-TOKEN``; a public package needs none.
+    An access token is optional (env ``GITLAB_TOKEN``, or Airflow Variable
+    ``promiseops_gitlab_token``): private GitLab packages download only with
+    ``PRIVATE-TOKEN``; a public package needs none.
     """
     import io
     import os
@@ -188,6 +190,11 @@ def fetch_feed_package(url: str, dest: str | Path, *, token: str | None = None) 
 
     request = urllib.request.Request(url)
     token = token or os.environ.get("GITLAB_TOKEN")
+    if token is None:
+        try:
+            token = variable("promiseops_gitlab_token")
+        except Exception:  # noqa: BLE001  (no Variable set: try a public download)
+            token = None
     if token:
         request.add_header("PRIVATE-TOKEN", token)
     with urllib.request.urlopen(request, timeout=300) as response:
