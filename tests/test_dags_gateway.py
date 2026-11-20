@@ -92,3 +92,26 @@ def test_submit_training_rejects_non_202(monkeypatch):
     _fake_request(monkeypatch, [(422, b'{"detail":"bad cutoffs"}')])
     with pytest.raises(gateway.GatewayError, match="HTTP 422"):
         gateway.submit_training({"image": "x"}, url="https://gw.example", key="secret")
+
+
+@pytest.mark.parametrize("image,commit", [("registry/worker:latest", "a" * 40),
+    ("registry/worker@sha256:123", "a" * 40), ("registry/worker@sha256:" + "1" * 64, "main"),
+    ("registry/worker@sha256:" + "1" * 64, "A" * 40)])
+def test_worker_reference_rejects_unpinned_or_untraceable_configuration(image, commit):
+    with pytest.raises(ValueError):
+        gateway.worker_reference({"image": image, "source_commit": commit})
+
+
+@pytest.mark.parametrize("plan", ["not json", "[]", '{"train_end":"2017-12-31T00:00:00Z"}',
+    '{"train_end":"2017-12-31T00:00:00Z","validation_end":"2018-02-28T00:00:00Z","as_of":"old"}'])
+def test_training_requires_an_explicit_valid_split_variable(monkeypatch, plan):
+    monkeypatch.setattr(gateway, "variable", lambda name: plan)
+    with pytest.raises(ValueError):
+        gateway.training_cutoffs({}, "2018-04-30T00:00:00Z")
+
+
+def test_explicit_split_needs_no_variable(monkeypatch):
+    monkeypatch.setattr(gateway, "variable", lambda name: pytest.fail("explicit split must take precedence"))
+    result = gateway.training_cutoffs({"train_end": "2017-12-31T00:00:00Z",
+                                       "validation_end": "2018-02-28T00:00:00Z"}, "2018-04-30T00:00:00Z")
+    assert result["as_of"] == "2018-04-30T00:00:00Z"

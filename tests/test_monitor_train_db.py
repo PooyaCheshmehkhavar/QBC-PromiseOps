@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from sklearn.dummy import DummyClassifier
-from test_bundle import reference, write
+from test_bundle import lineage, reference, write
 from test_ingestion_db import URL, conn  # noqa: F401  (pytest fixture)
 from test_model_db import history  # noqa: F401  (pytest fixture)
 from test_training_db import (  # noqa: F401  (client and tracking_uri are pytest fixtures)
@@ -43,7 +43,11 @@ def overpromising_incumbent(tmp_path):
     model = DummyClassifier(strategy="prior").fit(np.zeros((10, 1)), [False] * 8 + [True] * 2)
     claimed = b.EvaluationMetrics(n=150, prevalence=0.2, k=15, recall_at_10=0.5, precision_at_10=1.0,
                                   pr_auc=0.9, brier=0.01)
-    write(tmp_path, model=model, reference=reference().model_copy(update={"validation_metrics": claimed}))
+    write(tmp_path, model=model,
+          lineage=lineage(train_end=CUTOFFS.train_end, validation_end=CUTOFFS.validation_end,
+                          as_of=CUTOFFS.as_of, training_label_cutoff=CUTOFFS.training_label_cutoff,
+                          validation_label_cutoff=CUTOFFS.validation_label_cutoff),
+          reference=reference().model_copy(update={"validation_metrics": claimed}))
     return tmp_path / "bundle"
 
 

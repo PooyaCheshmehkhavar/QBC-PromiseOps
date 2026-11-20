@@ -1,0 +1,17 @@
+{
+  "source_commit": "f4b28bda2387ede8868bb60c79569b0baebaf5a4",
+  "reviewed_base": "6ccdae2a35e61a14aea2c02c586059559411aceb",
+  "main_base": "035150fbb9274605910c748e9fe609b8a4d677f1",
+  "passed": 584,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 1,
+  "lint": "full native Linux ruff passed",
+  "dataset_kind": "synthetic_software_tests",
+  "local_mlflow_run_id": "2fd02dde48ce439a906ea4296a273e1d",
+  "initial_failed_mlflow_run_id": "1a1c415438f54ba2af86603f695f15d3",
+  "group_acceptance": false,
+  "database": "disposable promiseops_test",
+  "log_sha256": "b7ca58123c01e4addc4ab8425a0863a6ff64e4f5d51f3a9a5032e85fd14ab273",
+  "junit_sha256": "500c7dcc9bb5e62ae89b5efe0d3435dcaa4a2f0b178ecbcd86f412e6fc87d1b0"
+}

@@ -25,6 +25,10 @@ DAGS_DIR = _REPOSITORY / "dags"
 class _StubAsset:
     def __init__(self, name):
         self.name = name
+        self.uri = name
+
+    def __hash__(self):
+        return hash(self.name)
 
     def __eq__(self, other):
         return isinstance(other, _StubAsset) and self.name == other.name
@@ -160,19 +164,19 @@ def test_dag_ids_and_schedules_match_the_contract():
 
 
 def test_ingest_dag_retries_and_asset_outlet():
-    download = _task("promiseops_ingest_feed", "download_feed")
+    resolve = _task("promiseops_ingest_feed", "resolve_feed")
     ingest = _task("promiseops_ingest_feed", "ingest")
-    assert download.kwargs["retries"] == 2
-    assert ingest.kwargs["retries"] == 0
+    assert resolve.kwargs == {}
+    assert ingest.kwargs["retries"] == 2
     assert ingest.kwargs["outlets"] == [ingest_dag_module.INGESTED_ASSET]
 
 
 def test_training_dag_params_and_cutoff_defaults():
     for dag in (TRAINING_DAG, MONITOR_TRAIN_DAG):
         assert set(dag.params) == {"as_of", "train_end", "validation_end", "image", "source_commit"}
-        assert dag.params["train_end"].default == "2017-10-31T23:59:59Z"
-        assert dag.params["validation_end"].default == "2017-12-31T23:59:59Z"
-        assert dag.params["as_of"].default == "2018-01-01T00:00:00Z"
+        assert dag.params["train_end"].default is None
+        assert dag.params["validation_end"].default is None
+        assert dag.params["as_of"].default is None
 
 
 def test_scheduler_never_fits_the_model():
@@ -183,6 +187,7 @@ def test_scheduler_never_fits_the_model():
 
 
 def test_ingest_task_zero_exit_returns_receipts(monkeypatch):
+    monkeypatch.setattr(gateway, "fetch_feed", lambda *args: None)
     receipt = {"batch_id": "orders-1", "status": "committed"}
     monkeypatch.setattr(gateway, "run_cli", lambda args: SimpleNamespace(
         returncode=0, stdout=json.dumps(receipt) + "\n", stderr=""))
@@ -194,6 +199,7 @@ def test_ingest_task_zero_exit_returns_receipts(monkeypatch):
 def test_ingest_task_rejected_batch_is_not_retried(monkeypatch):
     from airflow.exceptions import AirflowFailException
 
+    monkeypatch.setattr(gateway, "fetch_feed", lambda *args: None)
     monkeypatch.setattr(gateway, "run_cli", lambda args: SimpleNamespace(
         returncode=3, stdout="", stderr="batch rejected"))
     with pytest.raises(AirflowFailException):
@@ -203,6 +209,7 @@ def test_ingest_task_rejected_batch_is_not_retried(monkeypatch):
 def test_ingest_task_transient_failure_is_retryable(monkeypatch):
     from airflow.exceptions import AirflowException, AirflowFailException
 
+    monkeypatch.setattr(gateway, "fetch_feed", lambda *args: None)
     monkeypatch.setattr(gateway, "run_cli", lambda args: SimpleNamespace(
         returncode=1, stdout="", stderr="boom"))
     with pytest.raises(AirflowException) as raised:
@@ -210,20 +217,12 @@ def test_ingest_task_transient_failure_is_retryable(monkeypatch):
     assert not isinstance(raised.value, AirflowFailException)
 
 
-def test_download_feed_prefers_the_as_of_param(monkeypatch):
-    captured = {}
-
-    def fake_fetch(as_of, dest):
-        captured["as_of"] = as_of
-        return Path(dest)
-
-    monkeypatch.setattr(gateway, "fetch_feed", fake_fetch)
-    node = _task("promiseops_ingest_feed", "download_feed")
-    node.fn(params={"as_of": "2018-01-01T00:00:00Z"},
-            data_interval_end=datetime(2018, 1, 2, tzinfo=UTC))
-    assert captured["as_of"] == "2018-01-01T00:00:00Z"
-    node.fn(params={"as_of": None}, data_interval_end=datetime(2018, 1, 2, tzinfo=UTC))
-    assert captured["as_of"] == "2018-01-02T00:00:00+00:00"
+def test_resolve_feed_prefers_explicit_company_time_and_never_uses_wall_clock(monkeypatch):
+    monkeypatch.setattr(gateway, "variable", lambda name: "2018-02-01T00:00:00Z")
+    node = _task("promiseops_ingest_feed", "resolve_feed")
+    assert node.fn(params={"as_of": "2018-01-01T00:00:00Z"}) == {"as_of": "2018-01-01T00:00:00Z"}
+    assert node.fn(params={"as_of": None}, data_interval_end=datetime(2026, 11, 20, tzinfo=UTC)) == {
+        "as_of": "2018-02-01T00:00:00Z"}
 
 
 def _submit(monkeypatch, dag_id, dag_run, *, image=None, commit=None):
@@ -238,7 +237,8 @@ def _submit(monkeypatch, dag_id, dag_run, *, image=None, commit=None):
     monkeypatch.setattr(gateway, "submit_training", lambda body: captured.setdefault("payload", body)
                         and {"job_name": "worker-1", "namespace": "g03-jobs"})
     cutoffs = {"train_end": "2017-10-31T23:59:59Z", "validation_end": "2017-12-31T23:59:59Z",
-               "as_of": "2018-01-01T00:00:00Z", "dataset_identity": "receipts-sha256:x"}
+               "as_of": "2018-01-01T00:00:00Z", "dataset_identity": "receipts-sha256:x",
+               **gateway.worker_reference(overrides)}
     context = {"dag_run": dag_run, "params": overrides}
     return node.fn(cutoffs, **context), captured["payload"]
 
@@ -283,7 +283,8 @@ def test_resolve_cutoffs_validates_locally_and_records_lineage(monkeypatch):
 
     monkeypatch.setattr(gateway, "run_cli", fake_identity)
     params = {"train_end": "2017-10-31T23:59:59Z", "validation_end": "2017-12-31T23:59:59Z",
-              "as_of": "2018-01-01T00:00:00Z"}
+              "as_of": "2018-01-01T00:00:00Z", "image": "registry/worker@sha256:" + "1" * 64,
+              "source_commit": "a" * 40}
     result = node.fn(params=params)
     assert result["dataset_identity"] == "receipts-sha256:abc"
 
@@ -301,3 +302,70 @@ def test_worker_image_override_beats_the_variable(monkeypatch):
                          image="registry/app@sha256:" + "2" * 64, commit="b" * 40)
     assert payload["image"] == "registry/app@sha256:" + "2" * 64
     assert payload["source_commit"] == "b" * 40
+
+
+def test_successful_ingestion_emits_company_cutoff_and_consumes_files_in_same_task(monkeypatch):
+    seen = {}
+    event = SimpleNamespace(extra={})
+    asset = ingest_dag_module.INGESTED_ASSET
+    def fetch(as_of, destination):
+        (destination / "manifest.json").write_text("{}")
+        seen["folder"] = destination
+    def ingest(args):
+        assert Path(args[1], "manifest.json").is_file()
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+    monkeypatch.setattr(gateway, "fetch_feed", fetch)
+    monkeypatch.setattr(gateway, "run_cli", ingest)
+    _task("promiseops_ingest_feed", "ingest").fn(
+        {"as_of": "2018-04-30T00:00:00Z"}, outlet_events={asset: event})
+    assert event.extra == {"as_of": "2018-04-30T00:00:00Z"}
+    assert not seen["folder"].exists()
+
+
+def test_rejected_ingestion_emits_no_success_metadata(monkeypatch):
+    from airflow.exceptions import AirflowFailException
+    event = SimpleNamespace(extra={})
+    monkeypatch.setattr(gateway, "fetch_feed", lambda *a: None)
+    monkeypatch.setattr(gateway, "run_cli", lambda *a: SimpleNamespace(returncode=3, stdout="", stderr=""))
+    with pytest.raises(AirflowFailException):
+        _task("promiseops_ingest_feed", "ingest").fn(
+            {"as_of": "2018-04-30T00:00:00Z"}, outlet_events={ingest_dag_module.INGESTED_ASSET: event})
+    assert event.extra == {}
+
+
+def test_training_consumes_triggering_ingestion_time_and_freezes_worker_reference(monkeypatch):
+    values = {gateway.VARIABLE_TRAINING_CUTOFFS: json.dumps({"train_end": "2017-12-31T23:59:59Z",
+                "validation_end": "2018-02-28T23:59:59Z"}),
+              gateway.VARIABLE_WORKER_IMAGE: "registry/worker@sha256:" + "1" * 64,
+              gateway.VARIABLE_WORKER_COMMIT: "a" * 40}
+    monkeypatch.setattr(gateway, "variable", values.__getitem__)
+    monkeypatch.setattr(gateway, "run_cli", lambda args: SimpleNamespace(
+        returncode=0, stdout=json.dumps({"dataset_identity": "receipts-sha256:abc"}), stderr=""))
+    events = [SimpleNamespace(extra={"as_of": value}) for value in
+              ("2018-04-01T00:00:00Z", "2018-04-30T00:00:00Z")]
+    cutoffs = _task("promiseops_training", "resolve_cutoffs").fn(
+        params={}, triggering_asset_events={ingest_dag_module.INGESTED_ASSET.uri: events})
+    assert cutoffs["as_of"] == "2018-04-30T00:00:00Z"
+    values[gateway.VARIABLE_WORKER_IMAGE] = "registry/worker@sha256:" + "2" * 64
+    sent = []
+    monkeypatch.setattr(gateway, "submit_training", lambda body: sent.append(body) or {"job_name": "worker"})
+    run = SimpleNamespace(dag_id="promiseops_training", run_id="asset-run")
+    _task("promiseops_training", "submit_job").fn(cutoffs, dag_run=run)
+    _task("promiseops_training", "submit_job").fn(cutoffs, dag_run=run)
+    assert sent[0] == sent[1]
+    assert sent[0]["image"].endswith("1" * 64)
+
+
+def test_weekly_monitor_uses_latest_ingestion_event_not_scheduler_date():
+    asset = ingest_dag_module.INGESTED_ASSET
+    value, source = train_dag_module._company_as_of({}, {
+        "inlet_events": {asset: [SimpleNamespace(extra={"as_of": "2018-05-01T00:00:00Z"})]},
+        "data_interval_end": datetime(2026, 11, 20, tzinfo=UTC)})
+    assert (value, source) == ("2018-05-01T00:00:00Z", "latest_ingestion")
+
+
+@pytest.mark.parametrize("context", [{}, {"inlet_events": {}},
+    {"triggering_asset_events": {"promiseops://feed/ingested": [SimpleNamespace(extra={})]}}])
+def test_missing_company_event_metadata_cannot_fall_back_to_wall_clock(context):
+    with pytest.raises((ValueError, KeyError)):
+        train_dag_module._company_as_of({}, context)

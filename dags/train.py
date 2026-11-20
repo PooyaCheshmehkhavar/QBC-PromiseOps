@@ -21,13 +21,20 @@ import promiseops_gateway as gateway
 from airflow.sdk import Param, dag, task
 from ingest import INGESTED_ASSET
 
-# Reference cutoffs from docs/CONTRACTS.md ("Prediction and labels"); the team
-# chooses and records its own splits, so every value is overridable per run.
-DEFAULTS = {
-    "train_end": "2017-10-31T23:59:59Z",
-    "validation_end": "2017-12-31T23:59:59Z",
-    "as_of": "2018-01-01T00:00:00Z",
-}
+
+def _company_as_of(params, context):
+    if params.get("as_of"):
+        return params["as_of"], "explicit"
+    events = (context.get("triggering_asset_events") or {}).get(INGESTED_ASSET.uri, [])
+    if events:
+        return gateway.event_as_of(events), "triggering_ingestion"
+    inlet = context.get("inlet_events")
+    if inlet is None:
+        raise ValueError("Company as_of is required: supply it explicitly or consume an ingestion event")
+    history = inlet[INGESTED_ASSET]
+    if not history:
+        raise ValueError("No successful ingestion event; company as_of is unknown")
+    return gateway.event_as_of([history[-1]]), "latest_ingestion"
 
 
 def _build_training_dag(*, dag_id: str, schedule, mode: str, description: str):
@@ -38,9 +45,11 @@ def _build_training_dag(*, dag_id: str, schedule, mode: str, description: str):
         catchup=False,
         max_active_runs=1,
         params={
-            "as_of": Param(DEFAULTS["as_of"], type="string", format="date-time"),
-            "train_end": Param(DEFAULTS["train_end"], type="string", format="date-time"),
-            "validation_end": Param(DEFAULTS["validation_end"], type="string", format="date-time"),
+            "as_of": Param(None, type=["null", "string"], format="date-time",
+                           description="Company cutoff; default: successful ingestion event metadata"),
+            "train_end": Param(None, type=["null", "string"], format="date-time",
+                               description="Reviewed split; default: Variable promiseops_training_cutoffs"),
+            "validation_end": Param(None, type=["null", "string"], format="date-time"),
             "image": Param(
                 None,
                 type=["null", "string"],
@@ -56,26 +65,27 @@ def _build_training_dag(*, dag_id: str, schedule, mode: str, description: str):
         description=description,
     )
     def pipeline():
-        @task
+        @task(inlets=[INGESTED_ASSET])
         def resolve_cutoffs(**context):
             params = context["params"]
-            cutoffs = {name: params[name] for name in ("train_end", "validation_end", "as_of")}
-            gateway.validate_cutoffs(**cutoffs)
+            as_of, source = _company_as_of(params, context)
+            cutoffs = gateway.training_cutoffs(params, as_of)
+            worker = gateway.worker_reference(params)
             identity = gateway.run_cli(["dataset-identity", "--as-of", cutoffs["as_of"]])
             if identity.returncode != 0:
                 raise RuntimeError(f"dataset-identity failed: {identity.stderr[-500:]}")
             lineage = json.loads(identity.stdout)
-            print(json.dumps({"event": "training_lineage", "mode": mode, **cutoffs,
+            print(json.dumps({"event": "training_lineage", "mode": mode, **cutoffs, **worker,
+                              "as_of_source": source,
                               "dataset_identity": lineage["dataset_identity"]}, sort_keys=True))
-            return cutoffs | {"dataset_identity": lineage["dataset_identity"]}
+            return cutoffs | worker | {"dataset_identity": lineage["dataset_identity"]}
 
         @task(retries=2, retry_delay=timedelta(minutes=5))
         def submit_job(cutoffs: dict, **context):
             dag_run = context["dag_run"]
-            params = context["params"]
             payload = {
-                "image": params["image"] or gateway.variable(gateway.VARIABLE_WORKER_IMAGE),
-                "source_commit": params["source_commit"] or gateway.variable(gateway.VARIABLE_WORKER_COMMIT),
+                "image": cutoffs["image"],
+                "source_commit": cutoffs["source_commit"],
                 "train_end": cutoffs["train_end"],
                 "validation_end": cutoffs["validation_end"],
                 "as_of": cutoffs["as_of"],

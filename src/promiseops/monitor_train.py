@@ -10,10 +10,11 @@ What the contract asks (docs/CONTRACTS.md, "Queued worker interface", "Monitorin
 
 Where the predictions come from (the main design decision)
 ----------------------------------------------------------
-The worker consumes a JSONL export of recorded prediction snapshots, supplied through
-``PROMISEOPS_PREDICTION_HISTORY``. Each row preserves company prediction time, score, immutable model
+The worker consumes a JSONL export of recorded prediction snapshots. An explicit
+``PROMISEOPS_PREDICTION_HISTORY`` file takes precedence; otherwise the worker exports PostgreSQL snapshots
+for the incumbent's exact model version and artifact checksum. Each row preserves company prediction time, score, immutable model
 identity and the features actually observed. Only snapshots of the incumbent model are assessed.
-The prediction/replay producer owns this export. Missing history produces a persisted
+The prediction/replay producer owns the original observed snapshots. Missing history produces a persisted
 ``no_prediction_history`` record without automatic retraining. Re-scoring old orders and backdating
 their timestamps is not a substitute for recorded predictions.
 
@@ -43,6 +44,7 @@ import psycopg
 from pydantic import BaseModel, ConfigDict, Field
 
 from promiseops import bundle, cohorts, decisions, monitor, tracking, training
+from promiseops import prediction_history as snapshots
 from promiseops.contracts import instant
 from promiseops.features import EXTENDED_FEATURE_NAMES, FEATURE_NAMES
 
@@ -166,9 +168,22 @@ def run_monitor_train(connection: psycopg.Connection, client: Any, settings: tra
     run_id = client.create_run(experiment_id, tags=tracking.run_tags("monitor", settings.source_commit),
                                run_name=f"monitor-as-of-{cutoffs.as_of:%Y%m%d}").info.run_id
     try:
-        incumbent = bundle.copy_bundle(settings.incumbent, settings.artifacts / f"monitor-{run_id}" / "incumbent")
+        workdir = settings.artifacts / f"monitor-{run_id}"
+        incumbent = bundle.copy_bundle(settings.incumbent, workdir / "incumbent")
+        source = "provided_file" if prediction_history is not None else "none"
+        if prediction_history is None and incumbent.reference is not None:
+            rows = snapshots.export_history(connection, model_version=incumbent.manifest.model_version,
+                                            artifact_sha256=incumbent.manifest.artifact_sha256,
+                                            as_of=cutoffs.as_of)
+            source = "database"
+            if rows:
+                prediction_history = workdir / "prediction-history.jsonl"
+                snapshots.write_export(rows, prediction_history)
+        client.log_param(run_id, "prediction_history_source", source)
         record = assess(connection, incumbent, as_of=cutoffs.as_of, prediction_history=prediction_history)
         persist_record(client, run_id, record)
+        if record.prediction_history_sha256 is not None:
+            persist_history(client, run_id, prediction_history, record.prediction_history_sha256)
         client.set_terminated(run_id, "FINISHED")   # report is final BEFORE any training starts
         if client.get_run(run_id).info.status != "FINISHED":
             raise training.TrainingError(f"run {run_id}: monitoring FINISHED status did not read back")
@@ -185,6 +200,15 @@ def run_monitor_train(connection: psycopg.Connection, client: Any, settings: tra
     client.set_tag(trained.run_id, TAG_MONITORING_RUN, run_id)
     client.set_tag(run_id, TAG_TRAINING_RUN, trained.run_id)
     return MonitorTrainResult(monitoring_run_id=run_id, record=record, training=trained)
+
+
+def persist_history(client: Any, run_id: str, path: Path, expected_sha256: str) -> None:
+    """Persist the exact assessed snapshots before finalizing or publishing a decision."""
+    client.log_artifact(run_id, str(path), "prediction-history")
+    with tempfile.TemporaryDirectory() as folder:
+        saved = Path(client.download_artifacts(run_id, f"prediction-history/{path.name}", folder))
+        if bundle.sha256_file(saved) != expected_sha256:
+            raise training.TrainingError("prediction history read back differs from the assessed export")
 
 
 def persist_record(client: Any, run_id: str, record: MonitoringRecord) -> None:

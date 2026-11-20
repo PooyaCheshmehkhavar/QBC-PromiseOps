@@ -26,18 +26,27 @@ def record_snapshot(connection, *, request_id, predicted_at, feature_row, artifa
     )
 
 
-def export_history(connection, *, model_version, as_of):
+def export_history(connection, *, model_version, as_of, artifact_sha256=None):
     """Export only genuinely recorded snapshots for one immutable model, in deterministic order."""
     rows = connection.execute(
         """SELECT p.order_id, s.predicted_at, p.risk_probability, p.model_version, s.features
            FROM promiseops.prediction_snapshots s
            JOIN promiseops.predictions p USING (request_id)
            WHERE p.model_version = %s AND s.predicted_at <= %s
+             AND (%s::text IS NULL OR s.artifact_sha256 = %s)
            ORDER BY s.predicted_at, p.order_id, p.request_id""",
-        (model_version, instant(as_of)),
+        (model_version, instant(as_of), artifact_sha256, artifact_sha256),
     ).fetchall()
     return [{"order_id": oid, "predicted_at": at.isoformat(), "risk_probability": probability,
              "model_version": version, **features} for oid, at, probability, version, features in rows]
+
+
+def write_export(rows, output: Path) -> None:
+    """Freeze observed rows without overwriting earlier evidence or inventing predictions."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("x", encoding="utf-8") as stream:
+        for row in rows:
+            stream.write(json.dumps(row, sort_keys=True, allow_nan=False) + "\n")
 
 
 def main(argv=None):
@@ -50,11 +59,7 @@ def main(argv=None):
         rows = export_history(connection, model_version=args.model_version, as_of=args.as_of)
     if not rows:
         raise ValueError("No recorded snapshots for this model/cutoff; do not reconstruct past predictions")
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    # Refuse to overwrite an existing evidence file. Monitoring can hash this frozen export.
-    with args.output.open("x", encoding="utf-8") as stream:
-        for row in rows:
-            stream.write(json.dumps(row, sort_keys=True, allow_nan=False) + "\n")
+    write_export(rows, args.output)
     print(json.dumps({"output": str(args.output), "snapshots": len(rows), "model_version": args.model_version}))
     return 0
 

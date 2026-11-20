@@ -13,7 +13,7 @@ Environment (docs/CONTRACTS.md, "Queued worker interface"):
     CI_COMMIT_SHA             commit the image was built from (lineage)   required
     PROMISEOPS_ARTIFACTS      writable folder, default /tmp/artifacts
     PROMISEOPS_INCUMBENT      trusted serving bundle, default /opt/promiseops/release (local runs override it)
-    PROMISEOPS_PREDICTION_HISTORY  optional JSONL recorded snapshots for monitor-train; absence skips retraining
+    PROMISEOPS_PREDICTION_HISTORY  optional explicit JSONL; otherwise export recorded snapshots from own-team DB
 
 Exit codes: 0 = the mode completed: a candidate was trained and logged (accepted OR rejected: rejection is
 a valid outcome), or a monitoring report was persisted (with or without retraining); 1 = failed (the error is printed; the MLflow run, if created, is marked FAILED with the reason).
@@ -65,6 +65,7 @@ def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = 
         settings = settings_from_env(environ)
         client = tracking.create_client(tracking.TrackingConfig.from_env(environ))
         with db.connect(environ.get(db.DATABASE_URL_ENV)) as connection:
+            db.require_schema(connection)
             if args.mode == "monitor-train":   # report persisted first; trains only if recommended
                 history = environ.get(PREDICTION_HISTORY_ENV)
                 result = monitor_train.run_monitor_train(
