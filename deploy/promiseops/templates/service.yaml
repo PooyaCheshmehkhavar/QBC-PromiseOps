@@ -11,5 +11,11 @@ spec:
       targetPort: http
       protocol: TCP
       name: http
+    # Prometheus discovers pods through this Service's endpoints and scrapes
+    # /metrics on the pod IPs via the named `metrics` port.
+    - port: 8080
+      targetPort: http
+      protocol: TCP
+      name: metrics
   selector:
     {{- include "promiseops.selectorLabels" . | nindent 4 }}

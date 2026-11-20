@@ -9,10 +9,13 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 LOCAL_TZ = ZoneInfo("America/Sao_Paulo")
-SAFE_ID = r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+SAFE_ID = r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
 
 
 def instant(value: str | datetime) -> datetime:
+    if not isinstance(value, (str, datetime)):
+        # Pydantic validators require ValueError to report invalid user input as a validation error.
+        raise ValueError("timestamp must be an ISO timestamp or datetime with a timezone")  # noqa: TRY004
     result = datetime.fromisoformat(value) if isinstance(value, str) else value
     if result.tzinfo is None:
         raise ValueError("timestamp must include a timezone")
@@ -42,7 +45,7 @@ class Seller(Row):
 class Product(Row):
     product_id: str = Field(pattern=SAFE_ID)
     category: str = Field(min_length=1, max_length=100)
-    weight_g: float = Field(ge=0, le=1_000_000)
+    weight_g: float = Field(strict=True, ge=0, le=1_000_000)
 
 
 class Order(Row):
@@ -51,10 +54,19 @@ class Order(Row):
     approved_at: datetime
     promised_date: date
 
-    @field_validator("approved_at")
+    @field_validator("approved_at", mode="before")
     @classmethod
     def aware(cls, value):
         return instant(value)
+
+    @field_validator("promised_date", mode="before")
+    @classmethod
+    def calendar_date(cls, value):
+        if isinstance(value, str):
+            return date.fromisoformat(value)
+        if type(value) is date:
+            return value
+        raise ValueError("promised_date must be an ISO calendar date")
 
     @model_validator(mode="after")
     def promise_after_approval(self):
@@ -65,19 +77,19 @@ class Order(Row):
 
 class Item(Row):
     order_id: str = Field(pattern=SAFE_ID)
-    item_id: int = Field(ge=1)
+    item_id: int = Field(strict=True, ge=1)
     product_id: str = Field(pattern=SAFE_ID)
     seller_id: str = Field(pattern=SAFE_ID)
-    price: float = Field(ge=0, le=10_000_000)
-    freight: float = Field(ge=0, le=10_000_000)
+    price: float = Field(strict=True, ge=0, le=10_000_000)
+    freight: float = Field(strict=True, ge=0, le=10_000_000)
 
 
 class Payment(Row):
     order_id: str = Field(pattern=SAFE_ID)
-    sequence: int = Field(ge=1)
+    sequence: int = Field(strict=True, ge=1)
     payment_type: str = Field(min_length=1, max_length=40)
-    installments: int = Field(ge=0, le=100)
-    value: float = Field(ge=0, le=10_000_000)
+    installments: int = Field(strict=True, ge=0, le=100)
+    value: float = Field(strict=True, ge=0, le=10_000_000)
 
 
 class Outcome(Row):
@@ -85,7 +97,7 @@ class Outcome(Row):
     delivered_at: datetime
     available_at: datetime
 
-    @field_validator("delivered_at", "available_at")
+    @field_validator("delivered_at", "available_at", mode="before")
     @classmethod
     def aware(cls, value):
         return instant(value)
@@ -110,7 +122,7 @@ class Batch(Row):
     payments: list[Payment] = Field(default_factory=list)
     outcomes: list[Outcome] = Field(default_factory=list)
 
-    @field_validator("available_at")
+    @field_validator("available_at", mode="before")
     @classmethod
     def aware(cls, value):
         return instant(value)
@@ -139,3 +151,16 @@ class PredictionResponse(Row):
     request_id: str
     risk_probability: float = Field(ge=0, le=1)
     model_version: str
+
+class ReleaseManifest(Row):
+    model_version: str = Field(min_length=1)
+    feature_names: list[str] = Field(min_length=1)
+    artifact_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    source_commit: str = Field(pattern=r"^[a-f0-9]{40}$")
+
+    @field_validator("feature_names")
+    @classmethod
+    def unique_features(cls, value: list[str]) -> list[str]:
+        if len(value) != len(set(value)):
+            raise ValueError("feature_names must be unique")
+        return value

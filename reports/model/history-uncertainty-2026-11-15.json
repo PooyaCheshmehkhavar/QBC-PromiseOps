@@ -1,0 +1,109 @@
+{
+  "history_run": "bffcc285114e47779ef4c2dbb5fe9c38",
+  "reference_run": "d5a865593f82454b9f242328c279ca75",
+  "comparisons": [
+    {
+      "fold": "earlier",
+      "reference": "engineered_lr",
+      "candidate": {
+        "n": 12797,
+        "prevalence": 0.10057044619832774,
+        "k": 1280,
+        "recall_at_10": 0.19036519036519037,
+        "precision_at_10": 0.19140625,
+        "pr_auc": 0.15819304445859983,
+        "brier": 0.09550725250910888
+      },
+      "reference_metrics": {
+        "n": 12797,
+        "prevalence": 0.10057044619832774,
+        "k": 1280,
+        "recall_at_10": 0.17404817404817405,
+        "precision_at_10": 0.175,
+        "pr_auc": 0.1464955237455504,
+        "brier": 0.0942830736608987
+      },
+      "recall_difference": 0.01631701631701632,
+      "bootstrap": {
+        "seed": 42,
+        "repeats": 1000,
+        "valid_repeats": 1000,
+        "recall_difference_95_percentile_interval": [
+          0.005342364100625917,
+          0.029390694558499374
+        ],
+        "scope": "Conditional on this validation cohort; ignores temporal dependence and model-selection bias."
+      }
+    },
+    {
+      "fold": "current",
+      "reference": "engineered_lr",
+      "candidate": {
+        "n": 13377,
+        "prevalence": 0.08708978096733198,
+        "k": 1338,
+        "recall_at_10": 0.28068669527896994,
+        "precision_at_10": 0.24439461883408073,
+        "pr_auc": 0.1889155547938317,
+        "brier": 0.0802316991631956
+      },
+      "reference_metrics": {
+        "n": 13377,
+        "prevalence": 0.08708978096733198,
+        "k": 1338,
+        "recall_at_10": 0.248068669527897,
+        "precision_at_10": 0.21599402092675635,
+        "pr_auc": 0.1665094903868585,
+        "brier": 0.0801804344814786
+      },
+      "recall_difference": 0.03261802575107295,
+      "bootstrap": {
+        "seed": 42,
+        "repeats": 1000,
+        "valid_repeats": 1000,
+        "recall_difference_95_percentile_interval": [
+          0.015723195935145012,
+          0.053056625240679146
+        ],
+        "scope": "Conditional on this validation cohort; ignores temporal dependence and model-selection bias."
+      }
+    },
+    {
+      "fold": "current",
+      "reference": "original_registered_lr",
+      "candidate": {
+        "n": 13377,
+        "prevalence": 0.08708978096733198,
+        "k": 1338,
+        "recall_at_10": 0.28068669527896994,
+        "precision_at_10": 0.24439461883408073,
+        "pr_auc": 0.1889155547938317,
+        "brier": 0.0802316991631956
+      },
+      "reference_metrics": {
+        "n": 13377,
+        "prevalence": 0.08708978096733198,
+        "k": 1338,
+        "recall_at_10": 0.24120171673819743,
+        "precision_at_10": 0.2100149476831091,
+        "pr_auc": 0.16422496444756374,
+        "brier": 0.08024541055229492
+      },
+      "recall_difference": 0.039484978540772514,
+      "bootstrap": {
+        "seed": 42,
+        "repeats": 1000,
+        "valid_repeats": 1000,
+        "recall_difference_95_percentile_interval": [
+          0.018386262161292626,
+          0.059366222896303784
+        ],
+        "scope": "Conditional on this validation cohort; ignores temporal dependence and model-selection bias."
+      }
+    }
+  ],
+  "separate_process_pipeline_predictions_match_saved": true,
+  "script_sha256": "f382e63e976eaf41c262f1449ee384ce7a26f9a284bd7247db569168bffe2f4a",
+  "test_used": false,
+  "selection_adjusted": false
+}

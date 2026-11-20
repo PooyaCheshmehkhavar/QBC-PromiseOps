@@ -1,0 +1,41 @@
+{
+  "dataset_kind": "real_olist_isolated_local_replay",
+  "source_commit": "0de27a2fce394e9043fe41647882074f1eeba07b",
+  "model_version": "logistic_regression-52d3211cb171",
+  "model_sha256": "52d3211cb17113b7eeea3c9c27f5e81eee462a8683be77ba3c722b26da033657",
+  "real_orders": 5,
+  "api_requests_with_retries": 10,
+  "training_calls": 0,
+  "predicted_at": "2018-04-30T00:00:00Z",
+  "as_of": "2018-05-15T00:00:00Z",
+  "group_runtime_verified": false,
+  "model_quality_evaluation": false,
+  "history_sha256": "d81bae8523622bdab6a777c0686fee1ca7c059523b9f702b9a52d251cea437aa",
+  "monitoring_run_id": "767c5edd441c4e80847a6ffae53a09d6",
+  "monitoring_run_status": "FINISHED",
+  "retrain_recommended": false,
+  "snapshot_counts": {
+    "received": 10,
+    "future_ignored": 0,
+    "duplicates_ignored": 5,
+    "unique_orders": 5
+  },
+  "monitoring_record_sha256": "27775fe754d33e81e814bf87cf16fcd866baa69e8fd75141e382afab88b1f022",
+  "tracking_environment": "local_mlflow",
+  "focused_tests_passed": 41,
+  "software_tests": {
+    "total": 432,
+    "passed": 431,
+    "failure": 0,
+    "error": 0,
+    "skipped": 1,
+    "mlflow_run_id": "9ae79c57403743ab93d9832f580fd657",
+    "dataset_kind": "synthetic_software_tests",
+    "junit_sha256": "7f58b9f050b8b72b3f0f605f42a6ffae84af4431f7745ab12a36bf2a7ea65023",
+    "log_sha256": "f00626a9f68dee9931257cd1482fcdae5accd4febce585b5520ce8bd3395d784"
+  },
+  "source_sha256": {
+    "src/promiseops/monitor_train.py": "67f1333e03bf95cb326b60f90bd3bd562fdc1cdf1cc91af01f1b81d99320bb63",
+    "tests/test_monitor_persistence.py": "62e53f06c1f3f46a1dfac41353829f351e512842bad90b84928156ce74937994"
+  }
+}

@@ -8,6 +8,11 @@ spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       {{- include "promiseops.selectorLabels" . | nindent 6 }}
@@ -19,6 +24,9 @@ spec:
       {{- end }}
       labels:
         {{- include "promiseops.labels" . | nindent 8 }}
+        # Pod-only label (not in the immutable Deployment selector): lets the metrics Service
+        # select API pods without also matching scoring CronJob pods.
+        app.kubernetes.io/component: api
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

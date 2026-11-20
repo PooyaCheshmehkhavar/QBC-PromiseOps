@@ -1,0 +1,43 @@
+{
+    "scope":  "local final-evaluation reproduction; not a cluster deployment",
+    "issue_refs":  [
+                       24,
+                       25,
+                       16
+                   ],
+    "evaluation_run_id":  "60508475ae1a4262ac82fc26fc76c8d3",
+    "experiment_id":  "2",
+    "evaluation_code_commit":  "63e6b219e3c3cf69740b5c24411403a5e2278929",
+    "training_code_commit":  "657f37526b1b84a009d4701d87e4a3d1c3118352",
+    "training_run_id":  "2a36f281380347fda4d519d514c360a6",
+    "started_at_utc":  "2026-11-15T13:41:04.105000+00:00",
+    "finished_at_utc":  "2026-11-15T13:41:05.414000+00:00",
+    "status":  "FINISHED",
+    "artifact_uri":  "runs:/60508475ae1a4262ac82fc26fc76c8d3/test_evaluation.json",
+    "report_path":  "reports/model/final-test-evaluation-2026-11-15.json",
+    "artifact_read_back_matches":  true,
+    "model_sha256_unchanged":  true,
+    "candidate_alias_after":  "1",
+    "production_deployed":  false,
+    "deployed_image_digest":  null,
+    "database_name":  "promiseops_evaluation",
+    "database_connection_read_only":  true,
+    "training_database_modified":  false,
+    "python":  "3.12.16",
+    "command":  [
+                    "python",
+                    "-m",
+                    "promiseops.evaluation",
+                    "--bundle",
+                    "/app/artifacts/train-2a36f281380347fda4d519d514c360a6/candidate",
+                    "--test-start",
+                    "2018-02-28T23:59:59Z",
+                    "--test-end",
+                    "2018-04-30T23:59:59Z",
+                    "--label-cutoff",
+                    "2018-06-30T00:00:00Z",
+                    "--output",
+                    "/app/artifacts/final-test-evaluation-2026-11-15.json",
+                    "--log-to-mlflow"
+                ]
+}

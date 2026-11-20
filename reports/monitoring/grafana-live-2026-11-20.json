@@ -1,0 +1,182 @@
+{
+  "captured_at_utc": "2026-11-20T09:48:33.174Z",
+  "source": "saved Grafana API responses (grafana-api-responses-2026-11-20.json) from https://g03-grafana.mlops.qbootcamp.ir (read-only)",
+  "repo": {
+    "commit": "cf9a5d738b1033016458c62ec801721ecd566e0e",
+    "files_sha256": {
+      "deploy/grafana/promiseops-service.json": "9ad9bb92e479760b0840739d61d348364a266c388f982484b590e635edb1232b",
+      "deploy/grafana/alert-rules.yaml": "4da601f279e0f7f5f08525d426c9ef49622536fc230767470623ca6e0d8cdf13"
+    }
+  },
+  "dashboard": {
+    "uid": "promiseops-service",
+    "title": "PromiseOps — Service",
+    "version": 2,
+    "updated": "2026-11-19T12:53:02Z",
+    "folder": "General",
+    "url": "/d/promiseops-service/promiseops-e28094-service",
+    "panels": [
+      [
+        1,
+        "stat",
+        "Replicas scraped"
+      ],
+      [
+        2,
+        "stat",
+        "Ready replicas"
+      ],
+      [
+        3,
+        "stat",
+        "/predict req/s"
+      ],
+      [
+        4,
+        "stat",
+        "/predict 5xx ratio (5m)"
+      ],
+      [
+        5,
+        "stat",
+        "/predict p95 (5m)"
+      ],
+      [
+        6,
+        "stat",
+        "Model version"
+      ],
+      [
+        7,
+        "timeseries",
+        "Request rate by route and status"
+      ],
+      [
+        8,
+        "timeseries",
+        "/predict latency"
+      ],
+      [
+        9,
+        "timeseries",
+        "/predict 5xx ratio"
+      ],
+      [
+        10,
+        "timeseries",
+        "/predict 4xx by status"
+      ],
+      [
+        11,
+        "timeseries",
+        "Readiness per pod"
+      ],
+      [
+        12,
+        "timeseries",
+        "Replicas scraped (HPA)"
+      ],
+      [
+        13,
+        "timeseries",
+        "Model version per pod"
+      ],
+      [
+        14,
+        "table",
+        "Firing alerts (Prometheus)"
+      ],
+      [
+        15,
+        "timeseries",
+        "Retraining recommended"
+      ],
+      [
+        16,
+        "stat",
+        "Retraining recommended"
+      ]
+    ],
+    "variables": [
+      "ds",
+      "job"
+    ]
+  },
+  "rules": [
+    {
+      "uid": "promiseops-predict-5xx",
+      "title": "PromiseOps /predict 5xx ratio above 1%",
+      "for": "2m",
+      "severity": "critical",
+      "state": "inactive",
+      "health": "ok",
+      "instances": [
+        "Normal (NoData)"
+      ],
+      "last_evaluation": "2026-11-20T09:48:00Z"
+    },
+    {
+      "uid": "promiseops-replica-not-ready",
+      "title": "PromiseOps replica not ready",
+      "for": "2m",
+      "severity": "critical",
+      "state": "inactive",
+      "health": "ok",
+      "instances": [
+        "Normal (NoData)"
+      ],
+      "last_evaluation": "2026-11-20T09:48:00Z"
+    },
+    {
+      "uid": "promiseops-ready-below-min",
+      "title": "PromiseOps fewer than 2 ready replicas",
+      "for": "5m",
+      "severity": "warning",
+      "state": "inactive",
+      "health": "ok",
+      "instances": [
+        "Normal (NoData)"
+      ],
+      "last_evaluation": "2026-11-20T09:48:00Z"
+    },
+    {
+      "uid": "promiseops-mixed-model-versions",
+      "title": "PromiseOps serving more than one model version",
+      "for": "15m",
+      "severity": "warning",
+      "state": "inactive",
+      "health": "ok",
+      "instances": [
+        "Normal (NoData)"
+      ],
+      "last_evaluation": "2026-11-20T09:48:00Z"
+    }
+  ],
+  "checks": [
+    {
+      "check": "dashboard promiseops-service equals deploy/grafana/promiseops-service.json",
+      "ok": true,
+      "detail": "16 panels, 2 variables"
+    },
+    {
+      "check": "rules in folder promiseops, group promiseops-service equal deploy/grafana/alert-rules.yaml",
+      "ok": true,
+      "detail": "4 rules"
+    },
+    {
+      "check": "group evaluated every 1m",
+      "ok": true,
+      "detail": "interval 60 s"
+    },
+    {
+      "check": "every rule evaluates",
+      "ok": true,
+      "detail": {
+        "promiseops-predict-5xx": "ok",
+        "promiseops-replica-not-ready": "ok",
+        "promiseops-ready-below-min": "ok",
+        "promiseops-mixed-model-versions": "ok"
+      }
+    }
+  ]
+}

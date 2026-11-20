@@ -1,0 +1,382 @@
+{
+  "dataset_kind": "real_olist_isolated_batch_replay",
+  "source_commit": "1318b0ffcffb7c00583a427fd08d329d580a925d",
+  "model_version": "logistic_regression-52d3211cb171",
+  "model_sha256": "52d3211cb17113b7eeea3c9c27f5e81eee462a8683be77ba3c722b26da033657",
+  "history_sha256": "65508bf7858e7ac56c3fcd86a9d41cdace9d4f5eb695a996c2ba943560a5af7d",
+  "predictions_recorded": 200,
+  "group_runtime_verified": false,
+  "training_calls": 0,
+  "production_changed": false,
+  "selection": "latest released approvals in previous seven days, no label known at prediction",
+  "model_quality_evaluation_scope": "selected pending-order replay; not final-test evaluation",
+  "phases": [
+    {
+      "phase": "two_windows",
+      "run_id": "324cb04825f04120a40de33b219cd3b3",
+      "record": {
+        "record_schema_version": "1.0",
+        "as_of": "2018-05-28T00:00:00Z",
+        "incumbent_model_version": "logistic_regression-52d3211cb171",
+        "status": "assessed",
+        "retrain_recommended": false,
+        "prediction_history_sha256": "65508bf7858e7ac56c3fcd86a9d41cdace9d4f5eb695a996c2ba943560a5af7d",
+        "reasons": [
+          "previous 7-day window: drift >= 0.2 in approval_hour=2.270, approval_weekday=6.772, history_customer_state_count=3.179, history_customer_state_rate=3.830, history_customer_state_recent_count=3.173, history_customer_state_recent_rate=5.986, history_global_count=8.283, history_global_rate=8.283, history_global_recent_count=8.282, history_global_recent_rate=8.275, history_route_count=2.072, history_route_rate=2.970, history_route_recent_count=2.764, history_route_recent_rate=3.851, history_seller_count=0.630, history_seller_rate=2.067, history_seller_recent_count=0.501, history_seller_recent_rate=4.022, primary_category=0.264, primary_payment_type=0.214, promise_days=1.498, seller_orders_7d=0.864, total_freight=0.539 (100 orders)",
+          "current 7-day window: drift >= 0.2 in approval_hour=2.272, approval_weekday=6.772, customer_state=0.224, history_customer_state_count=3.432, history_customer_state_rate=5.246, history_customer_state_recent_count=3.535, history_customer_state_recent_rate=6.169, history_global_count=8.283, history_global_rate=8.283, history_global_recent_count=8.282, history_global_recent_rate=8.275, history_route_count=1.748, history_route_rate=3.169, history_route_recent_count=2.546, history_route_recent_rate=3.242, history_seller_count=0.476, history_seller_rate=1.866, history_seller_recent_count=0.429, history_seller_recent_rate=5.168, payment_total=0.236, primary_category=0.229, primary_payment_type=0.204, promise_days=1.036, seller_orders_7d=0.819, total_freight=0.407, total_price=0.213 (100 orders)",
+          "retraining suppressed: 0 mature orders (0 late) in the 60-day label window; need >= 100 and both classes"
+        ],
+        "report": {
+          "report_schema_version": "1.0",
+          "as_of": "2018-05-28T00:00:00Z",
+          "counts": {
+            "received": 200,
+            "future_ignored": 0,
+            "duplicates_ignored": 0,
+            "unique_orders": 200
+          },
+          "windows": [
+            {
+              "start": "2018-05-14T00:00:00Z",
+              "end": "2018-05-21T00:00:00Z",
+              "unique_orders": 100,
+              "sufficient": true,
+              "scores": {
+                "approval_hour": 2.269874,
+                "approval_weekday": 6.772022,
+                "history_customer_state_count": 3.178714,
+                "history_customer_state_rate": 3.82964,
+                "history_customer_state_recent_count": 3.172548,
+                "history_customer_state_recent_rate": 5.985822,
+                "history_global_count": 8.282502,
+                "history_global_rate": 8.282956,
+                "history_global_recent_count": 8.281535,
+                "history_global_recent_rate": 8.275242,
+                "history_route_count": 2.07198,
+                "history_route_rate": 2.970217,
+                "history_route_recent_count": 2.764463,
+                "history_route_recent_rate": 3.850592,
+                "history_seller_count": 0.629959,
+                "history_seller_rate": 2.06748,
+                "history_seller_recent_count": 0.501142,
+                "history_seller_recent_rate": 4.021844,
+                "interstate_fraction": 0.0,
+                "item_count": 0.005911,
+                "max_installments": 0.041424,
+                "payment_total": 0.086072,
+                "promise_days": 1.497948,
+                "seller_count": 0.0,
+                "seller_orders_7d": 0.864285,
+                "total_freight": 0.53926,
+                "total_price": 0.111211,
+                "total_weight_g": 0.179183,
+                "customer_state": 0.135648,
+                "primary_category": 0.264463,
+                "primary_payment_type": 0.214346,
+                "primary_seller_state": 0.103558
+              },
+              "drifted": [
+                "approval_hour",
+                "approval_weekday",
+                "history_customer_state_count",
+                "history_customer_state_rate",
+                "history_customer_state_recent_count",
+                "history_customer_state_recent_rate",
+                "history_global_count",
+                "history_global_rate",
+                "history_global_recent_count",
+                "history_global_recent_rate",
+                "history_route_count",
+                "history_route_rate",
+                "history_route_recent_count",
+                "history_route_recent_rate",
+                "history_seller_count",
+                "history_seller_rate",
+                "history_seller_recent_count",
+                "history_seller_recent_rate",
+                "primary_category",
+                "primary_payment_type",
+                "promise_days",
+                "seller_orders_7d",
+                "total_freight"
+              ],
+              "data_quality": {
+                "history_customer_state_count": {
+                  "outside_training_range": 0.47
+                },
+                "history_customer_state_recent_count": {
+                  "outside_training_range": 0.47
+                },
+                "history_global_count": {
+                  "outside_training_range": 1.0
+                },
+                "history_global_recent_count": {
+                  "outside_training_range": 1.0
+                },
+                "history_route_count": {
+                  "outside_training_range": 0.41
+                },
+                "history_route_recent_count": {
+                  "outside_training_range": 0.41
+                },
+                "history_seller_count": {
+                  "outside_training_range": 0.02
+                },
+                "history_seller_recent_count": {
+                  "outside_training_range": 0.01
+                }
+              }
+            },
+            {
+              "start": "2018-05-21T00:00:00Z",
+              "end": "2018-05-28T00:00:00Z",
+              "unique_orders": 100,
+              "sufficient": true,
+              "scores": {
+                "approval_hour": 2.271683,
+                "approval_weekday": 6.772022,
+                "history_customer_state_count": 3.431589,
+                "history_customer_state_rate": 5.245604,
+                "history_customer_state_recent_count": 3.535075,
+                "history_customer_state_recent_rate": 6.169499,
+                "history_global_count": 8.282502,
+                "history_global_rate": 8.282956,
+                "history_global_recent_count": 8.281535,
+                "history_global_recent_rate": 8.275242,
+                "history_route_count": 1.748488,
+                "history_route_rate": 3.168506,
+                "history_route_recent_count": 2.545819,
+                "history_route_recent_rate": 3.242382,
+                "history_seller_count": 0.476372,
+                "history_seller_rate": 1.865551,
+                "history_seller_recent_count": 0.428709,
+                "history_seller_recent_rate": 5.167535,
+                "interstate_fraction": 0.0,
+                "item_count": 0.013625,
+                "max_installments": 0.103154,
+                "payment_total": 0.235889,
+                "promise_days": 1.0356,
+                "seller_count": 0.0,
+                "seller_orders_7d": 0.818824,
+                "total_freight": 0.406849,
+                "total_price": 0.212887,
+                "total_weight_g": 0.041794,
+                "customer_state": 0.224346,
+                "primary_category": 0.229129,
+                "primary_payment_type": 0.203558,
+                "primary_seller_state": 0.085198
+              },
+              "drifted": [
+                "approval_hour",
+                "approval_weekday",
+                "customer_state",
+                "history_customer_state_count",
+                "history_customer_state_rate",
+                "history_customer_state_recent_count",
+                "history_customer_state_recent_rate",
+                "history_global_count",
+                "history_global_rate",
+                "history_global_recent_count",
+                "history_global_recent_rate",
+                "history_route_count",
+                "history_route_rate",
+                "history_route_recent_count",
+                "history_route_recent_rate",
+                "history_seller_count",
+                "history_seller_rate",
+                "history_seller_recent_count",
+                "history_seller_recent_rate",
+                "payment_total",
+                "primary_category",
+                "primary_payment_type",
+                "promise_days",
+                "seller_orders_7d",
+                "total_freight",
+                "total_price"
+              ],
+              "data_quality": {
+                "history_customer_state_count": {
+                  "outside_training_range": 0.6
+                },
+                "history_customer_state_recent_count": {
+                  "outside_training_range": 0.6
+                },
+                "history_customer_state_recent_rate": {
+                  "outside_training_range": 0.01
+                },
+                "history_global_count": {
+                  "outside_training_range": 1.0
+                },
+                "history_global_recent_count": {
+                  "outside_training_range": 1.0
+                },
+                "history_route_count": {
+                  "outside_training_range": 0.49
+                },
+                "history_route_recent_count": {
+                  "outside_training_range": 0.49
+                },
+                "history_route_recent_rate": {
+                  "outside_training_range": 0.01
+                },
+                "history_seller_count": {
+                  "outside_training_range": 0.01
+                }
+              }
+            }
+          ],
+          "persistent_drift": true,
+          "persistent_features": [
+            "approval_hour",
+            "approval_weekday",
+            "history_customer_state_count",
+            "history_customer_state_rate",
+            "history_customer_state_recent_count",
+            "history_customer_state_recent_rate",
+            "history_global_count",
+            "history_global_rate",
+            "history_global_recent_count",
+            "history_global_recent_rate",
+            "history_route_count",
+            "history_route_rate",
+            "history_route_recent_count",
+            "history_route_recent_rate",
+            "history_seller_count",
+            "history_seller_rate",
+            "history_seller_recent_count",
+            "history_seller_recent_rate",
+            "primary_category",
+            "primary_payment_type",
+            "promise_days",
+            "seller_orders_7d",
+            "total_freight"
+          ],
+          "labels": {
+            "start": "2018-03-29T00:00:00Z",
+            "end": "2018-05-28T00:00:00Z",
+            "model_version": "logistic_regression-52d3211cb171",
+            "predicted_orders": 200,
+            "mature_orders": 0,
+            "label_coverage": 0.0,
+            "late": 0,
+            "sufficient": false,
+            "metrics": null,
+            "reference_metrics": {
+              "n": 13377,
+              "prevalence": 0.08708978096733198,
+              "k": 1338,
+              "recall_at_10": 0.2772532188841202,
+              "precision_at_10": 0.2414050822122571,
+              "pr_auc": 0.19033761948005323,
+              "brier": 0.07999231105879966
+            }
+          },
+          "retrain_recommended": false,
+          "reasons": [
+            "previous 7-day window: drift >= 0.2 in approval_hour=2.270, approval_weekday=6.772, history_customer_state_count=3.179, history_customer_state_rate=3.830, history_customer_state_recent_count=3.173, history_customer_state_recent_rate=5.986, history_global_count=8.283, history_global_rate=8.283, history_global_recent_count=8.282, history_global_recent_rate=8.275, history_route_count=2.072, history_route_rate=2.970, history_route_recent_count=2.764, history_route_recent_rate=3.851, history_seller_count=0.630, history_seller_rate=2.067, history_seller_recent_count=0.501, history_seller_recent_rate=4.022, primary_category=0.264, primary_payment_type=0.214, promise_days=1.498, seller_orders_7d=0.864, total_freight=0.539 (100 orders)",
+            "current 7-day window: drift >= 0.2 in approval_hour=2.272, approval_weekday=6.772, customer_state=0.224, history_customer_state_count=3.432, history_customer_state_rate=5.246, history_customer_state_recent_count=3.535, history_customer_state_recent_rate=6.169, history_global_count=8.283, history_global_rate=8.283, history_global_recent_count=8.282, history_global_recent_rate=8.275, history_route_count=1.748, history_route_rate=3.169, history_route_recent_count=2.546, history_route_recent_rate=3.242, history_seller_count=0.476, history_seller_rate=1.866, history_seller_recent_count=0.429, history_seller_recent_rate=5.168, payment_total=0.236, primary_category=0.229, primary_payment_type=0.204, promise_days=1.036, seller_orders_7d=0.819, total_freight=0.407, total_price=0.213 (100 orders)",
+            "retraining suppressed: 0 mature orders (0 late) in the 60-day label window; need >= 100 and both classes"
+          ]
+        }
+      },
+      "record_sha256": "6a942bff8df2ea4d7cf75ebbe7c911438cea8150b57017fbc76c478662870770"
+    },
+    {
+      "phase": "later_labels",
+      "run_id": "94afa7e5a6ab4abfa13c407368fd420f",
+      "record": {
+        "record_schema_version": "1.0",
+        "as_of": "2018-06-15T00:00:00Z",
+        "incumbent_model_version": "logistic_regression-52d3211cb171",
+        "status": "assessed",
+        "retrain_recommended": false,
+        "prediction_history_sha256": "65508bf7858e7ac56c3fcd86a9d41cdace9d4f5eb695a996c2ba943560a5af7d",
+        "reasons": [
+          "previous 7-day window: 0 unique orders (< 100), drift not assessed",
+          "current 7-day window: 0 unique orders (< 100), drift not assessed",
+          "retraining suppressed: 63 mature orders (0 late) in the 60-day label window; need >= 100 and both classes"
+        ],
+        "report": {
+          "report_schema_version": "1.0",
+          "as_of": "2018-06-15T00:00:00Z",
+          "counts": {
+            "received": 200,
+            "future_ignored": 0,
+            "duplicates_ignored": 0,
+            "unique_orders": 200
+          },
+          "windows": [
+            {
+              "start": "2018-06-01T00:00:00Z",
+              "end": "2018-06-08T00:00:00Z",
+              "unique_orders": 0,
+              "sufficient": false,
+              "scores": {},
+              "drifted": [],
+              "data_quality": {}
+            },
+            {
+              "start": "2018-06-08T00:00:00Z",
+              "end": "2018-06-15T00:00:00Z",
+              "unique_orders": 0,
+              "sufficient": false,
+              "scores": {},
+              "drifted": [],
+              "data_quality": {}
+            }
+          ],
+          "persistent_drift": false,
+          "persistent_features": [],
+          "labels": {
+            "start": "2018-04-16T00:00:00Z",
+            "end": "2018-06-15T00:00:00Z",
+            "model_version": "logistic_regression-52d3211cb171",
+            "predicted_orders": 200,
+            "mature_orders": 63,
+            "label_coverage": 0.315,
+            "late": 0,
+            "sufficient": false,
+            "metrics": null,
+            "reference_metrics": {
+              "n": 13377,
+              "prevalence": 0.08708978096733198,
+              "k": 1338,
+              "recall_at_10": 0.2772532188841202,
+              "precision_at_10": 0.2414050822122571,
+              "pr_auc": 0.19033761948005323,
+              "brier": 0.07999231105879966
+            }
+          },
+          "retrain_recommended": false,
+          "reasons": [
+            "previous 7-day window: 0 unique orders (< 100), drift not assessed",
+            "current 7-day window: 0 unique orders (< 100), drift not assessed",
+            "retraining suppressed: 63 mature orders (0 late) in the 60-day label window; need >= 100 and both classes"
+          ]
+        }
+      },
+      "record_sha256": "44beb6b925eba4fd1eb01f21558fe1b173bcaaf00912f55f74b8c135a22ed82a"
+    }
+  ],
+  "initial_attempt": {
+    "previous_at": "2018-05-18T00:00:00Z",
+    "result": "no recent published orders; stopped before recording any predictions"
+  },
+  "date_selection_reason": "Aligned to published order batches, before inspecting risk/metrics",
+  "software_tests": {
+    "total": 449,
+    "passed": 448,
+    "failure": 0,
+    "error": 0,
+    "skipped": 1,
+    "mlflow_run_id": "c13035fb352046488bf95e9f6d68c314",
+    "dataset_kind": "synthetic_software_tests",
+    "junit_sha256": "ac2a55255ea3f0c5c427fec4647c972456503f270279d1d92cd2166e1135fc02",
+    "log_sha256": "8c0c02917dd49612dc40f0e2e9faf86d63df5ba2773fd98195da598a8fd42532"
+  },
+  "source_sha256": {
+    "src/promiseops/monitor.py": "5d4c4faf9a4074354c50f9ff236f4177564408576cdb081fa17336909828374e",
+    "tests/test_monitor_input_integrity.py": "9220892bbf6ae5b3a1d489ef70eeb26e9949bdf93f56806045bd65de5186114d",
+    "scripts/verify_monitoring_windows.py": "fec83004847a883d2f5467feac841c4893c2f09f00bfd3c13a6e537663f7bad9"
+  }
+}

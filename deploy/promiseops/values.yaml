@@ -30,23 +30,33 @@ podLabels: {}
 podSecurityContext: {}
   # fsGroup: 2000
 
-securityContext: {}
-  # capabilities:
-  #   drop:
-  #   - ALL
-  # readOnlyRootFilesystem: true
-  # runAsNonRoot: true
-  # runAsUser: 1000
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+  readOnlyRootFilesystem: true
 
 service:
   type: ClusterIP
   port: 80
   targetPort: 8080
 
+# Prometheus Operator ServiceMonitor. selectorLabels must match what the
+# cluster's Prometheus picks up (serviceMonitorSelector) — check with staff.
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  selectorLabels: {}
+
 resources:
+  # 750m/768Mi request == limit: three HPA replicas + one rolling-update surge pod
+  # fit the 3 CPU / 3 GiB production budget (deploy/README.md).
   requests:
-    cpu: 250m
-    memory: 512Mi
+    cpu: 750m
+    memory: 768Mi
   limits:
     cpu: 750m
     memory: 768Mi
@@ -54,9 +64,28 @@ resources:
 autoscaling:
   enabled: false
   minReplicas: 1
-  maxReplicas: 100
+  maxReplicas: 3
   targetCPUUtilizationPercentage: 80
   # targetMemoryUtilizationPercentage: 80
+
+# Periodic batch scoring CronJob (issue 4). Independent task from Airflow:
+# scores the designated cohort and produces the tracking priority list.
+# Enable only once `promiseops score` is implemented in src/promiseops/cli.py.
+cronjob:
+  enabled: false
+  schedule: "0 3 * * *"
+  command: ["promiseops", "score"]
+  args: []
+  activeDeadlineSeconds: 900
+  backoffLimit: 2
+  # deploy/README.md: a 750m/768Mi scoring job fits alongside 3 steady API replicas.
+  resources:
+    requests:
+      cpu: 750m
+      memory: 768Mi
+    limits:
+      cpu: 750m
+      memory: 768Mi
 
 # Additional volumes on the output Deployment definition.
 volumes: []
@@ -79,3 +108,10 @@ nodeSelector: {}
 tolerations: []
 
 affinity: {}
+
+# Headless Service scraped by the staff-managed team Prometheus. The DNS name is fixed by staff:
+# promiseops-metrics.<team>-prod.svc.cluster.local:8080 (/metrics, X-API-Key sent by Prometheus).
+# Enabled in values-prod.yaml only, because only the prod namespace is scraped.
+metricsService:
+  enabled: false
+  name: promiseops-metrics

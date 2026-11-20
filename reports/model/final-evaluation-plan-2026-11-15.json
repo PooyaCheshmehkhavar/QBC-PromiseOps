@@ -1,0 +1,21 @@
+{
+    "model_artifact_sha256":  "bbce02b78c9a149fb480ac6986bf7a938eee0e21a578229fcb7ff0f0804e8201",
+    "training_source_commit":  "657f37526b1b84a009d4701d87e4a3d1c3118352",
+    "model_version":  "logistic_regression-bbce02b78c9a",
+    "schema_version":  "1.0",
+    "training_run_id":  "2a36f281380347fda4d519d514c360a6",
+    "test_end_inclusive":  "2018-04-30T23:59:59Z",
+    "training_database":  "promiseops_training",
+    "purpose":  "Reproduce the predefined final evaluation for the frozen model; no model selection or tuning",
+    "constraints":  [
+                        "Do not retrain or tune the frozen model",
+                        "Do not move candidate or production aliases",
+                        "Evaluation uses a read-only connection",
+                        "Prior repository reports for this predefined test window exist; do not claim this is the first-ever inspection of the period"
+                    ],
+    "training_database_modified":  false,
+    "label_cutoff":  "2018-06-30T00:00:00Z",
+    "requirement":  "Project section 3 temporal split and final evaluation; assigned issues #24/#25, model provenance #16",
+    "evaluation_database":  "promiseops_evaluation",
+    "test_start_exclusive":  "2018-02-28T23:59:59Z"
+}

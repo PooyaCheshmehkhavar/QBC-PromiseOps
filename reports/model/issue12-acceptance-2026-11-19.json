@@ -1,0 +1,56 @@
+{
+  "source_commit": "ab13037f969322338dd3b6fe7145d1cb10c6142b",
+  "kind": "bundle_acceptance_software_verification",
+  "real_model_quality_evaluation": false,
+  "native_linux_lint": {
+    "baseline_findings": 36,
+    "baseline_by_rule": {
+      "EXE001": 1,
+      "I001": 5,
+      "F401": 11,
+      "F541": 1,
+      "BLE001": 14,
+      "RUF046": 1,
+      "LOG015": 1,
+      "TRY004": 1,
+      "PERF102": 1
+    },
+    "result": "passed",
+    "ruff_version": "0.17.2",
+    "windows_mount_false_positive_EXE002": 103,
+    "intentional_line_exceptions": {
+      "BLE001": 14,
+      "TRY004": 1
+    }
+  },
+  "full_native_checkout_tests": {
+    "total": 442,
+    "passed": 440,
+    "failure": 0,
+    "error": 0,
+    "skipped": 2
+  },
+  "supplemental_real_feed_manifest_test": {
+    "total": 1,
+    "passed": 1,
+    "failure": 0,
+    "error": 0,
+    "skipped": 0
+  },
+  "bundle_cases_passed": 25,
+  "api_import_loads_mlflow": false,
+  "core_model_data_bundle_files_changed": false,
+  "mlflow_runs": {
+    "full_suite": "54c854ac62d24567891808db2b21617c",
+    "real_feed_manifest": "7784eae7a79f4077a450dc2f3599b2a3"
+  },
+  "group_runtime_verified": false,
+  "deploy_owner_review_pending": true,
+  "checksums": {
+    "issue12-lint-2026-11-19.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "issue12-tests-2026-11-19.log": "b24ce7c76074c562a62c083bb14640b58bb56627dec420fe2fa9bc3247393eab",
+    "issue12-tests-2026-11-19.xml": "f38137dec6befd29852db05dfe825b92271c5d1f351c330b010a68653357d21c",
+    "issue12-real-feed-2026-11-19.log": "0c33791aa03cbc8826ba04efd1b062adb3baa875c47625e4de7090bd753d7635",
+    "issue12-real-feed-2026-11-19.xml": "5752390ac2466ce53d6370ee7000c41387e4deee3a5b4f8b7b17ef730f01256d"
+  }
+}

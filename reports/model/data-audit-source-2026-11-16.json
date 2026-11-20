@@ -1,0 +1,397 @@
+{
+  "scope": "Loaded evaluation snapshot; labels and membership only, no training or scoring",
+  "dataset_identity": "receipts-sha256:b8723909ceb9662dd172630c372343109e316920929be94392a1282578bc7e7a",
+  "software_versions": {
+    "python": "3.12.16",
+    "scikit-learn": "1.9.0",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "joblib": "1.6.0",
+    "pydantic": "2.13.5",
+    "mlflow": "3.17.2"
+  },
+  "labels": {
+    "orders": 81130,
+    "outcomes": 77497,
+    "orders_without_outcome_row": 3633,
+    "sql_vs_independent_stdlib_mismatches": 0,
+    "sql_vs_production_labels_mismatches": 0,
+    "utc_instead_of_brazil_would_change_labels": 177,
+    "delivery_before_approval": 0,
+    "label_before_delivery": 0,
+    "order_published_before_approval": 0,
+    "outcome_published_before_knowledge": 0,
+    "promise_before_local_approval": 0,
+    "same_local_delivery_and_promise_date": 936,
+    "reporting_delay_days": {
+      "min": 7.0,
+      "median": 7.0,
+      "max": 7.0,
+      "not_exactly_seven_days": 0
+    }
+  },
+  "windows": [
+    {
+      "name": "train",
+      "approval_start_exclusive": null,
+      "approval_end_inclusive": "2017-12-31T23:59:59Z",
+      "label_cutoff_inclusive": "2017-12-31T23:59:59Z",
+      "source_snapshot": "2018-04-30T00:00:00Z",
+      "approved_in_database": 43609,
+      "published_by_snapshot": 43609,
+      "missing_outcome_row": 0,
+      "label_after_cutoff": 3772,
+      "label_known_but_batch_after_snapshot": 0,
+      "selected": 39837,
+      "late": 1556,
+      "prevalence": 0.0390591661018651,
+      "production_vs_independent_ids_differ": 0,
+      "cohort_sha256": "42cff1df1f2c155621c2afb9d75a827c81509df32240da23ee97d0f8e7574349",
+      "same_approval_pool_known_by_june30": 43609,
+      "same_approval_pool_later_prevalence": 0.056272787727304,
+      "later_labels_used_for_training": false
+    },
+    {
+      "name": "validation",
+      "approval_start_exclusive": "2017-12-31T23:59:59Z",
+      "approval_end_inclusive": "2018-02-28T23:59:59Z",
+      "label_cutoff_inclusive": "2018-04-30T00:00:00Z",
+      "source_snapshot": "2018-04-30T00:00:00Z",
+      "approved_in_database": 13488,
+      "published_by_snapshot": 13488,
+      "missing_outcome_row": 5,
+      "label_after_cutoff": 51,
+      "label_known_but_batch_after_snapshot": 55,
+      "selected": 13377,
+      "late": 1165,
+      "prevalence": 0.08708978096733198,
+      "production_vs_independent_ids_differ": 0,
+      "cohort_sha256": "56fff7738c417877f981d271f884e5b8f7b62a2daee69fd3629cd44d07ac08d2",
+      "same_approval_pool_known_by_june30": 13483,
+      "same_approval_pool_later_prevalence": 0.09426685455759104,
+      "later_labels_used_for_training": false
+    },
+    {
+      "name": "test_integrity_only",
+      "approval_start_exclusive": "2018-02-28T23:59:59Z",
+      "approval_end_inclusive": "2018-04-30T23:59:59Z",
+      "label_cutoff_inclusive": "2018-06-30T00:00:00Z",
+      "source_snapshot": "2018-06-30T00:00:00Z",
+      "approved_in_database": 13745,
+      "published_by_snapshot": 13745,
+      "missing_outcome_row": 33,
+      "label_after_cutoff": 0,
+      "label_known_but_batch_after_snapshot": 0,
+      "selected": 13712,
+      "late": 1644,
+      "prevalence": 0.11989498249708284,
+      "production_vs_independent_ids_differ": 0,
+      "cohort_sha256": "20ad8db00ed6c2c3979029997add71800ed7a4604a639975460e581b17af6237",
+      "same_approval_pool_known_by_june30": 13712,
+      "same_approval_pool_later_prevalence": 0.11989498249708284,
+      "later_labels_used_for_training": false
+    }
+  ],
+  "pairwise_overlap": {
+    "train:validation": 0,
+    "train:test_integrity_only": 0,
+    "validation:test_integrity_only": 0
+  },
+  "approval_month_counts": {
+    "2016-10": 265,
+    "2016-12": 1,
+    "2017-01": 712,
+    "2017-02": 1632,
+    "2017-03": 2554,
+    "2017-04": 2277,
+    "2017-05": 3533,
+    "2017-06": 3158,
+    "2017-07": 3811,
+    "2017-08": 4224,
+    "2017-09": 4167,
+    "2017-10": 4443,
+    "2017-11": 7159,
+    "2017-12": 5673,
+    "2018-01": 6974,
+    "2018-02": 6514,
+    "2018-03": 7107,
+    "2018-04": 6638,
+    "2018-05": 6919,
+    "2018-06": 3369
+  },
+  "boundary_seconds": {
+    "2017-12-31T23:59:59Z": {
+      "exactly_equal": 0,
+      "fractional_second_after_until_midnight": 0
+    },
+    "2018-02-28T23:59:59Z": {
+      "exactly_equal": 0,
+      "fractional_second_after_until_midnight": 0
+    },
+    "2018-04-30T23:59:59Z": {
+      "exactly_equal": 0,
+      "fractional_second_after_until_midnight": 0
+    }
+  },
+  "source_fields": [
+    [
+      "customers",
+      "customer_id"
+    ],
+    [
+      "customers",
+      "customer_state"
+    ],
+    [
+      "customers",
+      "first_batch_id"
+    ],
+    [
+      "order_items",
+      "order_id"
+    ],
+    [
+      "order_items",
+      "item_id"
+    ],
+    [
+      "order_items",
+      "product_id"
+    ],
+    [
+      "order_items",
+      "seller_id"
+    ],
+    [
+      "order_items",
+      "price"
+    ],
+    [
+      "order_items",
+      "freight"
+    ],
+    [
+      "order_payments",
+      "order_id"
+    ],
+    [
+      "order_payments",
+      "sequence"
+    ],
+    [
+      "order_payments",
+      "payment_type"
+    ],
+    [
+      "order_payments",
+      "installments"
+    ],
+    [
+      "order_payments",
+      "value"
+    ],
+    [
+      "orders",
+      "order_id"
+    ],
+    [
+      "orders",
+      "customer_id"
+    ],
+    [
+      "orders",
+      "approved_at"
+    ],
+    [
+      "orders",
+      "promised_date"
+    ],
+    [
+      "orders",
+      "batch_id"
+    ],
+    [
+      "outcomes",
+      "order_id"
+    ],
+    [
+      "outcomes",
+      "delivered_at"
+    ],
+    [
+      "outcomes",
+      "available_at"
+    ],
+    [
+      "outcomes",
+      "batch_id"
+    ],
+    [
+      "products",
+      "product_id"
+    ],
+    [
+      "products",
+      "category"
+    ],
+    [
+      "products",
+      "weight_g"
+    ],
+    [
+      "products",
+      "first_batch_id"
+    ],
+    [
+      "sellers",
+      "seller_id"
+    ],
+    [
+      "sellers",
+      "seller_state"
+    ],
+    [
+      "sellers",
+      "first_batch_id"
+    ]
+  ],
+  "feature_audit": {
+    "requested": 53214,
+    "materialized": 53214,
+    "missing_ids": 0,
+    "null_cells": 0,
+    "columns": [
+      "item_count",
+      "seller_count",
+      "total_price",
+      "total_freight",
+      "total_weight_g",
+      "payment_total",
+      "max_installments",
+      "promise_days",
+      "approval_hour",
+      "approval_weekday",
+      "interstate_fraction",
+      "customer_state",
+      "primary_seller_state",
+      "primary_category",
+      "primary_payment_type"
+    ],
+    "constant_columns": []
+  },
+  "order_shape": {
+    "orders_without_items": 0,
+    "orders_without_payments": 0,
+    "multi_item_orders": 8219,
+    "multi_seller_orders": 1024,
+    "multi_category_orders": 633,
+    "multi_payment_orders": 2487,
+    "mixed_payment_type_orders": 1885,
+    "payment_vs_price_plus_freight_diff_over_cent": 259,
+    "zero_weight_products": 2,
+    "orders_with_zero_weight_product": 16,
+    "unknown_category_products": 551
+  },
+  "fact_counts": {
+    "orders": 81130,
+    "order_items": 92845,
+    "order_payments": 84886,
+    "outcomes": 77497
+  },
+  "receipt_fact_counts": {
+    "orders": 81130,
+    "order_items": 92845,
+    "order_payments": 84886,
+    "outcomes": 77497
+  },
+  "receipt_counts_match": true,
+  "batch_count": 26,
+  "batch_publication_min": "2018-01-01T00:00:00+00:00",
+  "batch_publication_max": "2018-06-18T00:00:00+00:00",
+  "receipt_row_count_keys": [
+    "customers",
+    "items",
+    "orders",
+    "outcomes",
+    "payments",
+    "products",
+    "sellers"
+  ],
+  "ingestion_status_counts": {
+    "committed": 26
+  },
+  "test_predictions_computed": false,
+  "test_used_for_model_selection": false,
+  "source_reconciliation": {
+    "manifest_sha256": "36db8432939f26396e320c19173e16a26c91151e35c95c9564ddb8b5e68c0c3d",
+    "manifest_original_orders": 99441,
+    "manifest_included_orders": 96393,
+    "upstream_exclusions": {
+      "outside_completed_order_scope": 2963,
+      "invalid_or_incomplete": 85
+    },
+    "upstream_missing_value_policy": "imputed to zero; category missing -> unknown",
+    "upstream_scope": "completed delivered orders only; status is used for cohort selection and never released as a feature",
+    "all_file_checksums_verified": 42,
+    "expected_batches_by_snapshot": 26,
+    "later_batches_not_loaded": 16,
+    "missing_batches": [],
+    "extra_batches": [],
+    "receipt_checksum_mismatches": 0,
+    "row_reconciliation": {
+      "customers": {
+        "source_unique_rows": 81130,
+        "database_rows": 81130,
+        "missing": 0,
+        "extra": 0,
+        "different_values": 0
+      },
+      "sellers": {
+        "source_unique_rows": 2543,
+        "database_rows": 2543,
+        "missing": 0,
+        "extra": 0,
+        "different_values": 0
+      },
+      "products": {
+        "source_unique_rows": 27271,
+        "database_rows": 27271,
+        "missing": 0,
+        "extra": 0,
+        "different_values": 0
+      },
+      "orders": {
+        "source_unique_rows": 81130,
+        "database_rows": 81130,
+        "missing": 0,
+        "extra": 0,
+        "different_values": 0
+      },
+      "order_items": {
+        "source_unique_rows": 92845,
+        "database_rows": 92845,
+        "missing": 0,
+        "extra": 0,
+        "different_values": 0
+      },
+      "order_payments": {
+        "source_unique_rows": 84886,
+        "database_rows": 84886,
+        "missing": 0,
+        "extra": 0,
+        "different_values": 0
+      },
+      "outcomes": {
+        "source_unique_rows": 77497,
+        "database_rows": 77497,
+        "missing": 0,
+        "extra": 0,
+        "different_values": 0
+      }
+    },
+    "raw_original_csv_revalidated": false
+  },
+  "base_commit": "21380d2a6083ba80cb36aaf1e9a49866b5f5f3e3",
+  "audit_source_sha256": "a37b51acb4f08fb7cdf956865418304a1ceeb0ad4361ab2c7f1d23c256ffdd09",
+  "mlflow_run_id": "e3a54e9390844afeb9ac969ed90fea34"
+}

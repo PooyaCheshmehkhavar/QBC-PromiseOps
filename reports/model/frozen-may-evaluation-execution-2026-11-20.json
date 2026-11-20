@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-20",
+  "status": "completed",
+  "protocol_commit": "d3760f233ebd34021d4aebbd899f3c8bfd8fe844",
+  "evaluation_source_commit": "d3760f233ebd34021d4aebbd899f3c8bfd8fe844",
+  "model_source_commit": "33087533de58a083c5b6d0888c4523936f0f2e47",
+  "local_mlflow_run_id": "384758397cff47fdadc6ac9523224dd2",
+  "database": "local promiseops_evaluation",
+  "read_only_connection_options": "-c default_transaction_read_only=on",
+  "dataset_kind": "real_data",
+  "model_changed": false,
+  "group_training": false,
+  "prior_inspection": "May operational replay samples previously predicted; not a pristine unseen holdout",
+  "report_sha256": "bc572361c7f028d2c984941e5eb961fa2f1ccc391c4f85092d6fdd76b3cfcf03",
+  "evidence_checks": [
+    "frozen model and window match protocol",
+    "paired cohort counts match",
+    "MLflow FINISHED and downloaded report equality",
+    "PostgreSQL read-only session confirmed",
+    "report SHA256 verified"
+  ]
+}

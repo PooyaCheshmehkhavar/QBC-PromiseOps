@@ -1,0 +1,89 @@
+{
+  "approved_end": "2017-07-04T23:59:59+00:00",
+  "approved_orders": 14504,
+  "as_of": "2018-04-30T00:00:00+00:00",
+  "availability_lag_days_quantiles": {
+    "0.5": 17.303541666666668,
+    "0.95": 33.10514120370371,
+    "0.99": 50.95665879629621
+  },
+  "complete_for_loaded_cohort": true,
+  "denominator_note": "Gamma is observed late count / final late count for the same complete cohort, not the prevalence among available labels.",
+  "final_late": 547,
+  "known_outcomes": 14504,
+  "maturation_curve": [
+    {
+      "age_days": 1,
+      "gamma_late_label_coverage": 0.0,
+      "label_coverage": 0.0,
+      "labels_available": 0,
+      "late_incidence_per_approved": 0.0,
+      "late_observed": 0,
+      "late_prevalence_among_available": null,
+      "under_reporting_bias": 1.0
+    },
+    {
+      "age_days": 3,
+      "gamma_late_label_coverage": 0.0,
+      "label_coverage": 0.0,
+      "labels_available": 0,
+      "late_incidence_per_approved": 0.0,
+      "late_observed": 0,
+      "late_prevalence_among_available": null,
+      "under_reporting_bias": 1.0
+    },
+    {
+      "age_days": 7,
+      "gamma_late_label_coverage": 0.0,
+      "label_coverage": 0.0,
+      "labels_available": 0,
+      "late_incidence_per_approved": 0.0,
+      "late_observed": 0,
+      "late_prevalence_among_available": null,
+      "under_reporting_bias": 1.0
+    },
+    {
+      "age_days": 14,
+      "gamma_late_label_coverage": 0.0,
+      "label_coverage": 0.2439327082184225,
+      "labels_available": 3538,
+      "late_incidence_per_approved": 0.0,
+      "late_observed": 0,
+      "late_prevalence_among_available": 0.0,
+      "under_reporting_bias": 1.0
+    },
+    {
+      "age_days": 30,
+      "gamma_late_label_coverage": 0.1809872029250457,
+      "label_coverage": 0.9258825151682295,
+      "labels_available": 13429,
+      "late_incidence_per_approved": 0.006825703254274683,
+      "late_observed": 99,
+      "late_prevalence_among_available": 0.00737210514558046,
+      "under_reporting_bias": 0.8190127970749543
+    },
+    {
+      "age_days": 60,
+      "gamma_late_label_coverage": 0.8574040219378428,
+      "label_coverage": 0.9942774407060121,
+      "labels_available": 14421,
+      "late_incidence_per_approved": 0.032335907335907334,
+      "late_observed": 469,
+      "late_prevalence_among_available": 0.032522016503709866,
+      "under_reporting_bias": 0.14259597806215718
+    },
+    {
+      "age_days": 90,
+      "gamma_late_label_coverage": 0.9323583180987203,
+      "label_coverage": 0.9974489795918368,
+      "labels_available": 14467,
+      "late_incidence_per_approved": 0.03516271373414231,
+      "late_observed": 510,
+      "late_prevalence_among_available": 0.03525264394829612,
+      "under_reporting_bias": 0.06764168190127973
+    }
+  ],
+  "missing_outcomes": 0,
+  "quantile_scope": "complete loaded cohort",
+  "training_cutoffs_changed": false
+}

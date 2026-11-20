@@ -1,0 +1,67 @@
+"""PostgreSQL connection and schema setup (small on purpose: no ORM, no migration framework).
+
+* psycopg 3 directly (already pinned in requirements.lock): explicit SQL and explicit
+  transactions are easier to review than ORM magic. SQLAlchemy stays available to others.
+* Plain idempotent SQL (``schema.sql``) instead of Alembic: Alembic is not in the app image's
+  locked dependencies, and one versioned, re-runnable file is enough for one schema version.
+* The database URL comes only from ``PROMISEOPS_DATABASE_URL`` (staff runtime secret in the
+  cluster) and is never logged, because it contains the password.
+"""
+
+import os
+from importlib import resources
+
+import psycopg
+from psycopg import pq
+
+DATABASE_URL_ENV = "PROMISEOPS_DATABASE_URL"
+SCHEMA_VERSION = 4
+# Serialises concurrent `db-init` runs (e.g. two pods starting at once). Arbitrary fixed number.
+_SCHEMA_LOCK_KEY = 0x50524F4D_53434845  # "PROMSCHE"
+
+
+def connect(url: str | None = None, *, connect_timeout: int | None = None,
+            statement_timeout_ms: int | None = None) -> psycopg.Connection:
+    """Open an autocommit connection; transactions are opened explicitly with ``conn.transaction()``.
+
+    ``connect_timeout`` (seconds) and ``statement_timeout_ms`` (also used as the lock timeout) bound
+    callers that must not hang on an unreachable, slow or locked database, such as the API's /metrics.
+    """
+    url = url or os.environ.get(DATABASE_URL_ENV)
+    if not url:
+        raise RuntimeError(f"{DATABASE_URL_ENV} is not set")
+    options: dict[str, object] = {} if connect_timeout is None else {"connect_timeout": connect_timeout}
+    if statement_timeout_ms is not None:
+        limit = f"{statement_timeout_ms}"
+        options["options"] = f"-c statement_timeout={limit} -c lock_timeout={limit}"
+    return psycopg.connect(url, autocommit=True, application_name="promiseops", **options)
+
+
+def require_autocommit(connection: psycopg.Connection) -> None:
+    """Refuse a connection unless our next ``connection.transaction()`` will be a real top-level one.
+
+    Otherwise that block becomes a *savepoint* inside the caller's transaction: the receipt would
+    only commit if the caller commits, and a quarantine record could be rolled back together with
+    the caller's work. Both break the contract. Two ways this can happen, both refused:
+
+    * ``autocommit`` is off (psycopg then opens a transaction implicitly);
+    * ``autocommit`` is on, but the caller is inside ``with connection.transaction():`` — the
+      setting alone does not show this, the server-side transaction status does (review of MR !7).
+    """
+    if not connection.autocommit:
+        raise ValueError("ingestion needs an autocommit connection (use promiseops.db.connect)")
+    status = connection.info.transaction_status
+    if status != pq.TransactionStatus.IDLE:
+        raise ValueError(f"ingestion needs a connection outside any transaction (status: {status.name})")
+
+
+def schema_sql() -> str:
+    return resources.files("promiseops").joinpath("schema.sql").read_text(encoding="utf-8")
+
+
+def apply_schema(connection: psycopg.Connection) -> None:
+    """Create or complete the ``promiseops`` schema. Safe to run any number of times."""
+    require_autocommit(connection)
+    with connection.transaction():
+        connection.execute("SELECT pg_advisory_xact_lock(%s)", (_SCHEMA_LOCK_KEY,))
+        connection.execute(schema_sql())

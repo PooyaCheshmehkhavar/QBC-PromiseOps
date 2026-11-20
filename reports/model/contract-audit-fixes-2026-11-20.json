@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-20",
+  "source_commit": "cc7a73d6f31bd0112ca1f22e80b67a5231fecb55",
+  "scope": "software verification; no model retraining",
+  "passed": 550,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 1,
+  "lint": "full ruff passed on native Linux git archive",
+  "database": "disposable PostgreSQL promiseops_test",
+  "local_mlflow_run_id": "9987c1c9fdba4c9ba74b2049deafe0af",
+  "group_training_evidence": false,
+  "log_sha256": "0d115041041f00cab6cb5a484753f954959505ac1b16713ffeeea8d7a68354ca",
+  "junit_sha256": "98a0ef0e03fc728628907b7b258c80938d9ae2efd0952e4b49b38dbfce036198"
+}

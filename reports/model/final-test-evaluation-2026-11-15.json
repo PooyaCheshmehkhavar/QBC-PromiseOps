@@ -1,0 +1,51 @@
+{
+  "report_schema_version": "1.0",
+  "model_version": "logistic_regression-bbce02b78c9a",
+  "artifact_sha256": "bbce02b78c9a149fb480ac6986bf7a938eee0e21a578229fcb7ff0f0804e8201",
+  "model_source_commit": "657f37526b1b84a009d4701d87e4a3d1c3118352",
+  "training_dataset_identity": "receipts-sha256:7d1168ded2ab113e1ff7dc0906fed381658c78b419ea9f9b5f777c14e69b49df",
+  "evaluation_dataset_identity": "receipts-sha256:b8723909ceb9662dd172630c372343109e316920929be94392a1282578bc7e7a",
+  "training_run_id": "2a36f281380347fda4d519d514c360a6",
+  "trained_with": {
+    "train_end": "2017-12-31T23:59:59Z",
+    "validation_end": "2018-02-28T23:59:59Z",
+    "as_of": "2018-04-30T00:00:00Z"
+  },
+  "window": {
+    "start": "2018-02-28T23:59:59Z",
+    "end": "2018-04-30T23:59:59Z",
+    "label_cutoff": "2018-06-30T00:00:00Z"
+  },
+  "cohort_sha256": "20ad8db00ed6c2c3979029997add71800ed7a4604a639975460e581b17af6237",
+  "approved_orders": 13745,
+  "unlabeled_orders": 33,
+  "model": {
+    "n": 13712,
+    "prevalence": 0.11989498249708284,
+    "k": 1372,
+    "recall_at_10": 0.24695863746958638,
+    "precision_at_10": 0.29591836734693877,
+    "pr_auc": 0.22784997681923838,
+    "brier": 0.10778179567048275
+  },
+  "baseline": {
+    "n": 13712,
+    "prevalence": 0.11989498249708284,
+    "k": 1372,
+    "recall_at_10": 0.09063260340632603,
+    "precision_at_10": 0.10860058309037901,
+    "pr_auc": 0.11989498249708284,
+    "brier": 0.11205460488138838
+  },
+  "validation": {
+    "n": 13377,
+    "prevalence": 0.08708978096733198,
+    "k": 1338,
+    "recall_at_10": 0.24120171673819743,
+    "precision_at_10": 0.2100149476831091,
+    "pr_auc": 0.16422496444756374,
+    "brier": 0.08024541055229492
+  },
+  "training_prevalence": 0.039059,
+  "mean_predicted_risk": 0.043314
+}

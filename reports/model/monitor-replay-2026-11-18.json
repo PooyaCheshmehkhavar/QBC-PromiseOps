@@ -1,0 +1,16 @@
+{
+  "dataset_kind": "real_olist_isolated_local_replay",
+  "source_commit": "f2967ac3eab80ca2eb10cc47a0f1bd17cd616f6a",
+  "model_version": "logistic_regression-52d3211cb171",
+  "model_sha256": "52d3211cb17113b7eeea3c9c27f5e81eee462a8683be77ba3c722b26da033657",
+  "real_orders": 5,
+  "api_requests_with_retries": 10,
+  "training_calls": 0,
+  "predicted_at": "2018-04-30T00:00:00Z",
+  "as_of": "2018-05-15T00:00:00Z",
+  "group_runtime_verified": false,
+  "model_quality_evaluation": false,
+  "history_sha256": "a015d770cf9b3846845ba3960a809cc128aa53eec0d21c9e5fa8038e06fbda98",
+  "monitoring_run_id": "7aa95959af24488abe3fd2d0ee049722",
+  "tracking_environment": "local_mlflow"
+}

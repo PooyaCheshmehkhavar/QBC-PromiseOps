@@ -1,0 +1,29 @@
+{
+  "kind": "pending_merge_requests_integration_software_tests",
+  "local_integration_commit": "bf2efdfb0a792f1a37273c940f112db340e352cb",
+  "integration_commit_published": false,
+  "tested_tree_sha": "c36d28cbf5afedb57435a1618a9a436b3221e533",
+  "base_develop": "2b61839d982c7532ce0c4941fb7dcfe3f42dec79",
+  "source_heads": {
+    "51": "6c0f46e3fd6d85460768482a9bd8c9b745d9da52",
+    "52": "0476396804f10d9d7f736f48091362e02287349b"
+  },
+  "lint": "full ruff check . passed on native Linux checkout",
+  "tests": {
+    "total": 449,
+    "passed": 448,
+    "failure": 0,
+    "error": 0,
+    "skipped": 1
+  },
+  "mlflow_run_id": "6fbe017655a146a3bfb91537952fe767",
+  "model_training_performed": false,
+  "new_model_quality_metrics": false,
+  "production_changed": false,
+  "group_runtime_verified": false,
+  "checksums": {
+    "pending-mrs-integration-2026-11-19.xml": "8ce55f6cdd152439eaebd878f54980c6239583ed8bf5a0103e3095371fc3ad8b",
+    "pending-mrs-integration-2026-11-19.log": "953488b0515033d289cfbf374c80b5f7027d79187678380532d75f7b18de87b0",
+    "pending-mrs-lint-2026-11-19.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  }
+}

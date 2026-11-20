@@ -1,0 +1,45 @@
+# Local, throw-away PostgreSQL for the database tests and for trying the ingestion by hand.
+#
+# NOT the project database: the real one is provided by course staff on the cluster and its URL
+# comes from the runtime secret (PROMISEOPS_DATABASE_URL). This file is for developer machines only.
+# Walkthrough (Persian): docs/ingestion/01-ingestion.fa.md, section 9.2.
+#
+#   docker compose -f compose.test.yaml up -d --wait     # start (waits until the DB accepts connections)
+#   docker compose -f compose.test.yaml down             # stop, KEEP the data
+#   docker compose -f compose.test.yaml down -v          # stop and DELETE the data
+#
+# Then point the tests at it (PowerShell):
+#   $env:PROMISEOPS_TEST_DATABASE_URL = "postgresql://promiseops:promiseops-test@127.0.0.1:55432/promiseops_test"
+#   pytest -q
+#
+# Why these choices
+# * 127.0.0.1 only: the port is not reachable from the network, so a simple default password is acceptable.
+#   Set PROMISEOPS_TEST_DB_PASSWORD to use another one. Never reuse a real password here.
+# * Database name ends in "_test": tests/test_ingestion_db.py refuses to run on any other name, because
+#   every test DROPS the schema `promiseops`.
+# * Port 55432 (not 5432): avoids clashing with a PostgreSQL already installed on the machine.
+#   Change it with PROMISEOPS_TEST_DB_PORT.
+# * postgres:16-alpine: small image; same major version we tested with.
+# * Named volume: data survives `down` and restarts, so you can inspect it (psql, DBeaver, ...).
+
+name: promiseops-test
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: promiseops
+      POSTGRES_PASSWORD: ${PROMISEOPS_TEST_DB_PASSWORD:-promiseops-test}
+      POSTGRES_DB: promiseops_test
+    ports:
+      - "127.0.0.1:${PROMISEOPS_TEST_DB_PORT:-55432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U promiseops -d promiseops_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

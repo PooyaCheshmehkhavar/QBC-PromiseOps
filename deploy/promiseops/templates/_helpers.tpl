@@ -34,6 +34,7 @@ Create chart name and version as used by the chart label.
 Common labels
 */}}
 {{- define "promiseops.labels" -}}
+app: promiseops
 helm.sh/chart: {{ include "promiseops.chart" . }}
 {{ include "promiseops.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
