@@ -77,6 +77,9 @@ build-own-image:
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:
+    # Restore the offline wheels from the runner toolbox: wheelhouse/ is gitignored,
+    # and the Dockerfile COPYs it into the image (Dockerfile:10).
+    - cp -a /opt/promiseops/wheelhouse ./wheelhouse
     - bash ci/registry-login.sh
     - buildctl --addr "$BUILDKIT_ADDR" --tlsservername "$BUILDKIT_SERVER_NAME" --tlscacert "$BUILDKIT_CA" --tlscert "$BUILDKIT_CERT" --tlskey "$BUILDKIT_KEY" build --frontend dockerfile.v0 --local context=. --local dockerfile=. --opt build-arg:BASE_IMAGE="$BASE_IMAGE" --opt build-arg:UV_IMAGE="$UV_IMAGE" --output type=image,name="$CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHA",push=true --metadata-file build.json
     - python -c 'import json; assert json.load(open("build.json"))["containerimage.digest"].startswith("sha256:")'
@@ -89,6 +92,9 @@ build-worker-image:
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:
+    # The worker Dockerfile builds its MLflow deps from the tracking wheelhouse
+    # (Dockerfile.worker:9); also gitignored, restored from the runner toolbox.
+    - cp -a /opt/promiseops/tracking-wheelhouse ./tracking-wheelhouse
     - bash ci/registry-login.sh
     - APP_DIGEST=$(python3 -c 'import json; print(json.load(open("build.json"))["containerimage.digest"])')
     - buildctl --addr "$BUILDKIT_ADDR" --tlsservername "$BUILDKIT_SERVER_NAME" --tlscacert "$BUILDKIT_CA" --tlscert "$BUILDKIT_CERT" --tlskey "$BUILDKIT_KEY" build --frontend dockerfile.v0 --local context=. --local dockerfile=. --opt filename=Dockerfile.worker --opt build-arg:APP_IMAGE="$CI_REGISTRY_IMAGE/app@$APP_DIGEST" --opt build-arg:UV_IMAGE="$UV_IMAGE" --output type=image,name="$CI_REGISTRY_IMAGE/worker:$CI_COMMIT_SHA",push=true --metadata-file worker-build.json
