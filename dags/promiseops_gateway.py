@@ -9,7 +9,7 @@ Configuration (platform-provided environment, never in Git):
 
     COMPANY_GATEWAY_URL        gateway base URL, e.g. https://gateway.../ (no /feed suffix)
     COMPANY_FEED_KEY           team bearer key for /feed and /training
-    promiseops_database_url   own-team PostgreSQL for the promiseops CLI
+    COMPANY_DATABASE_URL       own-team PostgreSQL for the promiseops CLI
     promiseops_worker_image   digest-pinned worker image for POST /training
     promiseops_worker_commit  40-hex commit the worker image was built from
     promiseops_company_as_of  explicit company-time replay cutoff for scheduled ingestion
@@ -33,7 +33,7 @@ from pathlib import Path
 # Platform-provided environment (staff-declared names).
 ENV_GATEWAY_URL = "COMPANY_GATEWAY_URL"
 ENV_FEED_KEY = "COMPANY_FEED_KEY"
-VARIABLE_DATABASE_URL = "promiseops_database_url"
+ENV_DATABASE_URL = "COMPANY_DATABASE_URL"
 VARIABLE_WORKER_IMAGE = "promiseops_worker_image"
 VARIABLE_WORKER_COMMIT = "promiseops_worker_commit"
 VARIABLE_COMPANY_AS_OF = "promiseops_company_as_of"
@@ -187,5 +187,7 @@ def submit_training(payload: Mapping[str, str], *, url: str | None = None, key: 
 def run_cli(arguments: list[str]) -> subprocess.CompletedProcess[str]:
     """Run a ``promiseops`` CLI command (installed in the Airflow environment) with the team DB URL."""
     env = os.environ.copy()
-    env.setdefault("PROMISEOPS_DATABASE_URL", variable(VARIABLE_DATABASE_URL))
+    if database := os.environ.get(ENV_DATABASE_URL):
+        env.setdefault("PROMISEOPS_DATABASE_URL", database)
+    return subprocess.run(["promiseops", *arguments], check=False, capture_output=True, text=True, env=env)
     return subprocess.run(["promiseops", *arguments], check=False, capture_output=True, text=True, env=env)
