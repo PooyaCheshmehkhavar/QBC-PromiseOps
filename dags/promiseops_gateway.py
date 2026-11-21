@@ -5,11 +5,10 @@ ingestion) and ``POST /training`` (queued worker submission). It depends on the
 standard library only, so it is importable and testable without Airflow; the
 Airflow Variables are read lazily inside the functions that need them.
 
-Configuration (Airflow Variables, never in Git):
+Configuration (platform-provided environment, never in Git):
 
-    promiseops_gateway_url    gateway base URL, e.g. https://gateway.../ (no /feed suffix)
-    promiseops_feed_key       team bearer key for /feed and /training
-    promiseops_gitlab_token   optional GitLab token for the feed package download
+    COMPANY_GATEWAY_URL        gateway base URL, e.g. https://gateway.../ (no /feed suffix)
+    COMPANY_FEED_KEY           team bearer key for /feed and /training
     promiseops_database_url   own-team PostgreSQL for the promiseops CLI
     promiseops_worker_image   digest-pinned worker image for POST /training
     promiseops_worker_commit  40-hex commit the worker image was built from
@@ -31,8 +30,9 @@ from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
 
-VARIABLE_URL = "promiseops_gateway_url"
-VARIABLE_FEED_KEY = "promiseops_feed_key"
+# Platform-provided environment (staff-declared names).
+ENV_GATEWAY_URL = "COMPANY_GATEWAY_URL"
+ENV_FEED_KEY = "COMPANY_FEED_KEY"
 VARIABLE_DATABASE_URL = "promiseops_database_url"
 VARIABLE_WORKER_IMAGE = "promiseops_worker_image"
 VARIABLE_WORKER_COMMIT = "promiseops_worker_commit"
@@ -127,11 +127,12 @@ def worker_reference(params: Mapping) -> dict:
 
 
 def _config() -> tuple[str, str]:
-    url = variable(VARIABLE_URL).rstrip("/")
-    key = variable(VARIABLE_FEED_KEY)
+    """Gateway URL and feed key from the platform-provided environment."""
+    url = os.environ.get(ENV_GATEWAY_URL)
+    key = os.environ.get(ENV_FEED_KEY)
     if not url or not key:
-        raise GatewayError(f"Airflow Variables {VARIABLE_URL!r} and {VARIABLE_FEED_KEY!r} must be set")
-    return url, key
+        raise GatewayError(f"Gateway is unconfigured: env {ENV_GATEWAY_URL!r} and {ENV_FEED_KEY!r} must be set")
+    return url.rstrip("/"), key
 
 
 def _request(url: str, key: str, *, method: str = "GET", data: bytes | None = None) -> tuple[int, bytes]:
@@ -172,34 +173,6 @@ def fetch_feed(as_of: str, dest: str | Path, *, url: str | None = None, key: str
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(file_bytes)
     return dest
-
-
-def fetch_feed_package(url: str, dest: str | Path, *, token: str | None = None) -> Path:
-    """Download and unzip the course feed package (student-company-feed.zip) into ``dest``.
-
-    The package is the same data as ``GET /feed``: a ``manifest.json`` next to the batch
-    files, accepted by promiseops.feed.load_index (docs/promiseops_gateway.py, "releases").
-    urllib also accepts ``file://`` URLs, so a pre-staged local copy works without the network.
-    An access token is optional (env ``GITLAB_TOKEN``, or Airflow Variable
-    ``promiseops_gitlab_token``): private GitLab packages download only with
-    ``PRIVATE-TOKEN``; a public package needs none.
-    """
-    import io
-    import os
-    import zipfile
-
-    request = urllib.request.Request(url)
-    token = token or os.environ.get("GITLAB_TOKEN")
-    if token is None:
-        try:
-            token = variable("promiseops_gitlab_token")
-        except Exception:  # noqa: BLE001  (no Variable set: try a public download)
-            token = None
-    if token:
-        request.add_header("PRIVATE-TOKEN", token)
-    with urllib.request.urlopen(request, timeout=300) as response:
-        zipfile.ZipFile(io.BytesIO(response.read())).extractall(dest)
-    return Path(dest)
 
 
 def submit_training(payload: Mapping[str, str], *, url: str | None = None, key: str | None = None) -> dict:
