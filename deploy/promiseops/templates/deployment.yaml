@@ -35,6 +35,9 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      # Platform ValidatingAdmissionPolicy 'promiseops-pods' forbids manually projected
+      # API tokens; the API never talks to the Kubernetes API, so don't mount any.
+      automountServiceAccountToken: false
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       serviceAccountName: {{ include "promiseops.serviceAccountName" . }}
       securityContext:
