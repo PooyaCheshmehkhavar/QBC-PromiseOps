@@ -185,9 +185,18 @@ def submit_training(payload: Mapping[str, str], *, url: str | None = None, key: 
 
 
 def run_cli(arguments: list[str]) -> subprocess.CompletedProcess[str]:
-    """Run a ``promiseops`` CLI command (installed in the Airflow environment) with the team DB URL."""
+    """Run a ``promiseops`` CLI command with the team DB URL.
+
+    Invoked as ``python -m promiseops.cli`` with the task interpreter, not via the
+    installed ``promiseops`` script: on the platform Airflow that entry point can be
+    a mounted file without the execute bit (PermissionError), while the module
+    import works wherever the package is installed.
+    """
+    import sys
+
     env = os.environ.copy()
     if database := os.environ.get(ENV_DATABASE_URL):
         env.setdefault("PROMISEOPS_DATABASE_URL", database)
-    return subprocess.run(["promiseops", *arguments], check=False, capture_output=True, text=True, env=env)
+    return subprocess.run([sys.executable, "-m", "promiseops.cli", *arguments],
+                          check=False, capture_output=True, text=True, env=env)
     return subprocess.run(["promiseops", *arguments], check=False, capture_output=True, text=True, env=env)
