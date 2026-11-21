@@ -89,6 +89,21 @@ cronjob:
       cpu: 750m
       memory: 768Mi
 
+# Schema migration hook: a pre-install/pre-upgrade Job runs the idempotent
+# `promiseops db-init` (promiseops.db.apply_schema) against the team database on
+# every release, so ingest/training/scoring never meet a missing schema.
+dbMigrate:
+  enabled: true
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
 # Additional volumes on the output Deployment definition.
 volumes: []
 # - name: foo
