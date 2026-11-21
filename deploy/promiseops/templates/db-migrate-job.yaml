@@ -21,6 +21,9 @@ spec:
       labels:
         {{- include "promiseops.selectorLabels" . | nindent 12 }}
     spec:
+      # Platform ValidatingAdmissionPolicy 'promiseops-pods' forbids manually projected
+      # API tokens; the migrate CLI never calls the Kubernetes API, so don't mount any.
+      automountServiceAccountToken: false
       serviceAccountName: {{ include "promiseops.serviceAccountName" . }}
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
