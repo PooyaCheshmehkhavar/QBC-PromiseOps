@@ -25,7 +25,12 @@ from ingest import INGESTED_ASSET
 def _company_as_of(params, context):
     if params.get("as_of"):
         return params["as_of"], "explicit"
-    events = (context.get("triggering_asset_events") or {}).get(INGESTED_ASSET.uri, [])
+    events = context.get("triggering_asset_events") or {}
+    try:
+        events = events.get(INGESTED_ASSET.uri, [])
+    except TypeError:
+        # Airflow 3.1+ keys triggering_asset_events by Asset objects, not URI strings.
+        events = events.get(INGESTED_ASSET, [])
     if events:
         return gateway.event_as_of(events), "triggering_ingestion"
     inlet = context.get("inlet_events")
