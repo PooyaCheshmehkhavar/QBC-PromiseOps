@@ -1,0 +1,44 @@
+{{- if .Values.dbMigrate.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "promiseops.fullname" . }}-db-init
+  labels:
+    {{- include "promiseops.labels" . | nindent 4 }}
+  annotations:
+    # The deploy owner's reviewed migration (runbook): applied on every install/upgrade,
+    # before the Deployment rolls. The DAGs and the scoring CronJob never migrate implicitly
+    # (promiseops.db.require_schema refuses); --atomic turns a failed migration into a
+    # failed deploy instead of starting pods against a missing schema.
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: {{ .Values.dbMigrate.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.dbMigrate.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "promiseops.selectorLabels" . | nindent 12 }}
+    spec:
+      serviceAccountName: {{ include "promiseops.serviceAccountName" . }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 12 }}
+      {{- end }}
+      restartPolicy: Never
+      containers:
+        - name: db-init
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/opt/venv/bin/python", "-m", "promiseops.cli", "db-init"]
+          {{- with .Values.runtimeConfigSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ . }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.dbMigrate.resources | nindent 16 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 16 }}
+{{- end }}
