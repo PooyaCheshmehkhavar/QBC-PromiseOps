@@ -10,6 +10,7 @@ code handling — without Airflow, network or database.
 """
 
 import json
+import os
 import sys
 import types
 from datetime import UTC, datetime
@@ -294,6 +295,36 @@ def test_resolve_cutoffs_rejects_an_inverted_split_before_any_cli_call():
     with pytest.raises(ValueError):
         node.fn(params={"train_end": "2017-12-31T23:59:59Z", "validation_end": "2017-12-31T23:59:59Z",
                         "as_of": "2018-01-01T00:00:00Z"})
+
+
+def _capture_cli_run(monkeypatch, gateway_dir, *, with_zip=True):
+    if with_zip:
+        (gateway_dir / "promiseops.zip").write_bytes(b"PK")
+    monkeypatch.setattr(gateway, "__file__", str(gateway_dir / "promiseops_gateway.py"))
+    captured = {}
+
+    def fake_run(command, **kwargs):
+        captured["command"], captured["env"] = command, kwargs["env"]
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(gateway.subprocess, "run", fake_run)
+    monkeypatch.setenv("PYTHONPATH", "/pre/existing")
+    return captured
+
+
+def test_run_cli_imports_the_shipped_package_zip_not_the_starter_install(monkeypatch, tmp_path):
+    captured = _capture_cli_run(monkeypatch, tmp_path)
+    gateway.run_cli(["dataset-identity", "--as-of", "2018-01-01T00:00:00Z"])
+    assert captured["command"][0] == sys.executable
+    assert captured["command"][1:3] == ["-m", "promiseops.cli"]
+    assert captured["env"]["PYTHONPATH"].split(os.pathsep)[:2] == [
+        str(tmp_path / "promiseops.zip"), "/pre/existing"]
+
+
+def test_run_cli_without_a_shipped_zip_leaves_pythonpath_alone(monkeypatch, tmp_path):
+    captured = _capture_cli_run(monkeypatch, tmp_path, with_zip=False)
+    gateway.run_cli(["dataset-identity", "--as-of", "2018-01-01T00:00:00Z"])
+    assert captured["env"]["PYTHONPATH"] == "/pre/existing"
 
 
 def test_worker_image_override_beats_the_variable(monkeypatch):

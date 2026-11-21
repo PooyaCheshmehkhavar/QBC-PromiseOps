@@ -189,14 +189,23 @@ def run_cli(arguments: list[str]) -> subprocess.CompletedProcess[str]:
 
     Invoked as ``python -m promiseops.cli`` with the task interpreter, not via the
     installed ``promiseops`` script: on the platform Airflow that entry point can be
-    a mounted file without the execute bit (PermissionError), while the module
-    import works wherever the package is installed.
+    a mounted file without the execute bit (PermissionError). The team package is
+    not installed there either (the platform ships an older starter ``promiseops``
+    without ``cli``), so ``sync-dags`` publishes ``promiseops.zip`` — built from
+    ``src/promiseops`` — next to the DAG files, and it goes first on PYTHONPATH so
+    the subprocess imports the real package instead of the starter.
     """
     import sys
 
     env = os.environ.copy()
     if database := os.environ.get(ENV_DATABASE_URL):
         env.setdefault("PROMISEOPS_DATABASE_URL", database)
+    here = Path(__file__).resolve().parent
+    entries = []
+    if (here / "promiseops.zip").is_file():
+        entries.append(str(here / "promiseops.zip"))
+    if existing := env.get("PYTHONPATH"):
+        entries.append(existing)
+    env["PYTHONPATH"] = os.pathsep.join(entries)
     return subprocess.run([sys.executable, "-m", "promiseops.cli", *arguments],
                           check=False, capture_output=True, text=True, env=env)
-    return subprocess.run(["promiseops", *arguments], check=False, capture_output=True, text=True, env=env)
