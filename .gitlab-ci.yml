@@ -195,9 +195,9 @@ debug-get:
     INSPECT_NAMESPACE: ""
   script:
     - NS="${INSPECT_NAMESPACE:-$TEAM-staging}"
-    - kubectl get all -n "$NS" -o wide
-    - kubectl get configmaps,secrets -n "$NS" -o name
-    - kubectl get events -n "$NS" --sort-by=.lastTimestamp | tail -50
+    - kubectl get all -n "$NS" -o wide || true
+    - kubectl get configmaps,secrets -n "$NS" -o name || true
+    - kubectl get events -n "$NS" --sort-by=.lastTimestamp | tail -50 || true
 debug-describe:
   needs: []
   stage: inspect
@@ -209,7 +209,7 @@ debug-describe:
     INSPECT_NAMESPACE: ""
   script:
     - NS="${INSPECT_NAMESPACE:-$TEAM-staging}"
-    - kubectl describe pods,deployments,services -n "$NS"
+    - kubectl describe pods,deployments,replicasets,services -n "$NS" || true
 debug-logs:
   needs: []
   stage: inspect
@@ -234,7 +234,7 @@ debug-state:
     INSPECT_NAMESPACE: ""
   script:
     - NS="${INSPECT_NAMESPACE:-$TEAM-staging}"
-    - kubectl get pods -n "$NS" -o wide
+    - kubectl get deployments,replicasets,pods -n "$NS" -o wide || true
     - kubectl rollout status deploy/promiseops -n "$NS" --timeout=30s || true
     - kubectl get hpa -n "$NS"
 # prepare-release verifies the human-approved bundle, then the image build bakes it
