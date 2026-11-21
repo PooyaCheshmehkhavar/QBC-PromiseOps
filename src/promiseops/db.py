@@ -51,6 +51,11 @@ def connect(url: str | None = None, *, connect_timeout: int | None = None,
     url = url or os.environ.get(DATABASE_URL_ENV)
     if not url:
         raise RuntimeError(f"{DATABASE_URL_ENV} is not set")
+    scheme, _, rest = url.partition("://")
+    if scheme.startswith("postgresql+"):
+        # Platform DB secrets arrive in SQLAlchemy dialect form ("postgresql+psycopg://…");
+        # libpq's conninfo parser only understands the plain "postgresql://" scheme.
+        url = f"postgresql://{rest}"
     options: dict[str, object] = {} if connect_timeout is None else {"connect_timeout": connect_timeout}
     if statement_timeout_ms is not None:
         limit = f"{statement_timeout_ms}"
