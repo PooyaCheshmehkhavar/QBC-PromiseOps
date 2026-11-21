@@ -327,6 +327,19 @@ def test_run_cli_without_a_shipped_zip_leaves_pythonpath_alone(monkeypatch, tmp_
     assert captured["env"]["PYTHONPATH"] == "/pre/existing"
 
 
+@pytest.mark.parametrize("company_url, expected", [
+    ("postgresql+psycopg://app:secret@postgres/app", "postgresql://app:secret@postgres/app"),
+    ("postgresql://app:secret@postgres/app", "postgresql://app:secret@postgres/app"),
+])
+def test_run_cli_translates_the_sqlalchemy_dialect_form_for_psycopg(
+        monkeypatch, tmp_path, company_url, expected):
+    captured = _capture_cli_run(monkeypatch, tmp_path)
+    monkeypatch.setenv(gateway.ENV_DATABASE_URL, company_url)
+    monkeypatch.delenv("PROMISEOPS_DATABASE_URL", raising=False)
+    gateway.run_cli(["dataset-identity", "--as-of", "2018-01-01T00:00:00Z"])
+    assert captured["env"]["PROMISEOPS_DATABASE_URL"] == expected
+
+
 def test_worker_image_override_beats_the_variable(monkeypatch):
     dag_run = SimpleNamespace(dag_id="promiseops_training", run_id="manual__x")
     _, payload = _submit(monkeypatch, "promiseops_training", dag_run,
