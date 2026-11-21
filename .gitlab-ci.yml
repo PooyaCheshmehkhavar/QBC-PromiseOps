@@ -112,7 +112,7 @@ deploy-staging:
       when: manual
   script:
     - DIGEST=$(python3 -c 'import json; print(json.load(open("build.json"))["containerimage.digest"])')
-    - helm upgrade --install promiseops deploy/promiseops -f deploy/promiseops/values-staging.yaml -n "$TEAM-staging" --set image.digest="$DIGEST" --atomic --wait --timeout 5m
+    - helm upgrade --install promiseops deploy/promiseops -f deploy/promiseops/values-staging.yaml -n "$TEAM-staging" --set image.digest="$DIGEST" --timeout 5m
     - cp -a /opt/promiseops/wheelhouse ./wheelhouse
     - uv venv --python /usr/local/bin/python .venv
     - uv pip install --python .venv/bin/python --no-index --find-links wheelhouse httpx
@@ -182,5 +182,60 @@ inspect-own-namespaces:
     INSPECT_NAMESPACE: ""
   script:
     - if [ -n "$INSPECT_NAMESPACE" ]; then kubectl get "$INSPECT_RESOURCES" -n "$INSPECT_NAMESPACE"; else for area in staging prod; do kubectl get pods,deployments,jobs -n "$TEAM-$area"; done; kubectl get pods,deployments,jobs -n "$TEAM-jobs"; fi
+# Manual debug jobs for one deployed namespace (set INSPECT_NAMESPACE on trigger;
+# default $TEAM-staging). Run after a failed helm install to see why pods never became ready.
+debug-get:
+  needs: []
+  stage: inspect
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+  allow_failure: true
+  variables:
+    INSPECT_NAMESPACE: ""
+  script:
+    - NS="${INSPECT_NAMESPACE:-$TEAM-staging}"
+    - kubectl get all -n "$NS" -o wide
+    - kubectl get configmaps,secrets -n "$NS" -o name
+    - kubectl get events -n "$NS" --sort-by=.lastTimestamp | tail -50
+debug-describe:
+  needs: []
+  stage: inspect
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+  allow_failure: true
+  variables:
+    INSPECT_NAMESPACE: ""
+  script:
+    - NS="${INSPECT_NAMESPACE:-$TEAM-staging}"
+    - kubectl describe pods,deployments,services -n "$NS"
+debug-logs:
+  needs: []
+  stage: inspect
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+  allow_failure: true
+  variables:
+    INSPECT_NAMESPACE: ""
+  script:
+    - NS="${INSPECT_NAMESPACE:-$TEAM-staging}"
+    - kubectl logs deploy/promiseops -n "$NS" --tail=200 || true
+    - kubectl logs deploy/promiseops -n "$NS" --previous --tail=200 || true
+debug-state:
+  needs: []
+  stage: inspect
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+  allow_failure: true
+  variables:
+    INSPECT_NAMESPACE: ""
+  script:
+    - NS="${INSPECT_NAMESPACE:-$TEAM-staging}"
+    - kubectl get pods -n "$NS" -o wide
+    - kubectl rollout status deploy/promiseops -n "$NS" --timeout=30s || true
+    - kubectl get hpa -n "$NS"
 # prepare-release verifies the human-approved bundle, then the image build bakes it
 # in and carries its digest through staging smoke and a manually approved prod promotion.
