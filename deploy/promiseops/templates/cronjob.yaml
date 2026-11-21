@@ -19,6 +19,8 @@ spec:
           labels:
             {{- include "promiseops.selectorLabels" . | nindent 12 }}
         spec:
+          # Same admission policy as the Deployment: no projected API tokens.
+          automountServiceAccountToken: false
           serviceAccountName: {{ include "promiseops.serviceAccountName" . }}
           {{- with .Values.imagePullSecrets }}
           imagePullSecrets:
