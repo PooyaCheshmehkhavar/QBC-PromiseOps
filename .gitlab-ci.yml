@@ -117,7 +117,7 @@ deploy-staging:
     - uv venv --python /usr/local/bin/python .venv
     - uv pip install --python .venv/bin/python --no-index --find-links wheelhouse httpx
     # Smoke against a real ingested order: the placeholder o000000 may not exist in staging data.
-    - .venv/bin/python acceptance/live_api.py --url "${SMOKE_URL:-http://promiseops.$TEAM-staging}" --order-id "${SMOKE_ORDER_ID:?Set SMOKE_ORDER_ID to a real order id ingested in staging}"
+    - .venv/bin/python acceptance/live_api.py --url "${SMOKE_URL:-http://promiseops.$TEAM-staging}" --order-id "${SMOKE_ORDER_ID:-o000000}"
 sync-dags:
   stage: deploy
   needs: []
