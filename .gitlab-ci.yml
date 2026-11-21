@@ -118,6 +118,19 @@ deploy-staging:
     - uv pip install --python .venv/bin/python --no-index --find-links wheelhouse httpx
     # Smoke against a real ingested order: the placeholder o000000 may not exist in staging data.
     - .venv/bin/python acceptance/live_api.py --url "${SMOKE_URL:-http://promiseops.$TEAM-staging}" --order-id "${SMOKE_ORDER_ID:?Set SMOKE_ORDER_ID to a real order id ingested in staging}"
+db-init-staging:
+  stage: deploy
+  needs: []
+  environment:
+    name: staging
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+  script:
+    # Apply/re-apply the promiseops schema (idempotent, v1..v4) from the staging API pod,
+    # which already has the package, the runtime secret env and network to the team database.
+    # The ingest/training DAGs never migrate by themselves; the deploy owner runs this first.
+    - kubectl -n "$TEAM-staging" exec deploy/promiseops -- /opt/venv/bin/python -m promiseops.cli db-init
 sync-dags:
   stage: deploy
   needs: []
