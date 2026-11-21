@@ -136,3 +136,31 @@ def test_explicit_split_needs_no_variable(monkeypatch):
     result = gateway.training_cutoffs({"train_end": "2017-12-31T00:00:00Z",
                                        "validation_end": "2018-02-28T00:00:00Z"}, "2018-04-30T00:00:00Z")
     assert result["as_of"] == "2018-04-30T00:00:00Z"
+
+
+def test_request_sends_json_content_type_with_body(monkeypatch):
+    """POST bodies must carry Content-Type: application/json, or FastAPI sees a bare string (422)."""
+    captured = {}
+
+    class _Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        status = 200
+
+        def read(self):
+            return b"{}"
+
+    def fake_urlopen(request, timeout):
+        captured["headers"] = dict(request.header_items())
+        return _Response()
+
+    monkeypatch.setattr(gateway.urllib.request, "urlopen", fake_urlopen)
+    gateway._request("https://gw.example/training", "secret", method="POST", data=b"{}")
+    assert captured["headers"]["Content-type"] == "application/json"
+
+    gateway._request("https://gw.example/feed", "secret")
+    assert "Content-type" not in captured["headers"]

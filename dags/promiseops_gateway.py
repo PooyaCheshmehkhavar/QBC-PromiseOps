@@ -138,6 +138,10 @@ def _config() -> tuple[str, str]:
 def _request(url: str, key: str, *, method: str = "GET", data: bytes | None = None) -> tuple[int, bytes]:
     request = urllib.request.Request(url, data=data, method=method)
     request.add_header("Authorization", f"Bearer {key}")
+    if data is not None:
+        # urllib defaults to application/x-www-form-urlencoded when Content-Type is unset;
+        # FastAPI then sees the JSON body as a bare string and rejects it with 422.
+        request.add_header("Content-Type", "application/json")
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             return response.status, response.read()
