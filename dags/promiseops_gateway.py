@@ -194,12 +194,21 @@ def run_cli(arguments: list[str]) -> subprocess.CompletedProcess[str]:
     without ``cli``), so ``sync-dags`` publishes ``promiseops.zip`` — built from
     ``src/promiseops`` — next to the DAG files, and it goes first on PYTHONPATH so
     the subprocess imports the real package instead of the starter.
+    a mounted file without the execute bit (PermissionError). The team package is
+    not installed there either (the platform ships an older starter ``promiseops``
+    without ``cli``), so ``sync-dags`` publishes ``promiseops.zip`` — built from
+    ``src/promiseops`` — next to the DAG files, and it goes first on PYTHONPATH so
+    the subprocess imports the real package instead of the starter.
     """
     import sys
 
     env = os.environ.copy()
     if database := os.environ.get(ENV_DATABASE_URL):
-        env.setdefault("PROMISEOPS_DATABASE_URL", database)
+        # COMPANY_DATABASE_URL arrives in SQLAlchemy dialect form ("postgresql+psycopg://…",
+        # the platform's generic DB-secret format); the CLI's psycopg needs the plain scheme.
+        scheme, _, rest = database.partition("://")
+        env.setdefault("PROMISEOPS_DATABASE_URL",
+                       f"postgresql://{rest}" if scheme.startswith("postgresql") else database)
     here = Path(__file__).resolve().parent
     entries = []
     if (here / "promiseops.zip").is_file():
