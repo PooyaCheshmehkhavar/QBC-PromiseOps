@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import types
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -398,6 +399,31 @@ def test_training_consumes_triggering_ingestion_time_and_freezes_worker_referenc
     _task("promiseops_training", "submit_job").fn(cutoffs, dag_run=run)
     assert sent[0] == sent[1]
     assert sent[0]["image"].endswith("1" * 64)
+
+
+def test_training_reads_asset_keyed_triggering_events():
+    """Real Airflow 3.1+ keys triggering_asset_events by Asset objects; string keys
+    raise TypeError from its lazy mapping (the platform's observed failure)."""
+
+    class _AssetKeyedMapping(Mapping):
+        def __init__(self, data):
+            self._data = data
+
+        def __getitem__(self, key):
+            if isinstance(key, str):
+                raise TypeError("Key should be either an asset or an asset alias, not <class 'str'>")
+            return self._data[key]
+
+        def __iter__(self):
+            return iter(self._data)
+
+        def __len__(self):
+            return len(self._data)
+
+    value, source = train_dag_module._company_as_of({}, {
+        "triggering_asset_events": _AssetKeyedMapping(
+            {ingest_dag_module.INGESTED_ASSET: [SimpleNamespace(extra={"as_of": "2018-04-30T00:00:00Z"})]})})
+    assert (value, source) == ("2018-04-30T00:00:00Z", "triggering_ingestion")
 
 
 def test_weekly_monitor_uses_latest_ingestion_event_not_scheduler_date():
