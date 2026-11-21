@@ -126,11 +126,16 @@ sync-dags:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       changes:
         - dags/**/*
+        - src/promiseops/**/*
   variables:
     DAGS_CONFIGMAP: "team-dags"
     DAGS_NAMESPACE: "g03-platform"
   script:
-    - kubectl create configmap "$DAGS_CONFIGMAP" -n "$DAGS_NAMESPACE" --dry-run=client --from-file=dags/ -o yaml | kubectl apply -n "$DAGS_NAMESPACE" -f -
+    # The platform Airflow image only has the starter promiseops (no cli module),
+    # so ship the real package as one flat zip key; dags/promiseops_gateway.py
+    # puts promiseops.zip first on the CLI subprocess PYTHONPATH (zipimport).
+    - python3 -m zipfile -c promiseops.zip "$CI_PROJECT_DIR/src/promiseops"
+    - kubectl create configmap "$DAGS_CONFIGMAP" -n "$DAGS_NAMESPACE" --dry-run=client --from-file=dags/ --from-file=promiseops.zip -o yaml | kubectl apply -n "$DAGS_NAMESPACE" -f -
 promote-production:
   stage: deploy
   # Prod button only exists where staging deploy + smoke already passed.
