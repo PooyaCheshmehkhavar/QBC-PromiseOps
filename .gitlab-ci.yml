@@ -65,6 +65,7 @@ prepare-release:
   script:
     - 'if [ -z "$RELEASE_BUNDLE_URL" ]; then echo "ERROR: RELEASE_BUNDLE_URL not provided; run the pipeline with it as a variable"; exit 1; fi'
     - 'if [ -z "$RELEASE_BUNDLE_SHA256" ]; then echo "ERROR: RELEASE_BUNDLE_SHA256 not provided; run the pipeline with it as a variable"; exit 1; fi'
+    - 'if [ -z "$RELEASE_BUNDLE_TOKEN" ]; then echo "ERROR: RELEASE_BUNDLE_TOKEN not provided; run the pipeline with it as a masked variable"; exit 1; fi'
     - bash ci/setup-venv.sh
     - .venv/bin/python ci/prepare_release.py
   artifacts:
