@@ -67,6 +67,27 @@ def test_fetch_feed_writes_manifest_and_files(tmp_path, monkeypatch):
     assert calls[2][1] == "https://gw.example/feed/sub/b2.json"
 
 
+@pytest.mark.parametrize("shape", [
+    [{"file": "b1.json", "payload_sha256": "a" * 64, "file_sha256": "b" * 64}],
+    {"releases": [{"file": "b1.json", "payload_sha256": "a" * 64, "file_sha256": "b" * 64}]},
+])
+def test_fetch_feed_downloads_the_other_documented_index_shapes(tmp_path, monkeypatch, shape):
+    body = json.dumps(shape).encode()
+    calls = _fake_request(monkeypatch, [(200, body), (200, b"{}")])
+    gateway.fetch_feed("2018-01-01T00:00:00Z", tmp_path, url="https://gw.example", key="secret")
+    assert (tmp_path / "manifest.json").read_bytes() == body
+    assert (tmp_path / "b1.json").read_bytes() == b"{}"
+    assert calls[1][1] == "https://gw.example/feed/b1.json"
+
+
+def test_fetch_feed_fails_loudly_on_an_unknown_manifest_shape(tmp_path, monkeypatch):
+    _fake_request(monkeypatch, [(200, json.dumps({"batches": []}).encode())])
+    with pytest.raises(gateway.GatewayError) as raised:
+        gateway.fetch_feed("2018-01-01T00:00:00Z", tmp_path, url="https://gw.example", key="secret")
+    assert "'batches'" in str(raised.value)
+    assert not (tmp_path / "b1.json").exists()
+
+
 def test_fetch_feed_fails_on_gateway_error(tmp_path, monkeypatch):
     def broken(url, key, *, method="GET", data=None):
         raise gateway.GatewayError("gateway GET ... -> HTTP 503")

@@ -150,21 +150,39 @@ def _request(url: str, key: str, *, method: str = "GET", data: bytes | None = No
         raise GatewayError(f"gateway {method} {url} unreachable: {error.reason}") from None
 
 
+def _entry_list(document: object, source: str) -> list:
+    """Entry list of a feed index, in the shapes promiseops.feed.load_index accepts.
+
+    A bare list, ``{"entries": [...]}`` (gateway contract) or ``{"releases": [...]}`` (the course
+    package manifest the gateway may serve verbatim). Anything else is a hard error naming the
+    observed shape: silently downloading nothing would only surface later as a confusing
+    missing-file failure inside the CLI pre-flight.
+    """
+    if isinstance(document, list):
+        return document
+    if isinstance(document, dict):
+        for key in ("entries", "releases"):
+            if isinstance(document.get(key), list):
+                return document[key]
+    keys = sorted(document) if isinstance(document, dict) else type(document).__name__
+    raise GatewayError(f"{source} has no recognized entry list (top-level: {keys})")
+
+
 def fetch_feed(as_of: str, dest: str | Path, *, url: str | None = None, key: str | None = None) -> Path:
     """Download the feed entries published by ``as_of`` into ``dest`` and write the index.
 
     The gateway's ``GET /feed?as_of=...`` response is written verbatim as
-    ``manifest.json`` (``{"entries": [...]}`` — the format promiseops.feed.load_index
-    accepts) and every listed batch file next to it. Checksums are verified later by
-    the CLI pre-flight, not here.
+    ``manifest.json`` (the format promiseops.feed.load_index accepts) and every listed batch file
+    next to it. Checksums are verified later by the CLI pre-flight, not here.
     """
     dest = Path(dest)
     base, key = (url, key) if url and key else _config()
     status, body = _request(f"{base}/feed?as_of={urllib.parse.quote(as_of, safe='')}", key)
     if status != 200:
         raise GatewayError(f"GET /feed -> HTTP {status}")
+    entries = _entry_list(json.loads(body), "GET /feed response")
     (dest / "manifest.json").write_bytes(body)
-    for entry in json.loads(body).get("entries", []):
+    for entry in entries:
         name = urllib.parse.quote(entry["file"], safe="/")
         status, file_bytes = _request(f"{base}/feed/{name}", key)
         if status != 200:
