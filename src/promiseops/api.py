@@ -256,6 +256,12 @@ def create_app():
                         ).fetchone()[0]
                     if cutoff is None:
                         raise HTTPException(status_code=404, detail="Order not available")
+                    if app.state.lineage is not None and cutoff > app.state.lineage.as_of:
+                        # A frozen-history release was built and evaluated at its own company
+                        # time (lineage.as_of); serving a later prediction snapshot would build
+                        # history features beyond the frozen snapshot. Replay at the release's
+                        # horizon until a release with a later horizon replaces it.
+                        cutoff = app.state.lineage.as_of
                     table = inference.release_features(connection, [request.order_id], as_of=cutoff,
                                                        manifest=app.state.manifest, lineage=app.state.lineage)
                     if table.empty:
