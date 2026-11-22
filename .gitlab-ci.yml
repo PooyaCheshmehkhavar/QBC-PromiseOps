@@ -149,7 +149,7 @@ deploy-staging:
       when: manual
   script:
     - DIGEST=$(python3 -c 'import json; print(json.load(open("build.json"))["containerimage.digest"])')
-    - helm upgrade --install promiseops deploy/promiseops -f deploy/promiseops/values-staging.yaml -n "$TEAM-staging" --set image.digest="$DIGEST" --timeout 5m
+    - helm upgrade --install promiseops deploy/promiseops -f deploy/promiseops/values-staging.yaml -n "$TEAM-staging" --set image.digest="$DIGEST" --atomic --wait --timeout 5m
     - cp -a /opt/promiseops/wheelhouse ./wheelhouse
     - uv venv --python /usr/local/bin/python .venv
     - uv pip install --python .venv/bin/python --no-index --find-links wheelhouse httpx psycopg
