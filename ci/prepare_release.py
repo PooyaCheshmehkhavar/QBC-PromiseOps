@@ -7,7 +7,8 @@ The bundle source is a package artifact (e.g. GitLab generic package registry)
 configured with:
 
 * ``RELEASE_BUNDLE_URL``  -- URL of the bundle archive (``.tar.gz``, ``.tgz`` or ``.zip``)
-* ``RELEASE_BUNDLE_TOKEN`` -- optional bearer token for private registries
+* ``RELEASE_BUNDLE_TOKEN`` -- optional bearer token for private registries OUTSIDE this
+  project; in CI the own project's registry is fetched with the job token (no secret).
 * ``RELEASE_BUNDLE_SHA256`` -- optional pin; the archive digest must match it
 
 The bundle directory must contain ``release.json`` + the model file (``model.joblib``).
@@ -37,6 +38,10 @@ def download_archive(url: str, token: str | None, expected_sha256: str | None, d
     request = urllib.request.Request(url)
     if token:
         request.add_header("Authorization", f"Bearer {token}")
+    elif os.environ.get("CI_JOB_TOKEN"):
+        # No token given and running in CI: this job's token can fetch the own project's
+        # package registry, so the release pipeline needs no secret at all.
+        request.add_header("JOB-TOKEN", os.environ["CI_JOB_TOKEN"])
     with urllib.request.urlopen(request) as response:
         data = response.read()
     if expected_sha256:
