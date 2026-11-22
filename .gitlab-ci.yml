@@ -70,7 +70,7 @@ fetch-release:
     - PACKAGE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/promiseops/${RELEASE_RUN_ID}/promiseops-release.tar.gz"
     - kubectl -n "$TEAM-staging" create configmap fetch-release-relay --from-file=ci/fetch_release_relay.py --dry-run=client -o yaml | kubectl -n "$TEAM-staging" apply -f -
     - kubectl -n "$TEAM-staging" delete job fetch-release-relay --ignore-not-found=true
-    - sed -e "s|__IMAGE__|${IMAGE}|g" -e "s|__RUN_ID__|${RELEASE_RUN_ID}|g" -e "s|__PACKAGE_URL__|${PACKAGE_URL}|g" -e "s|__UPLOAD_TOKEN__|${CI_JOB_TOKEN}|g" -e "s|__MLFLOW_URI__|${RELAY_MLFLOW_URI:-}|g" ci/fetch_release_job.yaml | kubectl -n "$TEAM-staging" apply -f -
+    - sed -e "s|__IMAGE__|${IMAGE}|g" -e "s|__RUN_ID__|${RELEASE_RUN_ID}|g" -e "s|__PACKAGE_URL__|${PACKAGE_URL}|g" -e "s|__UPLOAD_TOKEN__|${CI_JOB_TOKEN}|g" ci/fetch_release_job.yaml | kubectl -n "$TEAM-staging" apply -f -
     - |
       if ! kubectl -n "$TEAM-staging" wait --for=condition=complete job/fetch-release-relay --timeout=300s; then
         echo "--- relay job failed:"; kubectl -n "$TEAM-staging" get job fetch-release-relay -o wide || true

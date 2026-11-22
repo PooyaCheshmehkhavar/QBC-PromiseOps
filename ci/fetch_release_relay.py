@@ -83,15 +83,13 @@ def main() -> int:
     model_ref = sys.argv[1] if len(sys.argv) == 2 else ""
     package_url = os.environ.get("PACKAGE_URL", "")
     upload_token = os.environ.get("UPLOAD_TOKEN", "")
-    # RELAY_MLFLOW_URI overrides the pod's secret value — set it in CI when the training
-    # run logged to a different MLflow than the runtime-config secret points at.
-    uri = (os.environ.get("RELAY_MLFLOW_URI") or os.environ.get("MLFLOW_TRACKING_URI", "")).rstrip("/")
+    # The MLflow URI comes from the runtime-config secret via the pod's environment.
+    uri = os.environ.get("MLFLOW_TRACKING_URI", "").rstrip("/")
     if not model_ref or not package_url or not upload_token:
         return fail("argv[1] (run id or models:/<name>@<alias>), PACKAGE_URL and UPLOAD_TOKEN must all be set")
     if not uri:
         return fail("MLFLOW_TRACKING_URI is not set in this pod (runtime-config secret)")
-    print(f"mlflow host: {urllib.parse.urlsplit(uri).hostname} "
-          f"(override active: {bool(os.environ.get('RELAY_MLFLOW_URI'))})", file=sys.stderr)
+    print(f"mlflow host: {urllib.parse.urlsplit(uri).hostname}", file=sys.stderr)
     print(f"host header override: {os.environ.get('MLFLOW_HOST_HEADER') or 'none'}", file=sys.stderr)
 
     headers = {}
