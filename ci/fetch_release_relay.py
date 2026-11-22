@@ -18,6 +18,7 @@ via the runtime-config secret; the MLflow run id (or models:/<name>@<alias>) as 
 """
 
 import base64
+import gzip
 import hashlib
 import io
 import json
