@@ -250,18 +250,18 @@ def create_app():
                         return PredictionResponse(order_id=existing[0], request_id=req_id,
                                                   risk_probability=existing[1], model_version=existing[2])
                     cutoff = app.state.as_of
+                    if cutoff is None and app.state.lineage is not None:
+                        # A frozen-history release is bound to the company time it was
+                        # trained and evaluated at: replay predictions at lineage.as_of —
+                        # the only snapshot where its frozen history is neither from the
+                        # future nor stale. New batches beyond it require a new release.
+                        cutoff = app.state.lineage.as_of
                     if cutoff is None:
                         cutoff = connection.execute(
                             "SELECT max(available_at) FROM promiseops.ingest_batches"
                         ).fetchone()[0]
                     if cutoff is None:
                         raise HTTPException(status_code=404, detail="Order not available")
-                    if app.state.lineage is not None and cutoff > app.state.lineage.as_of:
-                        # A frozen-history release was built and evaluated at its own company
-                        # time (lineage.as_of); serving a later prediction snapshot would build
-                        # history features beyond the frozen snapshot. Replay at the release's
-                        # horizon until a release with a later horizon replaces it.
-                        cutoff = app.state.lineage.as_of
                     table = inference.release_features(connection, [request.order_id], as_of=cutoff,
                                                        manifest=app.state.manifest, lineage=app.state.lineage)
                     if table.empty:
