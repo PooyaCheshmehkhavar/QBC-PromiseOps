@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Fetch the accepted training run's bundle from MLflow, verified, as a tar.gz on stdout.
+
+Runs INSIDE the staging API pod (kubectl exec): that pod already reaches the in-cluster
+MLflow (MLFLOW_TRACKING_URI from the runtime-config secret) and streams the archive back
+over the exec channel, so neither the CI runner nor any other machine needs MLflow access.
+The root filesystem is read-only and there is no writable volume, so everything is
+verified in memory and nothing is unpickled here — digest checks only; the full
+read_bundle verification (manifest schema + unpickle) happens in ci/prepare_release.py.
+
+Usage (the program is streamed on stdin, the run id is argv[1]):
+
+    kubectl exec -i deploy/promiseops -n "$NS" -- /opt/venv/bin/python - "$RUN_ID" < ci/fetch_release_relay.py > bundle.tar.gz
+
+Trust order (promiseops.record.load_logged_record): the run's promiseops.artifact_sha256
+tag must equal release.json's artifact_sha256, which must equal the model.joblib digest.
+Diagnostics go to stderr; stdout carries only the archive bytes.
+"""
+
+import base64
+import hashlib
+import io
+import json
+import os
+import sys
+import tarfile
+import urllib.parse
+import urllib.request
+
+TAG = "promiseops.artifact_sha256"
+BUNDLE = "bundle"
+
+
+def api(uri: str, headers: dict, endpoint: str, params: dict):
+    url = f"{uri}/api/v2/mlflow/{endpoint}?{urllib.parse.urlencode(params)}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as response:
+        return json.load(response)
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print(__doc__, file=sys.stderr)
+        return 1
+    run_id = sys.argv[1]
+    uri = os.environ.get("MLFLOW_TRACKING_URI", "").rstrip("/")
+    if not uri:
+        print("ERROR: MLFLOW_TRACKING_URI is not set in this pod", file=sys.stderr)
+        return 1
+    headers = {}
+    if os.environ.get("MLFLOW_TRACKING_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['MLFLOW_TRACKING_TOKEN']}"
+    if os.environ.get("MLFLOW_HOST_HEADER"):
+        headers["Host"] = os.environ["MLFLOW_HOST_HEADER"]
+
+    tags = {t["key"]: t["value"] for t in api(uri, headers, "runs/get", {"run_id": run_id})["run"]["data"]["tags"]}
+    expected = tags.get(TAG)
+    if not expected:
+        print(f"ERROR: run {run_id} has no {TAG} tag: no model record was logged", file=sys.stderr)
+        return 1
+
+    listing = api(uri, headers, "artifacts/list", {"run_id": run_id, "path": BUNDLE})
+    blobs = {}
+    for entry in listing["files"]:
+        if entry.get("file_type") != "FILE":
+            continue
+        payload = api(uri, headers, "artifacts/get", {"run_id": run_id, "path": entry["path"]})["base64"]
+        blobs[entry["path"]] = base64.b64decode(payload)
+        print(f"downloaded {entry['path']} ({len(blobs[entry['path']])} bytes)", file=sys.stderr)
+    if f"{BUNDLE}/release.json" not in blobs or f"{BUNDLE}/model.joblib" not in blobs:
+        print("ERROR: bundle artifacts missing release.json or model.joblib", file=sys.stderr)
+        return 1
+
+    manifest = json.loads(blobs[f"{BUNDLE}/release.json"])
+    if manifest.get("artifact_sha256") != expected:
+        print(f"ERROR: release.json artifact_sha256 {manifest.get('artifact_sha256')!r} "
+              f"does not match the run tag {expected!r}", file=sys.stderr)
+        return 1
+    model_sha = hashlib.sha256(blobs[f"{BUNDLE}/model.joblib"]).hexdigest()
+    if model_sha != expected:
+        print(f"ERROR: model.joblib digest {model_sha} does not match release.json {expected!r}", file=sys.stderr)
+        return 1
+
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+        for path, data in sorted(blobs.items()):
+            info = tarfile.TarInfo(name=path)
+            info.size = len(data)
+            info.mtime = 0
+            archive.addfile(info, io.BytesIO(data))
+    sys.stdout.buffer.write(buffer.getvalue())
+    print(f"bundle verified: model_version={manifest.get('model_version')} model_sha256={model_sha}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
