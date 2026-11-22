@@ -32,10 +32,23 @@ TAG = "promiseops.artifact_sha256"
 BUNDLE = "bundle"
 
 
+class ApiError(RuntimeError):
+    pass
+
+
 def api(uri: str, headers: dict, endpoint: str, params: dict):
     url = f"{uri}/api/v2/mlflow/{endpoint}?{urllib.parse.urlencode(params)}"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as response:
-        return json.load(response)
+    host = urllib.parse.urlsplit(uri).hostname
+    request = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        # Distinguish MLflow's own "not found" JSON from an ingress/nginx 404 for the path.
+        body = error.read(300).decode(errors="replace")
+        raise ApiError(f"GET {endpoint} on {host} -> HTTP {error.code}: {body!r}") from None
+    except urllib.error.URLError as error:
+        raise ApiError(f"GET {endpoint} on {host} unreachable: {error.reason}") from None
 
 
 def fail(message: str) -> "int":
@@ -47,11 +60,15 @@ def main() -> int:
     run_id = sys.argv[1] if len(sys.argv) == 2 else ""
     package_url = os.environ.get("PACKAGE_URL", "")
     upload_token = os.environ.get("UPLOAD_TOKEN", "")
-    uri = os.environ.get("MLFLOW_TRACKING_URI", "").rstrip("/")
+    # RELAY_MLFLOW_URI overrides the pod's secret value — set it in CI when the training
+    # run logged to a different MLflow than the runtime-config secret points at.
+    uri = (os.environ.get("RELAY_MLFLOW_URI") or os.environ.get("MLFLOW_TRACKING_URI", "")).rstrip("/")
     if not run_id or not package_url or not upload_token:
         return fail("argv[1] (run id), PACKAGE_URL and UPLOAD_TOKEN must all be set")
     if not uri:
         return fail("MLFLOW_TRACKING_URI is not set in this pod (runtime-config secret)")
+    print(f"mlflow host: {urllib.parse.urlsplit(uri).hostname} "
+          f"(override active: {bool(os.environ.get('RELAY_MLFLOW_URI'))})", file=sys.stderr)
 
     headers = {}
     if os.environ.get("MLFLOW_TRACKING_TOKEN"):
@@ -113,4 +130,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except ApiError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        sys.exit(1)
