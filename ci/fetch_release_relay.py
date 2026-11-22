@@ -17,7 +17,6 @@ Environment: MLFLOW_TRACKING_URI (+ optional MLFLOW_TRACKING_TOKEN, MLFLOW_HOST_
 via the runtime-config secret; the MLflow run id (or models:/<name>@<alias>) as argv[1].
 """
 
-import gzip
 import base64
 import hashlib
 import io
