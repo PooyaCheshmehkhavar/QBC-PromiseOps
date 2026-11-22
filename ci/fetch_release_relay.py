@@ -143,9 +143,7 @@ def main() -> int:
     for entry in listing["files"]:
         if entry.get("is_dir"):
             continue
-        rel = entry["path"]
-        if rel.startswith(prefix):
-            rel = rel[len(prefix):]
+        rel = entry["path"].removeprefix(prefix)
         data = http_get_bytes(f"{endpoint_base}/{root}/{BUNDLE}/{rel}", headers)
         blobs[f"{BUNDLE}/{rel}"] = data
         print(f"downloaded {BUNDLE}/{rel} ({len(data)} bytes)", file=sys.stderr)
