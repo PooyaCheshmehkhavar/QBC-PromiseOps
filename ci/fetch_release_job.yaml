@@ -37,9 +37,6 @@ spec:
               value: "__PACKAGE_URL__"
             - name: UPLOAD_TOKEN
               value: "__UPLOAD_TOKEN__"
-            # Empty value = unset: the relay then falls back to the pod secret's URI.
-            - name: RELAY_MLFLOW_URI
-              value: "__MLFLOW_URI__"
             # The server's DNS-rebinding allowlist knows the public name only; requests
             # to the in-cluster service must send it as Host (same as the training Job).
             - name: MLFLOW_HOST_HEADER
