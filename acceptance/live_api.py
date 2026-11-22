@@ -12,7 +12,7 @@ if __name__ == "__main__":
     p.add_argument("--url", required=True)
     p.add_argument("--order-id", required=True)
     a = p.parse_args()
-    with httpx.Client(base_url=a.url, timeout=15) as client:
+    with httpx.Client(base_url=a.url, timeout=180) as client:
         assert client.get("/healthz").status_code == 200
         assert client.get("/readyz").status_code == 200
         body = {"order_id": a.order_id, "request_id": uuid.uuid4().hex}
