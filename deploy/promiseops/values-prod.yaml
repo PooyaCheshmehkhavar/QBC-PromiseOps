@@ -10,6 +10,3 @@ autoscaling:
 cronjob:
   enabled: false
   schedule: "0 3 * * *"
-
-metricsService:
-  enabled: true

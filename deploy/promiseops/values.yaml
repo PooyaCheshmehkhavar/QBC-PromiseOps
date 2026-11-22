@@ -125,10 +125,3 @@ nodeSelector: {}
 tolerations: []
 
 affinity: {}
-
-# Headless Service scraped by the staff-managed team Prometheus. The DNS name is fixed by staff:
-# promiseops-metrics.<team>-prod.svc.cluster.local:8080 (/metrics, X-API-Key sent by Prometheus).
-# Enabled in values-prod.yaml only, because only the prod namespace is scraped.
-metricsService:
-  enabled: false
-  name: promiseops-metrics
