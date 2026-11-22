@@ -21,22 +21,6 @@ contracts:
     - bash ci/setup-venv.sh
     - .venv/bin/python -m ruff check .
     - .venv/bin/python -m pytest -q
-# tracking-tests:
-#   stage: test
-#   variables:
-#     MLFLOW_DISABLE_TELEMETRY: "true"
-#     MLFLOW_DISABLE_AGENT_HINT: "1"
-#     MLFLOW_TRACKING_URI: http://mlflow.g03-platform.svc.cluster.local:5000
-#     MLFLOW_HOST_HEADER: g03-mlflow.mlops.qbootcamp.ir
-#   rules:
-#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-#     - if: '$CI_COMMIT_BRANCH == "develop"'
-#   script:
-#     - bash ci/setup-venv.sh --tracking
-#     - .venv/bin/python -m pytest tests/test_tracking_mlflow.py -q
-#     - mkdir -p "$HOME/tracking-smoke"
-#     - cd "$HOME/tracking-smoke"
-#     - $CI_PROJECT_DIR/.venv/bin/python -m promiseops.tracking check
 chart-check:
   stage: test
   needs: []
@@ -275,10 +259,32 @@ debug-state:
     - kubectl get deployments,replicasets,pods -n "$NS" -o wide || true
     - kubectl rollout status deploy/promiseops -n "$NS" --timeout=30s || true
     - kubectl get hpa -n "$NS"
-# Run any full kubectl command at trigger time via KUBECTL_COMMAND (the whole
-# command, namespaces included — nothing is added). Run pipeline on the default
-# branch with the variable, then click this job in the inspect stage. Example:
-#   KUBECTL_COMMAND="kubectl logs job/promiseops-db-init-28419 -f"
+# Open-loop load acceptance against a deployed service (default prod; the runner's
+# in-cluster path hits the Service, so both replicas share the load). Pass criteria
+# live in acceptance/load.py: p95 <= 0.5s, no 5xx/transport errors.
+load-test:
+  needs: []
+  stage: inspect
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+  variables:
+    # Trigger-time overrides: LOAD_NAMESPACE=$TEAM-staging, LOAD_RPS, LOAD_SECONDS.
+    LOAD_NAMESPACE: ""
+    LOAD_RPS: "10"
+    LOAD_SECONDS: "180"
+  script:
+    - NS="${LOAD_NAMESPACE:-$TEAM-prod}"
+    - cp -a /opt/promiseops/wheelhouse ./wheelhouse
+    - uv venv --python /usr/local/bin/python .venv
+    - uv pip install --python .venv/bin/python --no-index --find-links wheelhouse httpx psycopg
+    - export PROMISEOPS_API_KEY="${PROMISEOPS_API_KEY:-$(kubectl -n "$NS" get secret runtime-config -o jsonpath='{.data.PROMISEOPS_API_KEY}' | base64 -d)}"
+    - 'if [ -z "$PROMISEOPS_API_KEY" ]; then echo "ERROR: PROMISEOPS_API_KEY empty; check read access to secret runtime-config"; exit 1; fi'
+    - kubectl -n "$NS" get secret runtime-config -o jsonpath='{.data.PROMISEOPS_DATABASE_URL}' | base64 -d | .venv/bin/python -c 'import sys, json, psycopg; u = sys.stdin.read().strip().partition("://")[2]; ids = [row[0] for row in psycopg.connect("postgresql://" + u).execute("select order_id from promiseops.order_releases order by released_at desc limit 10")]; print(json.dumps(ids) if ids else sys.exit("no released order ids in the database"))' > order-ids.json
+    - .venv/bin/python acceptance/load.py --url "${LOAD_URL:-http://promiseops.$NS}" --order-ids order-ids.json --rps "$LOAD_RPS" --seconds "$LOAD_SECONDS" --output load-report.json
+  artifacts:
+    when: always
+    paths: [load-report.json]
 kubectl-run:
   needs: []
   stage: inspect
