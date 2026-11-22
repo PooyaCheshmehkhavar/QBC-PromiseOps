@@ -284,9 +284,16 @@ def create_app():
         except HTTPException as exc:
             code = exc.status_code
             raise
+        except ValueError as exc:
+            # Our own raised reasons (feature schema, frozen history) are credential-free
+            # strings: surface them so a 503 is diagnosable from the pod log alone.
+            code = 503
+            logger.warning(json.dumps({"event": "prediction_failed", "reason": str(exc)}, sort_keys=True))
+            raise HTTPException(status_code=503, detail="Prediction unavailable") from None
         # Fail closed at the API boundary; never expose arbitrary backend exception text.
         except Exception:  # noqa: BLE001
             # Database exceptions can contain DSNs; expose a stable, credential-free response.
+            code = 503
             raise HTTPException(status_code=503, detail="Prediction unavailable") from None
 
         finally:
