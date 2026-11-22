@@ -1,5 +1,7 @@
 """ci/fetch_release.py: verified download from MLflow and archive packaging."""
 
+import hashlib
+import os
 import sys
 import tarfile
 from pathlib import Path
@@ -56,3 +58,13 @@ def test_matching_tag_downloads_and_archives_the_bundle(tmp_path, _stub_read_bun
     archive = fetch_release.archive_bundle(bundle, tmp_path / "promiseops-release.tar.gz")
     with tarfile.open(archive) as tf:
         assert {"bundle/release.json", "bundle/model.joblib"} <= set(tf.getnames())
+
+
+def test_archive_is_deterministic_per_bundle(tmp_path, _stub_read_bundle):
+    client = _StubClient({record.TAG_ARTIFACT_SHA256: "a" * 64},
+                         {"release.json": b"{}", "model.joblib": b"m"})
+    bundle = fetch_release.fetch_verified_bundle(client, "run1", tmp_path)
+    first = fetch_release.archive_bundle(bundle, tmp_path / "one.tar.gz")
+    os.utime(bundle / "model.joblib", (12345, 12345))
+    second = fetch_release.archive_bundle(bundle, tmp_path / "two.tar.gz")
+    assert hashlib.sha256(first.read_bytes()).digest() == hashlib.sha256(second.read_bytes()).digest()

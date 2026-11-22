@@ -17,13 +17,13 @@ the CI job; the MLflow run id as argv[1]. On success stdout (the pod log) carrie
 RELEASE_BUNDLE_URL and RELEASE_BUNDLE_SHA256 lines for the CI job to pass on.
 """
 
+import gzip
 import hashlib
 import io
 import json
 import os
 import sys
 import tarfile
-import time
 import urllib.parse
 import urllib.request
 
@@ -82,6 +82,20 @@ def http_get_bytes(url: str, headers: dict) -> bytes:
     """Proxied artifact download: the response body IS the file bytes (no JSON wrapper)."""
     with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as response:
         return response.read()
+
+
+def pack_archive(blobs: dict) -> bytes:
+    """Deterministic tar.gz of the bundle (zeroed mtimes, like package_bundle): re-fetching
+    the same run yields byte-identical archives, so RELEASE_BUNDLE_SHA256 is stable per run
+    id and a changed sha means the bundle content actually changed."""
+    buffer = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=buffer, mtime=0) as compressed, \
+            tarfile.open(fileobj=compressed, mode="w") as archive:
+        for path, data in sorted(blobs.items()):
+            info = tarfile.TarInfo(name=path)
+            info.size, info.mode, info.mtime = len(data), 0o644, 0
+            archive.addfile(info, io.BytesIO(data))
+    return buffer.getvalue()
 
 
 def main() -> int:
@@ -158,14 +172,7 @@ def main() -> int:
     if model_sha != expected:
         return fail(f"model.joblib digest {model_sha} does not match release.json {expected!r}")
 
-    buffer = io.BytesIO()
-    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
-        for path, data in sorted(blobs.items()):
-            info = tarfile.TarInfo(name=path)
-            info.size = len(data)
-            info.mtime = int(time.time())
-            archive.addfile(info, io.BytesIO(data))
-    archive_sha = hashlib.sha256(buffer.getvalue()).hexdigest()
+    archive_sha = hashlib.sha256(pack_archive(blobs)).hexdigest()
 
     request = urllib.request.Request(package_url, data=buffer.getvalue(), method="PUT",
                                      headers={"JOB-TOKEN": upload_token,
