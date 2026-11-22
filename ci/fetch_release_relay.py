@@ -17,7 +17,6 @@ the CI job; the MLflow run id as argv[1]. On success stdout (the pod log) carrie
 RELEASE_BUNDLE_URL and RELEASE_BUNDLE_SHA256 lines for the CI job to pass on.
 """
 
-import base64
 import hashlib
 import io
 import json
@@ -37,7 +36,7 @@ class ApiError(RuntimeError):
 
 
 def api(uri: str, headers: dict, endpoint: str, params: dict):
-    url = f"{uri}/api/v2/mlflow/{endpoint}?{urllib.parse.urlencode(params)}"
+    url = f"{uri}/api/2.0/mlflow/{endpoint}?{urllib.parse.urlencode(params)}"
     host = urllib.parse.urlsplit(uri).hostname
     request = urllib.request.Request(url, headers=headers)
     try:
@@ -79,6 +78,12 @@ def resolve_model_ref(uri: str, headers: dict, model_ref: str) -> tuple:
     return model_version["run_id"], model_version.get("version")
 
 
+def http_get_bytes(url: str, headers: dict) -> bytes:
+    """Proxied artifact download: the response body IS the file bytes (no JSON wrapper)."""
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as response:
+        return response.read()
+
+
 def main() -> int:
     model_ref = sys.argv[1] if len(sys.argv) == 2 else ""
     package_url = os.environ.get("PACKAGE_URL", "")
@@ -106,19 +111,44 @@ def main() -> int:
     else:
         run_id = model_ref
 
-    tags = {t["key"]: t["value"] for t in api(uri, headers, "runs/get", {"run_id": run_id})["run"]["data"]["tags"]}
+    run = api(uri, headers, "runs/get", {"run_id": run_id})["run"]
+    tags = {t["key"]: t["value"] for t in run["data"]["tags"]}
     expected = tags.get(TAG)
     if not expected:
         return fail(f"run {run_id} has no {TAG} tag: no model record was logged")
 
-    listing = api(uri, headers, "artifacts/list", {"run_id": run_id, "path": BUNDLE})
+    # The platform serves artifacts through the tracking server's proxy: the run's
+    # artifact_uri is "http://<host>/api/2.0/mlflow-artifacts/artifacts/<exp>/<run>/artifacts"
+    # (or "mlflow-artifacts:/<exp>/<run>/artifacts"). List and download go to the same
+    # mlflow-artifacts endpoint; anything else (s3:, server-local paths) is not fetchable
+    # from a pod and fails here with the observed location.
+    artifact_uri = run["info"].get("artifact_uri") or ""
+    if "/mlflow-artifacts/artifacts" in artifact_uri:
+        base, _, root = artifact_uri.partition("/mlflow-artifacts/artifacts")
+        endpoint_base = base.rstrip("/") + "/api/2.0/mlflow-artifacts/artifacts"
+        root = root.strip("/")
+    elif artifact_uri.startswith("mlflow-artifacts:"):
+        endpoint_base = uri.rstrip("/") + "/api/2.0/mlflow-artifacts/artifacts"
+        root = artifact_uri.split(":", 1)[1].strip("/")
+    else:
+        return fail(f"unsupported artifact location {artifact_uri!r}: the relay can only "
+                    "download proxied (mlflow-artifacts) artifacts")
+
+    # List is GET <endpoint_base>?path=<root>/<bundle> (raw JSON, same host as artifacts).
+    url = f"{endpoint_base}?{urllib.parse.urlencode({'path': f'{root}/{BUNDLE}'})}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as response:
+        listing = json.load(response)
     blobs = {}
+    prefix = f"{root}/{BUNDLE}/"
     for entry in listing["files"]:
-        if entry.get("file_type") != "FILE":
+        if entry.get("is_dir"):
             continue
-        payload = api(uri, headers, "artifacts/get", {"run_id": run_id, "path": entry["path"]})["base64"]
-        blobs[entry["path"]] = base64.b64decode(payload)
-        print(f"downloaded {entry['path']} ({len(blobs[entry['path']])} bytes)", file=sys.stderr)
+        rel = entry["path"]
+        if rel.startswith(prefix):
+            rel = rel[len(prefix):]
+        data = http_get_bytes(f"{endpoint_base}/{root}/{BUNDLE}/{rel}", headers)
+        blobs[f"{BUNDLE}/{rel}"] = data
+        print(f"downloaded {BUNDLE}/{rel} ({len(data)} bytes)", file=sys.stderr)
     if f"{BUNDLE}/release.json" not in blobs or f"{BUNDLE}/model.joblib" not in blobs:
         return fail("bundle artifacts missing release.json or model.joblib")
 
