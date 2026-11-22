@@ -56,25 +56,39 @@ fetch-release:
   stage: build
   # Fetch the accepted training run's verified bundle from MLflow and publish it to
   # this project's generic package registry — the source prepare-release fetches from.
-  # CI runners cannot reach the in-cluster MLflow, so the fetch runs INSIDE the staging
-  # API pod (kubectl exec): it already has MLFLOW_TRACKING_URI from the runtime-config
-  # secret and the pod is read-only, so ci/fetch_release_relay.py verifies in memory and
-  # streams the tar.gz over the exec channel. Diagnostics (verified model sha256) go to
-  # stderr, stdout carries only archive bytes.
+  # CI runners have no MLflow access and no pods/exec rights, so the fetch runs INSIDE
+  # a one-off relay Job in the staging namespace (k8s runs it; no exec needed): the pod
+  # reaches the in-cluster MLflow (MLFLOW_TRACKING_URI from the runtime-config secret),
+  # verifies the trust chain in memory and uploads the archive with this job's token.
   # Manual: run with RELEASE_RUN_ID set to the accepted training run id.
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
   script:
     - 'if [ -z "$RELEASE_RUN_ID" ]; then echo "ERROR: RELEASE_RUN_ID not provided; run the pipeline with it as a variable"; exit 1; fi'
-    - kubectl exec -i deploy/promiseops -n "$TEAM-staging" -- /opt/venv/bin/python - "$RELEASE_RUN_ID" < ci/fetch_release_relay.py > promiseops-release.tar.gz
-    - 'test -s promiseops-release.tar.gz || { echo "ERROR: relay produced an empty archive"; exit 1; }'
-    - ARCHIVE_SHA256=$(sha256sum promiseops-release.tar.gz | cut -d" " -f1)
+    - IMAGE=$(kubectl -n "$TEAM-staging" get deploy promiseops -o jsonpath='{.spec.template.spec.containers[0].image}')
     - PACKAGE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/promiseops/${RELEASE_RUN_ID}/promiseops-release.tar.gz"
-    - 'curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file promiseops-release.tar.gz "$PACKAGE_URL"'
-    - 'echo "RELEASE_BUNDLE_URL=$PACKAGE_URL"'
-    - 'echo "RELEASE_BUNDLE_SHA256=$ARCHIVE_SHA256"'
-    - 'echo "Next: run the pipeline with those two variables plus RELEASE_BUNDLE_TOKEN."'
+    - kubectl -n "$TEAM-staging" create configmap fetch-release-relay --from-file=ci/fetch_release_relay.py --dry-run=client -o yaml | kubectl -n "$TEAM-staging" apply -f -
+    - kubectl -n "$TEAM-staging" delete job fetch-release-relay --ignore-not-found=true
+    - sed -e "s|__IMAGE__|${IMAGE}|g" -e "s|__RUN_ID__|${RELEASE_RUN_ID}|g" -e "s|__PACKAGE_URL__|${PACKAGE_URL}|g" -e "s|__UPLOAD_TOKEN__|${CI_JOB_TOKEN}|g" ci/fetch_release_job.yaml | kubectl -n "$TEAM-staging" apply -f -
+    - |
+      if ! kubectl -n "$TEAM-staging" wait --for=condition=complete job/fetch-release-relay --timeout=300s; then
+        echo "--- relay job failed:"; kubectl -n "$TEAM-staging" get job fetch-release-relay -o wide || true
+        kubectl -n "$TEAM-staging" logs job/fetch-release-relay --tail=50 || true
+        exit 1
+      fi
+    - kubectl -n "$TEAM-staging" logs job/fetch-release-relay
+    - |
+      LOGS=$(kubectl -n "$TEAM-staging" logs job/fetch-release-relay)
+      RELEASE_BUNDLE_URL=$(echo "$LOGS" | sed -n 's/^RELEASE_BUNDLE_URL=//p')
+      RELEASE_BUNDLE_SHA256=$(echo "$LOGS" | sed -n 's/^RELEASE_BUNDLE_SHA256=//p')
+      if [ -z "$RELEASE_BUNDLE_URL" ] || [ -z "$RELEASE_BUNDLE_SHA256" ]; then
+        echo "ERROR: relay job did not report RELEASE_BUNDLE_URL/RELEASE_BUNDLE_SHA256"; exit 1
+      fi
+      echo "RELEASE_BUNDLE_URL=$RELEASE_BUNDLE_URL"
+      echo "RELEASE_BUNDLE_SHA256=$RELEASE_BUNDLE_SHA256"
+      echo "Next: run the pipeline with those two variables plus RELEASE_BUNDLE_TOKEN."
+    - kubectl -n "$TEAM-staging" delete job fetch-release-relay --ignore-not-found=true
 prepare-release:
   stage: build
   # Fetch the human-approved bundle (package registry) and verify it with

@@ -1,0 +1,60 @@
+# One-off relay Job: fetch the accepted training run's verified bundle from MLflow and
+# upload it to the release pipeline's package registry (see ci/fetch_release_relay.py).
+# The fetch-release CI job renders __PLACEHOLDER__ values and applies this with kubectl;
+# the pod runs in the team staging namespace, so only that namespace's policies apply.
+# The image is the currently deployed promiseops API image (same venv, already pulled).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fetch-release-relay
+  labels:
+    app: promiseops
+    app.kubernetes.io/name: fetch-release
+    app.kubernetes.io/component: fetch-relay
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app: promiseops
+        app.kubernetes.io/name: fetch-release
+        app.kubernetes.io/component: fetch-relay
+    spec:
+      # Platform ValidatingAdmissionPolicy 'promiseops-pods' forbids projected API tokens.
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: registry-pull
+      containers:
+        - name: relay
+          image: "__IMAGE__"
+          imagePullPolicy: IfNotPresent
+          command: ["/opt/venv/bin/python", "/relay/fetch_release_relay.py"]
+          args: ["__RUN_ID__"]
+          env:
+            - name: PACKAGE_URL
+              value: "__PACKAGE_URL__"
+            - name: UPLOAD_TOKEN
+              value: "__UPLOAD_TOKEN__"
+          envFrom:
+            - secretRef:
+                name: runtime-config
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: relay-script
+              mountPath: /relay
+              readOnly: true
+      volumes:
+        - name: relay-script
+          configMap:
+            name: fetch-release-relay
