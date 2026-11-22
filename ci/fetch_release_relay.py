@@ -172,9 +172,10 @@ def main() -> int:
     if model_sha != expected:
         return fail(f"model.joblib digest {model_sha} does not match release.json {expected!r}")
 
-    archive_sha = hashlib.sha256(pack_archive(blobs)).hexdigest()
+    archive = pack_archive(blobs)
+    archive_sha = hashlib.sha256(archive).hexdigest()
 
-    request = urllib.request.Request(package_url, data=buffer.getvalue(), method="PUT",
+    request = urllib.request.Request(package_url, data=archive, method="PUT",
                                      headers={"JOB-TOKEN": upload_token,
                                               "Content-Type": "application/gzip"})
     try:
