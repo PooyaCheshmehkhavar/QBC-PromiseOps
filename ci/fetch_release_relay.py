@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Fetch the accepted training run's bundle from MLflow, verified, as a tar.gz on stdout.
-
-Runs INSIDE the staging API pod (kubectl exec): that pod already reaches the in-cluster
-MLflow (MLFLOW_TRACKING_URI from the runtime-config secret) and streams the archive back
-over the exec channel, so neither the CI runner nor any other machine needs MLflow access.
-The root filesystem is read-only and there is no writable volume, so everything is
-verified in memory and nothing is unpickled here — digest checks only; the full
-read_bundle verification (manifest schema + unpickle) happens in ci/prepare_release.py.
-
-Usage (the program is streamed on stdin, the run id is argv[1]):
-
-    kubectl exec -i deploy/promiseops -n "$NS" -- /opt/venv/bin/python - "$RUN_ID" < ci/fetch_release_relay.py > bundle.tar.gz
+"""Fetch the accepted training run's bundle from MLflow, verify it, upload it to the
+release pipeline's package registry. Runs INSIDE a one-off Job in the team staging
+namespace (created by the fetch-release CI job): that namespace can reach the in-cluster
+MLflow (MLFLOW_TRACKING_URI from the runtime-config secret) and the GitLab API host, so
+neither the CI runner nor any other machine needs MLflow access. The pod is read-only,
+so everything is verified in memory; nothing is unpickled here — digest checks only.
+The full read_bundle verification (manifest schema + unpickle) happens in
+ci/prepare_release.py before anything is baked into the image.
 
 Trust order (promiseops.record.load_logged_record): the run's promiseops.artifact_sha256
 tag must equal release.json's artifact_sha256, which must equal the model.joblib digest.
-Diagnostics go to stderr; stdout carries only the archive bytes.
+
+Environment: MLFLOW_TRACKING_URI (+ optional MLFLOW_TRACKING_TOKEN, MLFLOW_HOST_HEADER)
+via the runtime-config secret; PACKAGE_URL and UPLOAD_TOKEN (a GitLab CI job token) from
+the CI job; the MLflow run id as argv[1]. On success stdout (the pod log) carries
+RELEASE_BUNDLE_URL and RELEASE_BUNDLE_SHA256 lines for the CI job to pass on.
 """
 
 import base64
@@ -24,6 +24,7 @@ import json
 import os
 import sys
 import tarfile
+import time
 import urllib.parse
 import urllib.request
 
@@ -37,15 +38,21 @@ def api(uri: str, headers: dict, endpoint: str, params: dict):
         return json.load(response)
 
 
+def fail(message: str) -> "int":
+    print(f"ERROR: {message}", file=sys.stderr)
+    return 1
+
+
 def main() -> int:
-    if len(sys.argv) != 2:
-        print(__doc__, file=sys.stderr)
-        return 1
-    run_id = sys.argv[1]
+    run_id = sys.argv[1] if len(sys.argv) == 2 else ""
+    package_url = os.environ.get("PACKAGE_URL", "")
+    upload_token = os.environ.get("UPLOAD_TOKEN", "")
     uri = os.environ.get("MLFLOW_TRACKING_URI", "").rstrip("/")
+    if not run_id or not package_url or not upload_token:
+        return fail("argv[1] (run id), PACKAGE_URL and UPLOAD_TOKEN must all be set")
     if not uri:
-        print("ERROR: MLFLOW_TRACKING_URI is not set in this pod", file=sys.stderr)
-        return 1
+        return fail("MLFLOW_TRACKING_URI is not set in this pod (runtime-config secret)")
+
     headers = {}
     if os.environ.get("MLFLOW_TRACKING_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['MLFLOW_TRACKING_TOKEN']}"
@@ -55,8 +62,7 @@ def main() -> int:
     tags = {t["key"]: t["value"] for t in api(uri, headers, "runs/get", {"run_id": run_id})["run"]["data"]["tags"]}
     expected = tags.get(TAG)
     if not expected:
-        print(f"ERROR: run {run_id} has no {TAG} tag: no model record was logged", file=sys.stderr)
-        return 1
+        return fail(f"run {run_id} has no {TAG} tag: no model record was logged")
 
     listing = api(uri, headers, "artifacts/list", {"run_id": run_id, "path": BUNDLE})
     blobs = {}
@@ -67,28 +73,42 @@ def main() -> int:
         blobs[entry["path"]] = base64.b64decode(payload)
         print(f"downloaded {entry['path']} ({len(blobs[entry['path']])} bytes)", file=sys.stderr)
     if f"{BUNDLE}/release.json" not in blobs or f"{BUNDLE}/model.joblib" not in blobs:
-        print("ERROR: bundle artifacts missing release.json or model.joblib", file=sys.stderr)
-        return 1
+        return fail("bundle artifacts missing release.json or model.joblib")
 
     manifest = json.loads(blobs[f"{BUNDLE}/release.json"])
     if manifest.get("artifact_sha256") != expected:
-        print(f"ERROR: release.json artifact_sha256 {manifest.get('artifact_sha256')!r} "
-              f"does not match the run tag {expected!r}", file=sys.stderr)
-        return 1
+        return fail(f"release.json artifact_sha256 {manifest.get('artifact_sha256')!r} "
+                    f"does not match the run tag {expected!r}")
     model_sha = hashlib.sha256(blobs[f"{BUNDLE}/model.joblib"]).hexdigest()
     if model_sha != expected:
-        print(f"ERROR: model.joblib digest {model_sha} does not match release.json {expected!r}", file=sys.stderr)
-        return 1
+        return fail(f"model.joblib digest {model_sha} does not match release.json {expected!r}")
 
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
         for path, data in sorted(blobs.items()):
             info = tarfile.TarInfo(name=path)
             info.size = len(data)
-            info.mtime = 0
+            info.mtime = int(time.time())
             archive.addfile(info, io.BytesIO(data))
-    sys.stdout.buffer.write(buffer.getvalue())
-    print(f"bundle verified: model_version={manifest.get('model_version')} model_sha256={model_sha}", file=sys.stderr)
+    archive_sha = hashlib.sha256(buffer.getvalue()).hexdigest()
+
+    request = urllib.request.Request(package_url, data=buffer.getvalue(), method="PUT",
+                                     headers={"JOB-TOKEN": upload_token,
+                                              "Content-Type": "application/gzip"})
+    try:
+        with urllib.request.urlopen(request, timeout=300) as response:
+            if response.status != 201:
+                return fail(f"package registry upload returned HTTP {response.status}")
+    except urllib.error.HTTPError as error:
+        return fail(f"package registry upload returned HTTP {error.code}: "
+                    f"{error.read(300).decode(errors='replace')!r}")
+    except urllib.error.URLError as error:
+        return fail(f"package registry unreachable: {error.reason}")
+
+    print(f"bundle verified: model_version={manifest.get('model_version')} model_sha256={model_sha}",
+          file=sys.stderr)
+    print(f"RELEASE_BUNDLE_URL={package_url}")
+    print(f"RELEASE_BUNDLE_SHA256={archive_sha}")
     return 0
 
 
