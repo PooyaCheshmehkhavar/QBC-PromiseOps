@@ -17,7 +17,9 @@ Exit codes: 0 success, 1 error.
 """
 
 import argparse
+import gzip
 import hashlib
+import io
 import sys
 import tarfile
 from pathlib import Path
@@ -40,9 +42,19 @@ def fetch_verified_bundle(client, run_id: str, out: Path) -> Path:
 
 
 def archive_bundle(bundle: Path, dest: Path) -> Path:
-    """Tar the bundle dir with the dir at archive root (what ci/prepare_release.py extracts)."""
-    with tarfile.open(dest, "w:gz") as tf:
-        tf.add(bundle, arcname=bundle.name)
+    """Tar the bundle dir with the dir at archive root (what ci/prepare_release.py extracts).
+
+    mtimes are zeroed (like package_bundle) so re-fetching the same run yields the
+    same archive sha256 instead of a new one per invocation.
+    """
+    with open(dest, "wb") as raw, \
+            gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed, \
+            tarfile.open(fileobj=compressed, mode="w") as tf:
+        for path in sorted(p for p in bundle.iterdir() if p.is_file()):
+            info = tarfile.TarInfo(name=f"{bundle.name}/{path.name}")
+            content = path.read_bytes()
+            info.size, info.mode, info.mtime = len(content), 0o644, 0
+            tf.addfile(info, io.BytesIO(content))
     return dest
 
 
