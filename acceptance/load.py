@@ -35,6 +35,8 @@ async def run(url, order_ids, rps=10, seconds=180, max_concurrency=32, api_key=N
                 url.rstrip("/") + "/predict",
                 json={"order_id": order_ids[0], "request_id": uuid.uuid4().hex},
                 headers={"X-API-Key": api_key},
+                # Warmup only: the first predict may pay cold-cache database cost.
+                timeout=120,
             )
             warmup.raise_for_status()
         started = time.monotonic()
