@@ -87,22 +87,23 @@ fetch-release:
       fi
       echo "RELEASE_BUNDLE_URL=$RELEASE_BUNDLE_URL"
       echo "RELEASE_BUNDLE_SHA256=$RELEASE_BUNDLE_SHA256"
-      echo "Next: run the pipeline with those two variables plus RELEASE_BUNDLE_TOKEN."
+      echo "Next: run the pipeline with those two variables (the download uses the CI job token)."
     - kubectl -n "$TEAM-staging" delete job fetch-release-relay --ignore-not-found=true
 prepare-release:
   stage: build
   # Fetch the human-approved bundle (package registry) and verify it with
   # promiseops.bundle.read_bundle before it can be baked into an image.
   # Deliberate release gate: run manually with RELEASE_BUNDLE_URL and
-  # RELEASE_BUNDLE_SHA256 provided as trigger variables; the job fails fast
-  # when either is missing (build-own-image waits for it, nothing is built).
+  # RELEASE_BUNDLE_SHA256 provided as trigger variables (the download uses this job's
+  # token for the own project's registry; RELEASE_BUNDLE_TOKEN is only for external
+  # registries). The job fails fast when either is missing (build-own-image waits for
+  # it, nothing is built).
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
   script:
     - 'if [ -z "$RELEASE_BUNDLE_URL" ]; then echo "ERROR: RELEASE_BUNDLE_URL not provided; run the pipeline with it as a variable"; exit 1; fi'
     - 'if [ -z "$RELEASE_BUNDLE_SHA256" ]; then echo "ERROR: RELEASE_BUNDLE_SHA256 not provided; run the pipeline with it as a variable"; exit 1; fi'
-    - 'if [ -z "$RELEASE_BUNDLE_TOKEN" ]; then echo "ERROR: RELEASE_BUNDLE_TOKEN not provided; run the pipeline with it as a masked variable"; exit 1; fi'
     - bash ci/setup-venv.sh
     - .venv/bin/python ci/prepare_release.py
   artifacts:
