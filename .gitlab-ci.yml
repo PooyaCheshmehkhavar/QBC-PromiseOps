@@ -52,6 +52,29 @@ chart-check:
     - helm lint deploy/promiseops -f deploy/promiseops/values-prod.yaml
     - helm template promiseops deploy/promiseops -f deploy/promiseops/values-staging.yaml > /dev/null
     - helm template promiseops deploy/promiseops -f deploy/promiseops/values-prod.yaml > /dev/null
+fetch-release:
+  stage: build
+  # Fetch the accepted training run's verified bundle from MLflow and publish it to
+  # this project's generic package registry — the source prepare-release fetches from.
+  # CI runners cannot reach the in-cluster MLflow, so the fetch runs INSIDE the staging
+  # API pod (kubectl exec): it already has MLFLOW_TRACKING_URI from the runtime-config
+  # secret and the pod is read-only, so ci/fetch_release_relay.py verifies in memory and
+  # streams the tar.gz over the exec channel. Diagnostics (verified model sha256) go to
+  # stderr, stdout carries only archive bytes.
+  # Manual: run with RELEASE_RUN_ID set to the accepted training run id.
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+  script:
+    - 'if [ -z "$RELEASE_RUN_ID" ]; then echo "ERROR: RELEASE_RUN_ID not provided; run the pipeline with it as a variable"; exit 1; fi'
+    - kubectl exec -i deploy/promiseops -n "$TEAM-staging" -- /opt/venv/bin/python - "$RELEASE_RUN_ID" < ci/fetch_release_relay.py > promiseops-release.tar.gz
+    - 'test -s promiseops-release.tar.gz || { echo "ERROR: relay produced an empty archive"; exit 1; }'
+    - ARCHIVE_SHA256=$(sha256sum promiseops-release.tar.gz | cut -d" " -f1)
+    - PACKAGE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/promiseops/${RELEASE_RUN_ID}/promiseops-release.tar.gz"
+    - 'curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file promiseops-release.tar.gz "$PACKAGE_URL"'
+    - 'echo "RELEASE_BUNDLE_URL=$PACKAGE_URL"'
+    - 'echo "RELEASE_BUNDLE_SHA256=$ARCHIVE_SHA256"'
+    - 'echo "Next: run the pipeline with those two variables plus RELEASE_BUNDLE_TOKEN."'
 prepare-release:
   stage: build
   # Fetch the human-approved bundle (package registry) and verify it with
@@ -115,9 +138,15 @@ deploy-staging:
     - helm upgrade --install promiseops deploy/promiseops -f deploy/promiseops/values-staging.yaml -n "$TEAM-staging" --set image.digest="$DIGEST" --timeout 5m
     - cp -a /opt/promiseops/wheelhouse ./wheelhouse
     - uv venv --python /usr/local/bin/python .venv
-    - uv pip install --python .venv/bin/python --no-index --find-links wheelhouse httpx
-    # Smoke against a real ingested order: the placeholder o000000 may not exist in staging data.
-    - .venv/bin/python acceptance/live_api.py --url "${SMOKE_URL:-http://promiseops.$TEAM-staging}" --order-id "${SMOKE_ORDER_ID:-o000000}"
+    - uv pip install --python .venv/bin/python --no-index --find-links wheelhouse httpx psycopg
+    # Smoke needs the API key and a real released order id; both live in the same
+    # runtime-config secret the deployment already uses (deploy/promiseops/values.yaml).
+    # Reading secret data needs `get secrets` RBAC; a manual CI variable still wins.
+    - export PROMISEOPS_API_KEY="${PROMISEOPS_API_KEY:-$(kubectl -n "$TEAM-staging" get secret runtime-config -o jsonpath='{.data.PROMISEOPS_API_KEY}' | base64 -d)}"
+    - 'if [ -z "$PROMISEOPS_API_KEY" ]; then echo "ERROR: PROMISEOPS_API_KEY empty; check read access to secret runtime-config"; exit 1; fi'
+    - SMOKE_ORDER_ID="${SMOKE_ORDER_ID:-$(kubectl -n "$TEAM-staging" get secret runtime-config -o jsonpath='{.data.PROMISEOPS_DATABASE_URL}' | base64 -d | .venv/bin/python -c 'import sys,psycopg; u=sys.stdin.read().strip().partition("://")[2]; print(psycopg.connect("postgresql://"+u).execute("select order_id from promiseops.order_releases order by released_at desc limit 1").fetchone()[0])')}"
+    - 'if [ -z "$SMOKE_ORDER_ID" ]; then echo "ERROR: no released order id; staging DB is empty or the secret read failed"; exit 1; fi'
+    - .venv/bin/python acceptance/live_api.py --url "${SMOKE_URL:-http://promiseops.$TEAM-staging}" --order-id "$SMOKE_ORDER_ID"
 sync-dags:
   stage: deploy
   needs: []
