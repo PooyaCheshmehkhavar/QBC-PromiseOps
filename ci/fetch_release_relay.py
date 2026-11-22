@@ -56,25 +56,57 @@ def fail(message: str) -> "int":
     return 1
 
 
+def resolve_model_ref(uri: str, headers: dict, model_ref: str) -> tuple:
+    """Resolve "models:/<name>@<alias>" or "models:/<name>/<version>" to a (run_id, version).
+
+    The REST equivalent of MlflowClient.get_model_version_by_alias/get_model_version_download_uri:
+    both map a registry reference to the ModelVersion record whose run_id anchors the verified
+    bundle fetch. The resolved values are logged, so the release record stays pinned even
+    though the alias itself is mutable.
+    """
+    ref = model_ref[len("models:/"):]
+    if "@" in ref:
+        params = {"name": ref.split("@", 1)[0], "alias": ref.split("@", 1)[1]}
+        document = api(uri, headers, "registered-models/alias", params)
+    else:
+        name, _, version = ref.partition("/")
+        if not version:
+            raise ApiError(f"unsupported model ref {model_ref!r}: use models:/name@alias or models:/name/version")
+        document = api(uri, headers, "model-versions/get", {"name": name, "version": version})
+    model_version = document["model_version"]
+    print(f"resolved {model_ref} -> registry version {model_version.get('version')} "
+          f"run {model_version.get('run_id')}", file=sys.stderr)
+    return model_version["run_id"], model_version.get("version")
+
+
 def main() -> int:
-    run_id = sys.argv[1] if len(sys.argv) == 2 else ""
+    model_ref = sys.argv[1] if len(sys.argv) == 2 else ""
     package_url = os.environ.get("PACKAGE_URL", "")
     upload_token = os.environ.get("UPLOAD_TOKEN", "")
     # RELAY_MLFLOW_URI overrides the pod's secret value — set it in CI when the training
     # run logged to a different MLflow than the runtime-config secret points at.
     uri = (os.environ.get("RELAY_MLFLOW_URI") or os.environ.get("MLFLOW_TRACKING_URI", "")).rstrip("/")
-    if not run_id or not package_url or not upload_token:
-        return fail("argv[1] (run id), PACKAGE_URL and UPLOAD_TOKEN must all be set")
+    if not model_ref or not package_url or not upload_token:
+        return fail("argv[1] (run id or models:/<name>@<alias>), PACKAGE_URL and UPLOAD_TOKEN must all be set")
     if not uri:
         return fail("MLFLOW_TRACKING_URI is not set in this pod (runtime-config secret)")
     print(f"mlflow host: {urllib.parse.urlsplit(uri).hostname} "
           f"(override active: {bool(os.environ.get('RELAY_MLFLOW_URI'))})", file=sys.stderr)
+    print(f"host header override: {os.environ.get('MLFLOW_HOST_HEADER') or 'none'}", file=sys.stderr)
 
     headers = {}
     if os.environ.get("MLFLOW_TRACKING_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['MLFLOW_TRACKING_TOKEN']}"
     if os.environ.get("MLFLOW_HOST_HEADER"):
         headers["Host"] = os.environ["MLFLOW_HOST_HEADER"]
+
+    resolved_version = None
+    if model_ref.startswith("models:/"):
+        # The reference is resolved once here and the release is pinned to the resolved
+        # run: a moved alias between approval and fetch changes nothing mid-flow.
+        run_id, resolved_version = resolve_model_ref(uri, headers, model_ref)
+    else:
+        run_id = model_ref
 
     tags = {t["key"]: t["value"] for t in api(uri, headers, "runs/get", {"run_id": run_id})["run"]["data"]["tags"]}
     expected = tags.get(TAG)
@@ -122,8 +154,8 @@ def main() -> int:
     except urllib.error.URLError as error:
         return fail(f"package registry unreachable: {error.reason}")
 
-    print(f"bundle verified: model_version={manifest.get('model_version')} model_sha256={model_sha}",
-          file=sys.stderr)
+    print(f"bundle verified: model_version={manifest.get('model_version')} model_sha256={model_sha} "
+          + (f"registry_version={resolved_version}" if resolved_version else ""), file=sys.stderr)
     print(f"RELEASE_BUNDLE_URL={package_url}")
     print(f"RELEASE_BUNDLE_SHA256={archive_sha}")
     return 0

@@ -65,7 +65,7 @@ fetch-release:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
   script:
-    - 'if [ -z "$RELEASE_RUN_ID" ]; then echo "ERROR: RELEASE_RUN_ID not provided; run the pipeline with it as a variable"; exit 1; fi'
+    - 'if [ -z "$RELEASE_RUN_ID" ]; then echo "ERROR: RELEASE_RUN_ID not provided; run the pipeline with it as a variable (a raw MLflow run id or models:/<name>@<alias>)"; exit 1; fi'
     - IMAGE=$(kubectl -n "$TEAM-staging" get deploy promiseops -o jsonpath='{.spec.template.spec.containers[0].image}')
     - PACKAGE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/promiseops/${RELEASE_RUN_ID}/promiseops-release.tar.gz"
     - kubectl -n "$TEAM-staging" create configmap fetch-release-relay --from-file=ci/fetch_release_relay.py --dry-run=client -o yaml | kubectl -n "$TEAM-staging" apply -f -
