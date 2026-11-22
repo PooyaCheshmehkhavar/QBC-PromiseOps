@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""Fetch the accepted training run's bundle from MLflow, verify it, upload it to the
-release pipeline's package registry. Runs INSIDE a one-off Job in the team staging
-namespace (created by the fetch-release CI job): that namespace can reach the in-cluster
-MLflow (MLFLOW_TRACKING_URI from the runtime-config secret) and the GitLab API host, so
-neither the CI runner nor any other machine needs MLflow access. The pod is read-only,
-so everything is verified in memory; nothing is unpickled here — digest checks only.
-The full read_bundle verification (manifest schema + unpickle) happens in
-ci/prepare_release.py before anything is baked into the image.
+"""Fetch the accepted training run's bundle from MLflow, verify it, and stream it out.
+
+Runs INSIDE a one-off Job in the team staging namespace (created by the fetch-release CI
+job): that namespace can reach the in-cluster MLflow (MLFLOW_TRACKING_URI from the
+runtime-config secret) but has no egress to the GitLab host — so the verified archive
+leaves the pod through THIS pod log: base64 between BUNDLE_BASE64_BEGIN/END sentinels on
+stdout, diagnostics on stderr. The CI job extracts it with kubectl logs, re-checks the
+digest, and uploads to the package registry from the runner. The pod is read-only and
+nothing is unpickled here — digest checks only; the full read_bundle verification
+(manifest schema + unpickle) happens in ci/prepare_release.py.
 
 Trust order (promiseops.record.load_logged_record): the run's promiseops.artifact_sha256
 tag must equal release.json's artifact_sha256, which must equal the model.joblib digest.
 
 Environment: MLFLOW_TRACKING_URI (+ optional MLFLOW_TRACKING_TOKEN, MLFLOW_HOST_HEADER)
-via the runtime-config secret; PACKAGE_URL and UPLOAD_TOKEN (a GitLab CI job token) from
-the CI job; the MLflow run id as argv[1]. On success stdout (the pod log) carries
-RELEASE_BUNDLE_URL and RELEASE_BUNDLE_SHA256 lines for the CI job to pass on.
+via the runtime-config secret; the MLflow run id (or models:/<name>@<alias>) as argv[1].
 """
 
+import base64
 import gzip
 import hashlib
 import io
@@ -100,12 +101,10 @@ def pack_archive(blobs: dict) -> bytes:
 
 def main() -> int:
     model_ref = sys.argv[1] if len(sys.argv) == 2 else ""
-    package_url = os.environ.get("PACKAGE_URL", "")
-    upload_token = os.environ.get("UPLOAD_TOKEN", "")
     # The MLflow URI comes from the runtime-config secret via the pod's environment.
     uri = os.environ.get("MLFLOW_TRACKING_URI", "").rstrip("/")
-    if not model_ref or not package_url or not upload_token:
-        return fail("argv[1] (run id or models:/<name>@<alias>), PACKAGE_URL and UPLOAD_TOKEN must all be set")
+    if not model_ref:
+        return fail("argv[1] (run id or models:/<name>@<alias>) must be set")
     if not uri:
         return fail("MLFLOW_TRACKING_URI is not set in this pod (runtime-config secret)")
     print(f"mlflow host: {urllib.parse.urlsplit(uri).hostname}", file=sys.stderr)
@@ -175,22 +174,16 @@ def main() -> int:
     archive = pack_archive(blobs)
     archive_sha = hashlib.sha256(archive).hexdigest()
 
-    request = urllib.request.Request(package_url, data=archive, method="PUT",
-                                     headers={"JOB-TOKEN": upload_token,
-                                              "Content-Type": "application/gzip"})
-    try:
-        with urllib.request.urlopen(request, timeout=300) as response:
-            if response.status != 201:
-                return fail(f"package registry upload returned HTTP {response.status}")
-    except urllib.error.HTTPError as error:
-        return fail(f"package registry upload returned HTTP {error.code}: "
-                    f"{error.read(300).decode(errors='replace')!r}")
-    except urllib.error.URLError as error:
-        return fail(f"package registry unreachable: {error.reason}")
-
+    # The staging namespace has no egress to the GitLab host, so the archive leaves the
+    # pod through THIS pod log: base64 between sentinels on stdout (diagnostics go to
+    # stderr). The CI job extracts it with kubectl logs, checks the digest below, and
+    # uploads to the package registry from the runner.
+    print("BUNDLE_BASE64_BEGIN")
+    for chunk in base64.encodebytes(archive).decode().splitlines():
+        print(chunk, flush=True)
+    print("BUNDLE_BASE64_END")
     print(f"bundle verified: model_version={manifest.get('model_version')} model_sha256={model_sha} "
           + (f"registry_version={resolved_version}" if resolved_version else ""), file=sys.stderr)
-    print(f"RELEASE_BUNDLE_URL={package_url}")
     print(f"RELEASE_BUNDLE_SHA256={archive_sha}")
     return 0
 

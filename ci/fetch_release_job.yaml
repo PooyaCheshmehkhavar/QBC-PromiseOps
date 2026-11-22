@@ -33,10 +33,6 @@ spec:
           command: ["/opt/venv/bin/python", "/relay/fetch_release_relay.py"]
           args: ["__RUN_ID__"]
           env:
-            - name: PACKAGE_URL
-              value: "__PACKAGE_URL__"
-            - name: UPLOAD_TOKEN
-              value: "__UPLOAD_TOKEN__"
             # The server's DNS-rebinding allowlist knows the public name only; requests
             # to the in-cluster service must send it as Host (same as the training Job).
             - name: MLFLOW_HOST_HEADER

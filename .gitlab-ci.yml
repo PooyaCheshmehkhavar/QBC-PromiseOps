@@ -70,22 +70,29 @@ fetch-release:
     - PACKAGE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/promiseops/${RELEASE_RUN_ID}/promiseops-release.tar.gz"
     - kubectl -n "$TEAM-staging" create configmap fetch-release-relay --from-file=ci/fetch_release_relay.py --dry-run=client -o yaml | kubectl -n "$TEAM-staging" apply -f -
     - kubectl -n "$TEAM-staging" delete job fetch-release-relay --ignore-not-found=true
-    - sed -e "s|__IMAGE__|${IMAGE}|g" -e "s|__RUN_ID__|${RELEASE_RUN_ID}|g" -e "s|__PACKAGE_URL__|${PACKAGE_URL}|g" -e "s|__UPLOAD_TOKEN__|${CI_JOB_TOKEN}|g" ci/fetch_release_job.yaml | kubectl -n "$TEAM-staging" apply -f -
+    - sed -e "s|__IMAGE__|${IMAGE}|g" -e "s|__RUN_ID__|${RELEASE_RUN_ID}|g" ci/fetch_release_job.yaml | kubectl -n "$TEAM-staging" apply -f -
     - |
       if ! kubectl -n "$TEAM-staging" wait --for=condition=complete job/fetch-release-relay --timeout=300s; then
         echo "--- relay job failed:"; kubectl -n "$TEAM-staging" get job fetch-release-relay -o wide || true
         kubectl -n "$TEAM-staging" logs job/fetch-release-relay --tail=50 || true
         exit 1
       fi
-    - kubectl -n "$TEAM-staging" logs job/fetch-release-relay
     - |
+      # The staging namespace has no egress to GitLab, so the relay streams the verified
+      # archive base64-encoded through its own log (BUNDLE_BASE64_BEGIN/END sentinels).
+      # Extract, re-check the digest against the relay's reported sha, then upload from
+      # this runner (which reaches the GitLab API).
       LOGS=$(kubectl -n "$TEAM-staging" logs job/fetch-release-relay)
-      RELEASE_BUNDLE_URL=$(echo "$LOGS" | sed -n 's/^RELEASE_BUNDLE_URL=//p')
       RELEASE_BUNDLE_SHA256=$(echo "$LOGS" | sed -n 's/^RELEASE_BUNDLE_SHA256=//p')
-      if [ -z "$RELEASE_BUNDLE_URL" ] || [ -z "$RELEASE_BUNDLE_SHA256" ]; then
-        echo "ERROR: relay job did not report RELEASE_BUNDLE_URL/RELEASE_BUNDLE_SHA256"; exit 1
+      echo "$LOGS" | sed -n '/^BUNDLE_BASE64_BEGIN$/,/^BUNDLE_BASE64_END$/p' \
+        | grep -E '^[A-Za-z0-9+/]+={0,2}$' | tr -d '\n' | base64 -d > promiseops-release.tar.gz
+      if [ ! -s promiseops-release.tar.gz ]; then echo "ERROR: relay produced an empty archive"; exit 1; fi
+      ACTUAL_SHA=$(sha256sum promiseops-release.tar.gz | cut -d" " -f1)
+      if [ -z "$RELEASE_BUNDLE_SHA256" ] || [ "$ACTUAL_SHA" != "$RELEASE_BUNDLE_SHA256" ]; then
+        echo "ERROR: archive digest mismatch: got $ACTUAL_SHA, relay reported $RELEASE_BUNDLE_SHA256"; exit 1
       fi
-      echo "RELEASE_BUNDLE_URL=$RELEASE_BUNDLE_URL"
+      curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file promiseops-release.tar.gz "$PACKAGE_URL"
+      echo "RELEASE_BUNDLE_URL=$PACKAGE_URL"
       echo "RELEASE_BUNDLE_SHA256=$RELEASE_BUNDLE_SHA256"
       echo "Next: run the pipeline with those two variables (the download uses the CI job token)."
     - kubectl -n "$TEAM-staging" delete job fetch-release-relay --ignore-not-found=true
