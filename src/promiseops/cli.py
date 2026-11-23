@@ -16,11 +16,41 @@ Commands of part 1-2 (data ingestion). Later parts add their own subcommands her
       first rejected batch (later batches may depend on it; continuing would only produce more rejections).
   promiseops dataset-identity --as-of T
       Print the identity of the data known at T (goes into the model lineage).
+  promiseops score --as-of T [--since S] [--bundle PATH] [--output FILE]
+      Score the daily cohort with the release bundle and print the top-10% priority orders.
 
-The database URL is read from the environment variable PROMISEOPS_DATABASE_URL.
+Model promotion lifecycle (Airflow DAG promiseops_training; registry operations only — these commands
+never deploy anything and never touch the running service, docs/CONTRACTS.md "Evaluation and release"):
+
+  promiseops register-candidate --train-end T --validation-end V --as-of A [--created-after C]
+      Find the FINISHED training run whose ``requested.*`` params match these cutoffs (``--created-after``
+      excludes runs of earlier DagRuns), load and verify its record, and register it as a new version
+      tagged ``role=candidate`` / ``validation_status=pending``. A run the worker's gate rejected is
+      reported as ``status=rejected`` (exit 0): the DAG skips the promotion tasks for it. Exit 4 means
+      "no finished matching run yet" (the DAG task retries), exit 5 means "refused" (ambiguous runs or
+      invalid configuration: not retryable).
+  promiseops evaluate-candidate --version V [--name NAME]
+      Verify the comparison recorded in the candidate's training run against the promotion policy
+      (PROMISEOPS_PROMOTION_* thresholds): absolute floors plus relative criteria versus the champion
+      the run was compared against, and consistency with the current ``champion`` alias. Prints the
+      evaluation (decision promote/reject with reasons). Read-only; exit 0 for BOTH decisions — a
+      rejection is a valid outcome, exit 1 means the evaluation itself failed.
+  promiseops decide-promotion --version V [--name NAME]
+      Apply the decision: promote -> move the ``champion`` alias to this version, tag it
+      ``role=champion`` / ``validation_status=approved``, tag the previous champion
+      ``role=former_champion`` (the version is preserved) and record the promotion metadata
+      (timestamp, previous/new champion, evaluation results) in the promiseops-promotion experiment;
+      reject -> tag ``validation_status=rejected`` with the reason, alias untouched. Re-reads the
+      registry state on every call, so a retried task returns the recorded outcome instead of acting
+      twice, and refuses (exit 1, retryable) when the champion changed while it was deciding.
+
+The database URL is read from the environment variable PROMISEOPS_DATABASE_URL; the promotion commands
+use MLFLOW_TRACKING_URI and the PROMISEOPS_PROMOTION_* thresholds instead (they never touch the database).
 Results go to stdout as JSON; logs (one JSON object per line) go to stderr.
 
-Exit codes: 0 success, 1 unexpected error, 2 wrong command-line usage (argparse), 3 batch rejected.
+Exit codes: 0 success, 1 unexpected error (transient: the caller may retry), 2 wrong command-line usage
+(argparse), 3 batch rejected, 4 promotion: finished matching training run not there yet (retry), 5
+promotion: refused — ambiguous registry state or invalid configuration (do not retry).
 """
 
 import argparse
@@ -37,7 +67,7 @@ from typing import Any
 import numpy as np
 import psycopg
 
-from promiseops import db, inference
+from promiseops import db, inference, record, registry
 from promiseops.bundle import BundleError, LoadedBundle, read_bundle, top_k_size
 from promiseops.contracts import digest, instant
 from promiseops.data import IngestReceipt, dataset_identity, ingest_batch
@@ -53,6 +83,7 @@ from promiseops.feed import (
 from promiseops.validation import BatchRejected
 
 EXIT_OK, EXIT_ERROR, EXIT_REJECTED = 0, 1, 3
+EXIT_NOT_READY, EXIT_REFUSED = 4, 5
 logger = logging.getLogger(__name__)
 
 
@@ -109,6 +140,29 @@ def _parser() -> argparse.ArgumentParser:
     )
     score.add_argument("--output", type=Path, default=None, help="optional file path to write JSON output")
     score.set_defaults(handler=_score)
+
+    register = commands.add_parser(
+        "register-candidate",
+        help="register the finished training run for these cutoffs as a candidate version")
+    register.add_argument("--train-end", required=True, type=instant)
+    register.add_argument("--validation-end", required=True, type=instant)
+    register.add_argument("--as-of", required=True, type=instant)
+    register.add_argument("--created-after", type=instant, default=None,
+                          help="ignore runs started before this instant (the DagRun start)")
+    register.add_argument("--name", default=None, help=f"registered model (default: {registry.REGISTERED_MODEL})")
+    register.set_defaults(handler=_register_candidate)
+
+    evaluate = commands.add_parser(
+        "evaluate-candidate", help="verify a registered candidate against the promotion policy")
+    evaluate.add_argument("--version", required=True, help="registry version number of the candidate")
+    evaluate.add_argument("--name", default=None, help=f"registered model (default: {registry.REGISTERED_MODEL})")
+    evaluate.set_defaults(handler=_evaluate_candidate)
+
+    decide = commands.add_parser(
+        "decide-promotion", help="apply the promotion decision for a registered candidate")
+    decide.add_argument("--version", required=True, help="registry version number of the candidate")
+    decide.add_argument("--name", default=None, help=f"registered model (default: {registry.REGISTERED_MODEL})")
+    decide.set_defaults(handler=_decide_promotion)
 
     return parser
 
@@ -287,6 +341,86 @@ def _score(args: argparse.Namespace) -> int:
 def _receipt_json(receipt: IngestReceipt) -> dict:
     return asdict(receipt) | {"available_at": receipt.available_at.isoformat(),
                               "as_of": receipt.as_of.isoformat(), "row_counts": dict(receipt.row_counts)}
+
+
+# --- Model promotion lifecycle (registry only; never deploys) ---------------------------------------------
+def _promotion_client():
+    """An MLflow client for the promotion commands. Imports MLflow lazily (like promiseops.record)."""
+    from promiseops import promotion, tracking
+
+    return promotion, tracking.create_client(tracking.TrackingConfig.from_env())
+
+
+def _promotion_config(name: str | None):
+    from promiseops import promotion
+
+    return promotion.PromotionConfig.from_env(model_name=name) if name else promotion.PromotionConfig.from_env()
+
+
+def _promotion_failure(error: Exception) -> int:
+    """One sanitized, machine-readable failure line; the caller may retry (exit 1)."""
+    from promiseops import tracking
+
+    logger.error(json.dumps({"event": "cli_error",
+                             "error": f"{type(error).__name__}: {tracking.redact_error(error)}"},
+                            sort_keys=True))
+    return EXIT_ERROR
+
+
+def _register_candidate(args: argparse.Namespace) -> int:
+    from promiseops import promotion
+
+    try:
+        _, client = _promotion_client()
+        config = _promotion_config(args.name)
+        found = promotion.find_candidate_run(client, train_end=args.train_end,
+                                             validation_end=args.validation_end, as_of=args.as_of,
+                                             created_after=args.created_after)
+        if found is None:
+            _print({"status": "not_ready", "as_of": args.as_of.isoformat()})
+            return EXIT_NOT_READY
+        if found.gate_decision != "accepted":
+            # Rejection by the worker's gate is a valid outcome: the run keeps its record, no version
+            # is created, and the DAG skips the promotion tasks for this candidate.
+            _print({"status": "rejected", "run_id": found.run_id, "gate_decision": found.gate_decision,
+                    "gate_reasons": list(found.gate_reasons), "model_version": found.model_version})
+            return EXIT_OK
+        logged = record.load_logged_record(client, found.run_id)  # verifies the bundle before registering
+        version = promotion.register_candidate(client, found.run_id, logged, config=config)
+    except promotion.PromotionError as error:  # ambiguous registry state / bad configuration
+        logger.error(json.dumps({"event": "cli_error", "error": str(error)}, sort_keys=True))
+        return EXIT_REFUSED
+    except Exception as error:  # noqa: BLE001  (transient MLflow/artifact failure: the DAG may retry)
+        return _promotion_failure(error)
+    _print({"status": "registered", "run_id": found.run_id, "name": version.name, "version": version.version,
+            "model_version": version.model_version, "artifact_sha256": version.artifact_sha256})
+    return EXIT_OK
+
+
+def _evaluate_candidate(args: argparse.Namespace) -> int:
+    from promiseops import promotion
+
+    try:
+        _, client = _promotion_client()
+        evaluation = promotion.evaluate_candidate(client, args.version, config=_promotion_config(args.name))
+    except Exception as error:  # noqa: BLE001
+        return _promotion_failure(error)
+    _print(evaluation.summary())
+    return EXIT_OK  # a "reject" decision is a valid result, not a failure
+
+
+def _decide_promotion(args: argparse.Namespace) -> int:
+    from promiseops import promotion
+
+    try:
+        _, client = _promotion_client()
+        outcome = promotion.decide_promotion(client, args.version, config=_promotion_config(args.name))
+    except promotion.PromotionConflict as error:  # the champion moved: re-derive on retry
+        return _promotion_failure(error)
+    except Exception as error:  # noqa: BLE001
+        return _promotion_failure(error)
+    _print(outcome.summary())
+    return EXIT_OK
 
 
 def _print(document: dict) -> None:

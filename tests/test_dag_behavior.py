@@ -124,6 +124,9 @@ def _install_airflow_stub():
     class StubAirflowFailException(StubAirflowException):
         pass
 
+    class StubAirflowSkipException(StubAirflowException):
+        pass
+
     sdk.Asset = _StubAsset
     sdk.Param = _StubParam
     sdk.Variable = StubVariable
@@ -131,6 +134,7 @@ def _install_airflow_stub():
     sdk.task = _stub_task
     exceptions.AirflowException = StubAirflowException
     exceptions.AirflowFailException = StubAirflowFailException
+    exceptions.AirflowSkipException = StubAirflowSkipException
     airflow.sdk = sdk
     airflow.exceptions = exceptions
     sys.modules["airflow"] = airflow
@@ -439,3 +443,140 @@ def test_weekly_monitor_uses_latest_ingestion_event_not_scheduler_date():
 def test_missing_company_event_metadata_cannot_fall_back_to_wall_clock(context):
     with pytest.raises((ValueError, KeyError)):
         train_dag_module._company_as_of({}, context)
+
+
+# --- Promotion lifecycle tasks (training DAG only) ------------------------------------------------------
+REGISTERED = {"status": "registered", "run_id": "run1", "name": "promiseops-late-delivery", "version": "3",
+              "model_version": "m-1", "artifact_sha256": "a" * 64}
+CUTOFFS = {"train_end": "2017-10-31T23:59:59Z", "validation_end": "2017-12-31T23:59:59Z",
+           "as_of": "2018-01-01T00:00:00Z"}
+
+
+def _cli(monkeypatch, *, returncode=0, stdout="", stderr=""):
+    calls = []
+
+    def fake_run(arguments):
+        calls.append(arguments)
+        return SimpleNamespace(returncode=returncode, stdout=stdout, stderr=stderr)
+
+    monkeypatch.setattr(gateway, "run_cli", fake_run)
+    return calls
+
+
+def test_promotion_tasks_exist_only_in_the_training_dag():
+    assert ("promiseops_training", "register_candidate") in _TASKS
+    assert ("promiseops_training", "evaluate_candidate") in _TASKS
+    assert ("promiseops_training", "promotion_decision") in _TASKS
+    for name in ("register_candidate", "evaluate_candidate", "promotion_decision"):
+        assert ("promiseops_monitor_train", name) not in _TASKS, \
+            "monitor-train must not promote: its candidates wait for a human release decision"
+    register = _task("promiseops_training", "register_candidate")
+    assert register.kwargs["retries"] == 6  # waits for the queued Job with retries, not with polling code
+
+
+def test_register_candidate_passes_cutoffs_and_dagrun_start_to_the_cli(monkeypatch):
+    calls = _cli(monkeypatch, stdout=json.dumps(REGISTERED) + "\n")
+    dag_run = SimpleNamespace(dag_id="promiseops_training", run_id="r",
+                              start_date=datetime(2026, 11, 23, 12, 0, tzinfo=UTC))
+    node = _task("promiseops_training", "register_candidate")
+    result = node.fn({"request_id": "x", "job": {"job_name": "worker-1"}}, CUTOFFS, dag_run=dag_run)
+    assert result == REGISTERED
+    arguments = calls[0]
+    assert arguments[0] == "register-candidate"
+    assert arguments[arguments.index("--train-end") + 1] == CUTOFFS["train_end"]
+    assert arguments[arguments.index("--created-after") + 1] == "2026-11-23T11:50:00+00:00"
+
+
+def test_register_candidate_without_a_dagrun_start_omits_created_after(monkeypatch):
+    calls = _cli(monkeypatch, stdout=json.dumps(REGISTERED) + "\n")
+    node = _task("promiseops_training", "register_candidate")
+    node.fn({"request_id": "x"}, CUTOFFS, dag_run=SimpleNamespace(dag_id="d", run_id="r"))
+    assert "--created-after" not in calls[0]
+
+
+def test_register_candidate_retries_while_training_is_not_finished(monkeypatch):
+    from airflow.exceptions import AirflowException, AirflowFailException
+
+    _cli(monkeypatch, returncode=4, stderr="not ready")
+    node = _task("promiseops_training", "register_candidate")
+    with pytest.raises(AirflowException) as raised:
+        node.fn({"request_id": "x"}, CUTOFFS, dag_run=SimpleNamespace(dag_id="d", run_id="r"))
+    assert not isinstance(raised.value, AirflowFailException)  # transient: the Job may still finish
+
+
+def test_register_candidate_ambiguity_fails_without_retry(monkeypatch):
+    from airflow.exceptions import AirflowFailException
+
+    _cli(monkeypatch, returncode=5, stderr="ambiguous")
+    node = _task("promiseops_training", "register_candidate")
+    with pytest.raises(AirflowFailException):
+        node.fn({"request_id": "x"}, CUTOFFS, dag_run=SimpleNamespace(dag_id="d", run_id="r"))
+
+
+def test_register_candidate_transient_failure_is_retryable(monkeypatch):
+    from airflow.exceptions import AirflowException, AirflowFailException
+
+    _cli(monkeypatch, returncode=1, stderr="mlflow down")
+    node = _task("promiseops_training", "register_candidate")
+    with pytest.raises(AirflowException) as raised:
+        node.fn({"request_id": "x"}, CUTOFFS, dag_run=SimpleNamespace(dag_id="d", run_id="r"))
+    assert not isinstance(raised.value, AirflowFailException)
+
+
+def test_gate_rejected_candidate_skips_the_promotion_tasks(monkeypatch):
+    from airflow.exceptions import AirflowSkipException
+
+    rejected = {"status": "rejected", "run_id": "run1", "gate_decision": "rejected",
+                "gate_reasons": ["FAIL: recall@10% candidate 0.2 vs champion 0.5 (must not decrease)"],
+                "model_version": "m-2"}
+    _cli(monkeypatch, stdout=json.dumps(rejected) + "\n")
+    node = _task("promiseops_training", "register_candidate")
+    with pytest.raises(AirflowSkipException, match="rejected by the worker's gate"):
+        node.fn({"request_id": "x"}, CUTOFFS, dag_run=SimpleNamespace(dag_id="d", run_id="r"))
+
+
+EVALUATION = {"name": "promiseops-late-delivery", "version": "3", "run_id": "run1",
+              "model_version": "m-1", "artifact_sha256": "a" * 64, "cohort_sha256": "c" * 64,
+              "decision": "promote", "reasons": ["pass: recall@10% vs champion"],
+              "candidate_metrics": {"n": 100}, "champion_metrics": {"n": 100},
+              "compared_champion_version": "baseline", "champion_alias_version": "2",
+              "champion_alias_model_version": "m-0"}
+
+
+def test_evaluate_candidate_passes_the_registry_reference_and_returns_the_result(monkeypatch):
+    calls = _cli(monkeypatch, stdout=json.dumps(EVALUATION) + "\n")
+    node = _task("promiseops_training", "evaluate_candidate")
+    result = node.fn(REGISTERED)
+    assert result == EVALUATION
+    assert calls[0] == ["evaluate-candidate", "--name", REGISTERED["name"],
+                        "--version", REGISTERED["version"]]
+
+
+def test_evaluation_failure_is_retryable(monkeypatch):
+    from airflow.exceptions import AirflowException
+
+    _cli(monkeypatch, returncode=1, stderr="artifact store down")
+    with pytest.raises(AirflowException):
+        _task("promiseops_training", "evaluate_candidate").fn(REGISTERED)
+
+
+OUTCOME = {"status": "promoted", "name": "promiseops-late-delivery", "version": "3", "model_version": "m-1",
+           "previous_champion_version": "2", "new_champion_version": "3", "metadata_run_id": "run9",
+           "decision": "promote", "reasons": [], "evaluation": None}
+
+
+def test_promotion_decision_passes_the_candidate_reference_and_returns_the_outcome(monkeypatch):
+    calls = _cli(monkeypatch, stdout=json.dumps(OUTCOME) + "\n")
+    node = _task("promiseops_training", "promotion_decision")
+    result = node.fn(EVALUATION)
+    assert result == OUTCOME
+    assert calls[0] == ["decide-promotion", "--name", EVALUATION["name"],
+                        "--version", EVALUATION["version"]]
+
+
+def test_promotion_decision_failure_is_retryable_so_a_changed_champion_is_rederived(monkeypatch):
+    from airflow.exceptions import AirflowException
+
+    _cli(monkeypatch, returncode=1, stderr="the champion alias moved while deciding")
+    with pytest.raises(AirflowException):
+        _task("promiseops_training", "promotion_decision").fn(EVALUATION)
