@@ -5,6 +5,7 @@ import math
 import os
 import secrets
 import sys
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -120,10 +121,10 @@ def validate_header(api_key: str | None):
 
     return secrets.compare_digest(api_key, expected_key)
 def _warm_frozen_feature_cache(app: FastAPI) -> None:
-    """Build the frozen feature table once at startup, before the first request pays for it.
+    """Build the frozen feature table once per process, before any request pays for it.
 
     Fail-open: a failure here only means the first /predict builds it lazily instead; a slow
-    or unreachable database must not crash-loop the pod.
+    or unreachable database must never keep the pod from serving.
     """
     manifest, lineage = app.state.manifest, app.state.lineage
     if manifest is None or lineage is None or not app.state.database_url:
@@ -136,8 +137,8 @@ def _warm_frozen_feature_cache(app: FastAPI) -> None:
     started = time.perf_counter()
     try:
         # Direct bounded connect, not the pool: warm-up must never queue behind requests
-        # that do not exist yet, and a hanging database must not hang startup forever.
-        with db.connect(app.state.database_url, connect_timeout=5) as connection:
+        # that do not exist yet, and a hanging database must not hold the build forever.
+        with db.connect(app.state.database_url, connect_timeout=5, statement_timeout_ms=120_000) as connection:
             inference.release_features(connection, ["cache-warmup"], as_of=cutoff,
                                        manifest=manifest, lineage=lineage,
                                        table_cache=app.state.frozen_feature_cache)
@@ -154,7 +155,11 @@ def create_app():
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI):
-        _warm_frozen_feature_cache(app)
+        # Off the startup path: uvicorn binds and readiness passes immediately, while the
+        # one-time build runs in the background. A first request that arrives before it
+        # finishes simply waits on the build lock (load-test warmup retries cover that).
+        threading.Thread(target=_warm_frozen_feature_cache, args=(app,), daemon=True,
+                         name="feature-cache-warm").start()
         yield
         app.state.db_pool.close()  # graceful drain: checked-out connections close at their own exit
 

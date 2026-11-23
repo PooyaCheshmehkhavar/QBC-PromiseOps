@@ -78,10 +78,16 @@ def test_changed_history_receipts_refuse_serving(trained_release, monkeypatch):
 
 
 def test_startup_warms_the_feature_cache(trained_release, monkeypatch):
-    """Lifespan startup builds the frozen table once; the first /predict then pays nothing."""
+    """Startup warms in the background: the table lands shortly after, requests never build it."""
+    import time
+
     _, candidate, release = trained_release
     client = client_for(monkeypatch, release)
-    with client:  # entering the client runs the app lifespan (startup warm)
+    with client:  # entering the client runs the app lifespan (background warm)
+        for _ in range(100):
+            if client.app.state.frozen_feature_cache:
+                break
+            time.sleep(0.1)
         assert len(client.app.state.frozen_feature_cache) == 1
         oid = candidate.cohort.order_ids[0]
         response = client.post("/predict", headers={"X-API-Key": "test-key"},
@@ -90,6 +96,27 @@ def test_startup_warms_the_feature_cache(trained_release, monkeypatch):
         expected = candidate.model.predict_proba(candidate.cohort.features.loc[[oid]])[0, 1]
         assert response.json()["risk_probability"] == pytest.approx(expected, abs=1e-12)
         assert len(client.app.state.frozen_feature_cache) == 1  # predict reused the warm table
+
+
+def test_startup_is_not_blocked_by_a_hanging_database(trained_release, monkeypatch):
+    """The warm runs off the startup path: even a hanging database cannot delay readiness."""
+    import time
+
+    _, _, release = trained_release
+
+    def hanging_connect(*args, **kwargs):
+        time.sleep(60)  # far past any probe window
+        raise RuntimeError("unreachable database")
+
+    monkeypatch.setenv("PROMISEOPS_DATABASE_URL", "postgresql://slow-unreachable/db")
+    monkeypatch.setattr(api.db, "connect", hanging_connect)
+    monkeypatch.setenv("PROMISEOPS_RELEASE", str(release))
+    monkeypatch.setenv("PROMISEOPS_API_KEY", "test-key")
+    app = api.create_app()
+    started = time.perf_counter()
+    with TestClient(app):
+        pass
+    assert time.perf_counter() - started < 10  # lifespan returned immediately, warm still in background
 
 
 def test_persisted_retry_survives_restart_and_conflicts(trained_release, monkeypatch):
