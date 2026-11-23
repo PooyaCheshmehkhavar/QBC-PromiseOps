@@ -106,7 +106,8 @@ def test_moving_an_alias_after_deploy_does_not_change_the_running_service(tmp_pa
     # This test isolates immutable registry identity; real feature/DB parity is covered in
     # test_api_features_db. It must not need live PostgreSQL to test alias behavior.
     database = SimpleNamespace(execute=lambda *args: SimpleNamespace(fetchone=lambda: None), transaction=lambda: nullcontext())
-    monkeypatch.setattr(api.db, "connect", lambda *args: nullcontext(database))
+    # **kwargs: the real db.connect takes optional timeouts the fake must tolerate.
+    monkeypatch.setattr(api.db, "connect", lambda *args, **kwargs: nullcontext(database))
     monkeypatch.setattr(api.inference, "release_features", lambda *args, **kwargs: sample().loc[["o1"]])
     monkeypatch.setenv("PROMISEOPS_AS_OF", "2018-04-30T00:00:00Z")
     v1 = registry.register_candidate(client, *logged_candidate(client, tmp_path / "a", late_share=2))

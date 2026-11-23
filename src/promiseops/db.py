@@ -8,7 +8,10 @@
   cluster) and is never logged, because it contains the password.
 """
 
+import contextlib
 import os
+import threading
+from collections.abc import Iterator
 from importlib import resources
 
 import psycopg
@@ -91,3 +94,110 @@ def apply_schema(connection: psycopg.Connection) -> None:
     with connection.transaction():
         connection.execute("SELECT pg_advisory_xact_lock(%s)", (_SCHEMA_LOCK_KEY,))
         connection.execute(schema_sql())
+
+
+class _Lease:
+    """One checked-out slot: the connection to yield, plus the exit of a context-managed double.
+
+    Real psycopg connections are pooled as bare objects. Test doubles may return a context
+    manager from ``connect`` (the ``with db.connect(...) as c`` shape); the pool enters it to
+    expose the inner "connection" and treats the lease as single-use, exactly like the plain
+    ``with``-block it replaces.
+    """
+
+    __slots__ = ("connection", "context_exit")
+
+    def __init__(self, connection, context_exit=None):
+        self.connection = connection
+        self.context_exit = context_exit
+
+    @property
+    def broken(self) -> bool:
+        return getattr(self.connection, "closed", False) or getattr(self.connection, "broken", False)
+
+    def release(self) -> None:
+        """End the lease: leave any entered context, then close the connection."""
+        if self.context_exit is not None:
+            with contextlib.suppress(Exception):
+                self.context_exit(None, None, None)
+            self.context_exit = None
+        with contextlib.suppress(Exception):
+            self.connection.close()
+
+
+class ConnectionPool:
+    """Bounded, lazy pool of reusable psycopg connections (psycopg_pool is not in the image).
+
+    Why: opening one connection per request storms the database with TCP + auth
+    handshakes and, under load, exhausts its connection/backlog limits (the connect
+    storms seen in load acceptance). The pool opens connections on demand through
+    :func:`connect` (so tests can patch it), never more than ``max_size`` at once;
+    checkouts beyond that block on the semaphore instead of piling up new connects.
+    Connections that die while idle (database restart, network drop) are detected with
+    a cheap ``SELECT 1`` on reuse and replaced, never handed out.
+    """
+
+    def __init__(self, url: str | None = None, *, max_size: int = 8):
+        if max_size < 1:
+            raise ValueError("max_size must be at least 1")
+        self._url = url
+        self._max_size = max_size
+        self._idle: list[_Lease] = []
+        self._lock = threading.Lock()
+        self._slots = threading.BoundedSemaphore(max_size)
+
+    @contextlib.contextmanager
+    def connection(self) -> Iterator[psycopg.Connection]:
+        """Exclusive checkout; the connection is returned (or discarded if broken) at exit."""
+        self._slots.acquire()
+        try:
+            lease = self._checkout()
+            try:
+                yield lease.connection
+            finally:
+                self._checkin(lease)
+        finally:
+            self._slots.release()
+
+    def _checkout(self) -> _Lease:
+        for _ in range(2):  # one stale pooled connection is tolerated; the retry opens fresh
+            with self._lock:
+                lease = self._idle.pop() if self._idle else None
+            if lease is None:
+                break
+            if _is_usable(lease.connection):
+                return lease
+            lease.release()
+        return _open_lease(self._url)
+
+    def _checkin(self, lease: _Lease) -> None:
+        if lease.context_exit is not None or lease.broken:
+            lease.release()  # context-managed doubles are single-use, like a with-block connect
+            return
+        with self._lock:
+            self._idle.append(lease)
+
+    def close(self) -> None:
+        """Close all idle connections (called on app shutdown); checked-out ones close at their own exit."""
+        with self._lock:
+            idle, self._idle = self._idle, []
+        for lease in idle:
+            lease.release()
+
+
+def _open_lease(url: str | None) -> _Lease:
+    opened = connect(url)
+    if isinstance(opened, psycopg.Connection):
+        return _Lease(opened)
+    return _Lease(opened.__enter__(), getattr(opened, "__exit__", None))
+
+
+def _is_usable(connection) -> bool:
+    """True when the connection object reports itself healthy; also answers for test doubles."""
+    if getattr(connection, "closed", False) or getattr(connection, "broken", False):
+        return False
+    try:
+        connection.execute("SELECT 1")
+    except Exception:  # noqa: BLE001 - any failure means: replace, never serve a stale connection
+        return False
+    return not getattr(connection, "closed", False) and not getattr(connection, "broken", False)

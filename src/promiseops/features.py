@@ -178,12 +178,13 @@ def _require(frame: pd.DataFrame, columns: Iterable[str], name: str) -> None:
 # ---------------------------------------------------------------------------------------------
 # Orders the company knew at as_of: the order's batch was published on/before as_of
 # (same rule as the promiseops.order_releases view used by the API for 404).
+# ids=NULL (serving full-table cache) selects every order released by as_of.
 _ORDERS_SQL = """
 SELECT o.order_id, o.approved_at, o.promised_date, c.customer_state
 FROM promiseops.orders AS o
 JOIN promiseops.ingest_batches AS b ON b.batch_id = o.batch_id
 JOIN promiseops.customers AS c ON c.customer_id = o.customer_id
-WHERE o.order_id = ANY(%(ids)s) AND b.available_at <= %(as_of)s
+WHERE (%(ids)s::text[] IS NULL OR o.order_id = ANY(%(ids)s)) AND b.available_at <= %(as_of)s
 """
 # Items and payments always arrive in the same batch as their order (adding rows to a committed
 # order is rejected at ingestion), so restricting them to the released order IDs is enough.
@@ -263,27 +264,34 @@ def compute_features_with_history(
 
 def load_features_with_history(
     connection: psycopg.Connection,
-    order_ids: Iterable[str],
+    order_ids: Iterable[str] | None,
     *,
     as_of: datetime | str,
     freeze_at: datetime | str | None = None,
     history_as_of: datetime | str | None = None,
 ) -> pd.DataFrame:
-    """Load contract + point-in-time historical features using only records known at ``as_of``."""
+    """Load contract + point-in-time historical features using only records known at ``as_of``.
+
+    With ``order_ids=None`` the FULL dataset released by ``as_of`` is materialized: per-order
+    feature values do not depend on which other orders are requested (same contract as
+    :func:`load_features`), so serving builds this one table and slices each request out of it.
+    """
     from promiseops import cohorts
 
-    ids = sorted({str(order_id) for order_id in order_ids})
+    ids = None if order_ids is None else sorted({str(order_id) for order_id in order_ids})
     cutoff = instant(as_of)
     source_cutoff = instant(history_as_of) if history_as_of is not None else cutoff
     if source_cutoff > cutoff:
         raise FeatureError("history snapshot cannot be later than prediction snapshot")
     labels = cohorts.load_labels(connection, as_of=source_cutoff)
     # Historical source rows must be independent of the scoring request IDs.
-    history_ids = sorted(set(labels["order_id"]) | set(ids))
+    history_ids = None if ids is None else sorted(set(labels["order_id"]) | set(ids))
     orders = query_frame(connection, _ORDERS_SQL, {"ids": history_ids, "as_of": cutoff}, ORDER_COLUMNS)
     released = orders["order_id"].tolist()
     items = query_frame(connection, _ITEMS_SQL, {"ids": released}, ITEM_COLUMNS)
     payments = query_frame(connection, _PAYMENTS_SQL, {"ids": released}, PAYMENT_COLUMNS)
     table = compute_features_with_history(orders, items, payments, labels, freeze_at=freeze_at,
                                           history_source_ids=labels["order_id"].tolist(), history_query_ids=ids)
+    if ids is None:
+        return table
     return table.loc[table.index.isin(ids)]
