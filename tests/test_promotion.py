@@ -21,6 +21,7 @@ import sys
 import types
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
@@ -30,6 +31,12 @@ from promiseops import promotion, record, registry, tracking
 from promiseops.bundle import EvaluationMetrics
 
 # --- MLflow SDK: the real package when installed (local runs), a stub in CI -----------------------------
+try:  # find_spec does not import: no stub in sys.modules can fool it
+    _MLFLOW_INSTALLED = find_spec("mlflow") is not None
+except ModuleNotFoundError:  # an import-blocking environment counts as "not installed"
+    _MLFLOW_INSTALLED = False
+_STUB_MODULES: list[tuple[str, types.ModuleType]] = []
+
 try:
     from mlflow.exceptions import RESOURCE_DOES_NOT_EXIST as _NOT_FOUND_CODE  # int constant
     from mlflow.exceptions import MlflowException as RegistryException
@@ -56,11 +63,29 @@ except ImportError:  # the CI test image has no MLflow: stub the lazy imports pr
     _exceptions.MlflowException = StubMlflowException
     _mlflow.entities = _entities
     _mlflow.exceptions = _exceptions
-    for name, module in (("mlflow", _mlflow), ("mlflow.entities", _entities),
-                         ("mlflow.exceptions", _exceptions)):
-        sys.modules.setdefault(name, module)
+    _STUB_MODULES = [("mlflow", _mlflow), ("mlflow.entities", _entities),
+                     ("mlflow.exceptions", _exceptions)]
     RegistryException = StubMlflowException
     _NOT_FOUND_CODE = "RESOURCE_DOES_NOT_EXIST"  # the stub keeps error codes as strings
+
+
+@pytest.fixture(autouse=True)
+def _mlflow_sdk():
+    """Provide the stubbed SDK only WHILE these tests run — never at collection time.
+
+    The other ``*_mlflow.py`` test files decide with ``pytest.importorskip("mlflow")`` whether they
+    can run; a stub left in ``sys.modules`` at collection time would make them try (and fail) in the
+    CI image, which installs only requirements.lock. Installing per test and removing it afterwards
+    keeps that decision honest.
+    """
+    if _MLFLOW_INSTALLED:
+        yield
+        return
+    for name, module in _STUB_MODULES:
+        sys.modules.setdefault(name, module)
+    yield
+    for name, _ in _STUB_MODULES:
+        sys.modules.pop(name, None)
 
 
 # --- In-memory registry client ----------------------------------------------------------------------------
