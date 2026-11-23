@@ -80,6 +80,13 @@ spec:
             - secretRef:
                 name: {{ . }}
           {{- end }}
+          {{- with .Values.dbPoolSize }}
+          env:
+            # Bounded connection reuse per pod (see promiseops.db.ConnectionPool); the code
+            # default is 8 when this is not set.
+            - name: PROMISEOPS_DB_POOL_SIZE
+              value: {{ quote . }}
+          {{- end }}
           {{- with .Values.volumeMounts }}
           volumeMounts:
             {{- toYaml . | nindent 12 }}

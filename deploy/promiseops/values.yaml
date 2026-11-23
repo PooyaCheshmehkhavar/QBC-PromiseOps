@@ -63,6 +63,11 @@ resources:
     cpu: 750m
     memory: 768Mi
 
+# Pooled database connections per API pod (code default is 8). Predict work is a dozen
+# short sequential statements on the shared team database, so pool size (not CPU) sets
+# the per-pod request throughput; 3 pods x 12 keeps total connections modest.
+dbPoolSize: 12
+
 autoscaling:
   enabled: false
   minReplicas: 1
