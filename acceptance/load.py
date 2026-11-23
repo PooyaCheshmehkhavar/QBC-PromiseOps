@@ -31,14 +31,26 @@ async def run(url, order_ids, rps=10, seconds=180, max_concurrency=32, api_key=N
                 raise RuntimeError("Service did not become ready; no load acceptance result produced")
             await asyncio.sleep(1)
         for _ in range(5):
-            warmup = await client.post(
-                url.rstrip("/") + "/predict",
-                json={"order_id": order_ids[0], "request_id": uuid.uuid4().hex},
-                headers={"X-API-Key": api_key},
-                # Warmup only: the first predict may pay cold-cache database cost.
-                timeout=120,
-            )
-            warmup.raise_for_status()
+            # Warmup only: the first predict may pay cold-cache database cost. Transport
+            # errors are retried within a deadline (a just-deployed or still-warming service
+            # is exactly when a single 120s call can fail); a 4xx/5xx is a real contract
+            # failure and fails fast.
+            deadline = time.monotonic() + 600
+            while True:
+                try:
+                    warmup = await client.post(
+                        url.rstrip("/") + "/predict",
+                        json={"order_id": order_ids[0], "request_id": uuid.uuid4().hex},
+                        headers={"X-API-Key": api_key},
+                        timeout=120,
+                    )
+                except httpx.TransportError as exc:
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError("Warmup predict did not succeed in time; no load acceptance result produced") from exc
+                    await asyncio.sleep(2)
+                    continue
+                warmup.raise_for_status()
+                break
         started = time.monotonic()
 
         async def request(index):

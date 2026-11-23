@@ -119,11 +119,42 @@ def validate_header(api_key: str | None):
         return False
 
     return secrets.compare_digest(api_key, expected_key)
+def _warm_frozen_feature_cache(app: FastAPI) -> None:
+    """Build the frozen feature table once at startup, before the first request pays for it.
+
+    Fail-open: a failure here only means the first /predict builds it lazily instead; a slow
+    or unreachable database must not crash-loop the pod.
+    """
+    manifest, lineage = app.state.manifest, app.state.lineage
+    if manifest is None or lineage is None or not app.state.database_url:
+        return
+    if tuple(manifest.feature_names) != EXTENDED_FEATURE_NAMES:
+        return
+    if lineage.history_policy != "frozen-at-train-end-v1":
+        return
+    cutoff = app.state.as_of if app.state.as_of is not None else lineage.as_of
+    started = time.perf_counter()
+    try:
+        # Direct bounded connect, not the pool: warm-up must never queue behind requests
+        # that do not exist yet, and a hanging database must not hang startup forever.
+        with db.connect(app.state.database_url, connect_timeout=5) as connection:
+            inference.release_features(connection, ["cache-warmup"], as_of=cutoff,
+                                       manifest=manifest, lineage=lineage,
+                                       table_cache=app.state.frozen_feature_cache)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(json.dumps({"event": "feature_cache_warm_failed", "error_type": type(exc).__name__},
+                                  sort_keys=True))
+        return
+    logger.info(json.dumps({"event": "feature_cache_warmed", "as_of": cutoff.isoformat(),
+                            "duration_ms": round((time.perf_counter() - started) * 1000)}, sort_keys=True))
+
+
 def create_app():
     """Implement /predict, /healthz, /readyz, /metrics and the public error/auth contract."""
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI):
+        _warm_frozen_feature_cache(app)
         yield
         app.state.db_pool.close()  # graceful drain: checked-out connections close at their own exit
 

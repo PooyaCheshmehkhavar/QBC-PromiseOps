@@ -77,6 +77,21 @@ def test_changed_history_receipts_refuse_serving(trained_release, monkeypatch):
     assert "postgresql" not in response.text
 
 
+def test_startup_warms_the_feature_cache(trained_release, monkeypatch):
+    """Lifespan startup builds the frozen table once; the first /predict then pays nothing."""
+    _, candidate, release = trained_release
+    client = client_for(monkeypatch, release)
+    with client:  # entering the client runs the app lifespan (startup warm)
+        assert len(client.app.state.frozen_feature_cache) == 1
+        oid = candidate.cohort.order_ids[0]
+        response = client.post("/predict", headers={"X-API-Key": "test-key"},
+                               json={"order_id": oid, "request_id": "warm-startup"})
+        assert response.status_code == 200, response.text
+        expected = candidate.model.predict_proba(candidate.cohort.features.loc[[oid]])[0, 1]
+        assert response.json()["risk_probability"] == pytest.approx(expected, abs=1e-12)
+        assert len(client.app.state.frozen_feature_cache) == 1  # predict reused the warm table
+
+
 def test_persisted_retry_survives_restart_and_conflicts(trained_release, monkeypatch):
     connection, candidate, release = trained_release
     client = client_for(monkeypatch, release)
