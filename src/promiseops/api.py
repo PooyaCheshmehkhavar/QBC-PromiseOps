@@ -1,3 +1,4 @@
+import contextlib
 import json
 import logging
 import math
@@ -95,7 +96,19 @@ def load_bundle(PROMISEOPS_RELEASE: str = "release"):
 # long it may wait for the database (a hanging scrape would look like the API being down).
 RETRAINING_CHECK_SECONDS = 60
 RETRAINING_DB_TIMEOUT_SECONDS = 2
+# /readyz is probed every 5s with a 2s timeout: an unbounded database connect there would hang
+# the probe and unrout the pod exactly when the database is struggling.
+READYZ_DB_TIMEOUT_SECONDS = 2
 _clock = time.monotonic  # replaced in tests
+
+
+def _db_pool_size() -> int:
+    """PROMISEOPS_DB_POOL_SIZE, default 8; a typo must not crash-loop the pod."""
+    raw = os.getenv("PROMISEOPS_DB_POOL_SIZE", "8").strip()
+    try:
+        return max(1, int(raw))
+    except ValueError:
+        return 8
 
 
 def validate_header(api_key: str | None):
@@ -108,8 +121,14 @@ def validate_header(api_key: str | None):
     return secrets.compare_digest(api_key, expected_key)
 def create_app():
     """Implement /predict, /healthz, /readyz, /metrics and the public error/auth contract."""
+
+    @contextlib.asynccontextmanager
+    async def lifespan(app: FastAPI):
+        yield
+        app.state.db_pool.close()  # graceful drain: checked-out connections close at their own exit
+
     configure_logging()
-    app = FastAPI(title="PromiseOps — implement your team's service")
+    app = FastAPI(title="PromiseOps — implement your team's service", lifespan=lifespan)
     PROMISEOPS_RELEASE = os.getenv("PROMISEOPS_RELEASE", "release")
 
     manifest, model, lineage = _load_release(PROMISEOPS_RELEASE)
@@ -117,6 +136,11 @@ def create_app():
     app.state.model = model
     app.state.lineage = lineage
     app.state.database_url = os.getenv("PROMISEOPS_DATABASE_URL", "")
+    # Pooled connections for /predict (bounded, verified on reuse); /readyz and /metrics keep
+    # their own direct short-timeout connects so probes never wait behind request traffic.
+    app.state.db_pool = db.ConnectionPool(app.state.database_url, max_size=_db_pool_size())
+    # Frozen full-history feature tables per (cutoff, lineage): built once, sliced per request.
+    app.state.frozen_feature_cache = {}
     # Company replay time, not wall clock. If omitted, use the last committed batch timestamp.
     replay = os.getenv("PROMISEOPS_AS_OF")
     app.state.as_of = instant(replay) if replay else None
@@ -203,7 +227,8 @@ def create_app():
         try:
             require_model()
             try:
-                with db.connect(app.state.database_url) as connection:
+                with db.connect(app.state.database_url, connect_timeout=READYZ_DB_TIMEOUT_SECONDS,
+                                statement_timeout_ms=READYZ_DB_TIMEOUT_SECONDS * 1000) as connection:
                     connection.execute("SELECT 1")
             # Fail closed at the API boundary; never expose arbitrary backend exception text.
             except Exception:  # noqa: BLE001
@@ -232,55 +257,66 @@ def create_app():
             if not validate_header(x_api_key):
                 raise HTTPException(status_code=401, detail="Invalid API key")
             require_model()
-            with db.connect(app.state.database_url) as connection:
+            with app.state.db_pool.connection() as connection:
                 # Lock before opening the repeatable-read snapshot. A competing retry waits
                 # here, then sees the committed original result, even after a deployment.
                 lock_key = "prediction:" + req_id
                 connection.execute("SELECT pg_advisory_lock(hashtextextended(%s, 0))", (lock_key,))
-                with connection.transaction():
-                    connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
-                    existing = connection.execute(
-                        "SELECT order_id, risk_probability, model_version FROM promiseops.predictions WHERE request_id=%s",
-                        (req_id,),
-                    ).fetchone()
-                    if existing:
-                        if existing[0] != request.order_id:
-                            raise HTTPException(status_code=409, detail="request_id already used for a different order_id")
-                        code = 200
-                        return PredictionResponse(order_id=existing[0], request_id=req_id,
-                                                  risk_probability=existing[1], model_version=existing[2])
-                    cutoff = app.state.as_of
-                    if cutoff is None and app.state.lineage is not None:
-                        # A frozen-history release is bound to the company time it was
-                        # trained and evaluated at: replay predictions at lineage.as_of —
-                        # the only snapshot where its frozen history is neither from the
-                        # future nor stale. New batches beyond it require a new release.
-                        cutoff = app.state.lineage.as_of
-                    if cutoff is None:
-                        cutoff = connection.execute(
-                            "SELECT max(available_at) FROM promiseops.ingest_batches"
-                        ).fetchone()[0]
-                    if cutoff is None:
-                        raise HTTPException(status_code=404, detail="Order not available")
-                    table = inference.release_features(connection, [request.order_id], as_of=cutoff,
-                                                       manifest=app.state.manifest, lineage=app.state.lineage)
-                    if table.empty:
-                        raise HTTPException(status_code=404, detail="Order not available")
-                    risk_probability = float(app.state.model.predict_proba(
-                        table.loc[[request.order_id], app.state.manifest.feature_names]
-                    )[0][1])
-                    if not math.isfinite(risk_probability) or not 0 <= risk_probability <= 1:
-                        raise ValueError("Invalid model probability")
-                    connection.execute(
-                        "INSERT INTO promiseops.predictions (request_id, order_id, risk_probability, model_version) "
-                        "VALUES (%s, %s, %s, %s)",
-                        (req_id, request.order_id, risk_probability, app.state.manifest.model_version),
-                    )
-                    prediction_history.record_snapshot(
-                        connection, request_id=req_id, predicted_at=cutoff,
-                        feature_row=table.loc[[request.order_id], app.state.manifest.feature_names],
-                        artifact_sha256=app.state.manifest.artifact_sha256,
-                    )
+                try:
+                    with connection.transaction():
+                        connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+                        existing = connection.execute(
+                            "SELECT order_id, risk_probability, model_version FROM promiseops.predictions WHERE request_id=%s",
+                            (req_id,),
+                        ).fetchone()
+                        if existing:
+                            if existing[0] != request.order_id:
+                                raise HTTPException(status_code=409, detail="request_id already used for a different order_id")
+                            code = 200
+                            return PredictionResponse(order_id=existing[0], request_id=req_id,
+                                                      risk_probability=existing[1], model_version=existing[2])
+                        cutoff = app.state.as_of
+                        if cutoff is None and app.state.lineage is not None:
+                            # A frozen-history release is bound to the company time it was
+                            # trained and evaluated at: replay predictions at lineage.as_of —
+                            # the only snapshot where its frozen history is neither from the
+                            # future nor stale. New batches beyond it require a new release.
+                            cutoff = app.state.lineage.as_of
+                        if cutoff is None:
+                            cutoff = connection.execute(
+                                "SELECT max(available_at) FROM promiseops.ingest_batches"
+                            ).fetchone()[0]
+                        if cutoff is None:
+                            raise HTTPException(status_code=404, detail="Order not available")
+                        table = inference.release_features(connection, [request.order_id], as_of=cutoff,
+                                                           manifest=app.state.manifest, lineage=app.state.lineage,
+                                                           table_cache=app.state.frozen_feature_cache)
+                        if table.empty:
+                            raise HTTPException(status_code=404, detail="Order not available")
+                        risk_probability = float(app.state.model.predict_proba(
+                            table.loc[[request.order_id], app.state.manifest.feature_names]
+                        )[0][1])
+                        if not math.isfinite(risk_probability) or not 0 <= risk_probability <= 1:
+                            raise ValueError("Invalid model probability")
+                        connection.execute(
+                            "INSERT INTO promiseops.predictions (request_id, order_id, risk_probability, model_version) "
+                            "VALUES (%s, %s, %s, %s)",
+                            (req_id, request.order_id, risk_probability, app.state.manifest.model_version),
+                        )
+                        prediction_history.record_snapshot(
+                            connection, request_id=req_id, predicted_at=cutoff,
+                            feature_row=table.loc[[request.order_id], app.state.manifest.feature_names],
+                            artifact_sha256=app.state.manifest.artifact_sha256,
+                        )
+                finally:
+                    # The lock is session-scoped: release it explicitly so a pooled connection
+                    # never carries it into an unrelated request. A connection that cannot
+                    # release it is closed, which drops the lock with its session.
+                    try:
+                        connection.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 0))", (lock_key,))
+                    except Exception:  # noqa: BLE001
+                        with contextlib.suppress(Exception):
+                            connection.close()
             for name in app.state.manifest.feature_names:
                 if name in ALLOWED_FEATURES:
                     observations.labels(feature=name).inc()
