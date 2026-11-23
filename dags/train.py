@@ -10,6 +10,23 @@ dataset identity as lineage, and POSTs /training with a request_id hashed from
 the DagRun identity (retries reuse it; a new run gets a new one — CONTRACTS.md).
 The 202 response means submitted, not completed: observe the Job in your own
 jobs namespace.
+
+Promotion lifecycle (promiseops_training only; docs/CONTRACTS.md "Evaluation and release")
+------------------------------------------------------------------------------------------
+submit_job (training) -> register_candidate -> evaluate_candidate -> promotion_decision
+
+The queued Job finishes AFTER the 202, so ``register_candidate`` waits with task
+retries until the FINISHED training run for THIS DagRun's cutoffs appears in MLflow
+(matched by the worker's ``requested.*`` params, never by wall clock alone), registers
+it as a candidate version and hands only small metadata (run id, registry version,
+evaluation results) through XCom. ``evaluate_candidate`` verifies the recorded
+candidate-vs-champion comparison against the configurable promotion policy, and
+``promotion_decision`` moves the MLflow ``champion`` alias, tags the versions and
+records the promotion metadata — or marks the candidate rejected. All three run
+``python -m promiseops.cli`` (like the ingest DAG): the scheduler never imports the
+model code. Promotion is a REGISTRY operation only: no deployment, no Kubernetes, no
+change to the running FastAPI service — deployment stays a separate, human-approved
+release step. A candidate the worker's gate rejected skips the downstream tasks.
 """
 
 from __future__ import annotations
@@ -18,8 +35,13 @@ import json
 from datetime import UTC, datetime, timedelta
 
 import promiseops_gateway as gateway
+from airflow.exceptions import AirflowException, AirflowFailException, AirflowSkipException
 from airflow.sdk import Param, dag, task
 from ingest import INGESTED_ASSET
+
+# Exit codes of the promotion CLI commands (promiseops.cli docstring).
+_EXIT_NOT_READY = 4  # finished training run not there yet: retry
+_EXIT_REFUSED = 5  # ambiguous registry state / invalid configuration: do not retry
 
 
 def _company_as_of(params, context):
@@ -102,7 +124,68 @@ def _build_training_dag(*, dag_id: str, schedule, mode: str, description: str):
                              sort_keys=True))
             return {"request_id": payload["request_id"], "mode": mode, "as_of": cutoffs["as_of"], "job": job}
 
-        submit_job(resolve_cutoffs())
+        cutoffs_info = resolve_cutoffs()
+        submitted = submit_job(cutoffs_info)
+        if mode == "train":
+            @task(retries=6, retry_delay=timedelta(minutes=5))
+            def register_candidate(submission: dict, cutoffs: dict, **context):
+                """Wait for this DagRun's finished training run and register it as the candidate version."""
+                arguments = ["register-candidate",
+                             "--train-end", cutoffs["train_end"],
+                             "--validation-end", cutoffs["validation_end"],
+                             "--as-of", cutoffs["as_of"]]
+                started = getattr(context.get("dag_run"), "start_date", None)
+                if started is not None:
+                    # Excludes finished runs of EARLIER DagRuns with identical cutoffs (10 min slack).
+                    arguments += ["--created-after", (started - timedelta(minutes=10)).isoformat()]
+                result = gateway.run_cli(arguments)
+                if result.returncode == _EXIT_NOT_READY:
+                    raise AirflowException(f"training run not finished yet (exit {_EXIT_NOT_READY}); retrying: "
+                                           f"{result.stderr[-300:]}")
+                if result.returncode == _EXIT_REFUSED:
+                    raise AirflowFailException(f"register-candidate refused (exit {_EXIT_REFUSED}): "
+                                               f"{result.stderr[-500:]}")
+                if result.returncode != 0:
+                    raise AirflowException(f"register-candidate failed (exit {result.returncode}): "
+                                           f"{result.stderr[-500:]}")
+                outcome = json.loads(result.stdout.splitlines()[-1])
+                if outcome["status"] == "rejected":
+                    # The worker's gate rejected the candidate: a valid lifecycle outcome, no version was
+                    # created; the rejection stays recorded in the training run and nothing is promoted.
+                    raise AirflowSkipException(
+                        f"candidate {outcome.get('model_version')} was rejected by the worker's gate "
+                        f"({'; '.join(outcome.get('gate_reasons', []))[:300]}); promotion tasks are skipped")
+                print(json.dumps({"event": "candidate_registered", "request_id": submission["request_id"],
+                                  **outcome}, sort_keys=True))
+                return outcome
+
+            @task(retries=2, retry_delay=timedelta(minutes=5))
+            def evaluate_candidate(candidate: dict):
+                """Verify the recorded candidate-vs-champion comparison against the promotion policy."""
+                result = gateway.run_cli(["evaluate-candidate", "--name", candidate["name"],
+                                          "--version", candidate["version"]])
+                if result.returncode != 0:
+                    raise AirflowException(f"evaluate-candidate failed (exit {result.returncode}): "
+                                           f"{result.stderr[-500:]}")
+                evaluation = json.loads(result.stdout.splitlines()[-1])
+                print(json.dumps({"event": "candidate_evaluated", **evaluation}, sort_keys=True))
+                return evaluation
+
+            @task(retries=2, retry_delay=timedelta(minutes=5))
+            def promotion_decision(evaluation: dict):
+                """Apply the decision in the MLflow Registry. Deployment is NOT part of this task."""
+                result = gateway.run_cli(["decide-promotion", "--name", evaluation["name"],
+                                          "--version", evaluation["version"]])
+                if result.returncode != 0:
+                    raise AirflowException(f"decide-promotion failed (exit {result.returncode}): "
+                                           f"{result.stderr[-500:]}")
+                outcome = json.loads(result.stdout.splitlines()[-1])
+                print(json.dumps({"event": "promotion_decided", **outcome}, sort_keys=True))
+                return outcome
+
+            # Promotion lifecycle for trained candidates only; monitor-train reports/decides retraining,
+            # and its registered candidates stay pending a human release decision.
+            promotion_decision(evaluate_candidate(register_candidate(submitted, cutoffs_info)))
 
     return pipeline()
 
