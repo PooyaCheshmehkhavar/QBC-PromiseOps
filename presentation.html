@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromiseOps — ارائه جامع معماری، روند ساخت و چرایی تصمیمات مهندسی</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.3);
+      --secondary: #818cf8;
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Vazirmatn", "Shabnam", "Segoe UI", Roboto, Tahoma, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(129, 140, 248, 0.15) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(15, 23, 42, 0.8) 0px, transparent 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #progress-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 100;
+    }
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.3s ease;
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 32px;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-shadow: 0 0 15px var(--primary-glow);
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--primary);
+    }
+    .header-info {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    main {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 48px;
+    }
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 30px 60px;
+      opacity: 0;
+      transform: translateX(40px) scale(0.98);
+      pointer-events: none;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .slide-title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff 0%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .slide-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 22px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p, .card li {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+    .card ul {
+      list-style-type: none;
+      padding-right: 4px;
+    }
+    .card li {
+      position: relative;
+      padding-right: 20px;
+      margin-bottom: 8px;
+    }
+    .card li::before {
+      content: "✦";
+      position: absolute;
+      right: 0;
+      color: var(--primary);
+      font-size: 0.8rem;
+    }
+
+    /* The WHY Box */
+    .why-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.1);
+      border-right: 3px solid var(--accent);
+      font-size: 0.88rem;
+      color: #a7f3d0;
+      line-height: 1.5;
+    }
+    .why-box strong {
+      color: #34d399;
+    }
+
+    pre {
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+    code { font-family: inherit; }
+    .inline-code {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.85em;
+      color: var(--primary);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .pill-blue { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .pill-purple { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 32px;
+      background: rgba(15, 23, 42, 0.8);
+      border-top: 1px solid var(--card-border);
+      z-index: 50;
+    }
+    .controls { display: flex; align-items: center; gap: 12px; }
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .slide-counter { font-size: 1rem; font-weight: 700; color: var(--text-muted); }
+
+    .cover-content { text-align: center; max-width: 900px; margin: 0 auto; }
+    .cover-title {
+      font-size: 3.2rem;
+      font-weight: 900;
+      margin-bottom: 20px;
+      line-height: 1.25;
+      background: linear-gradient(135deg, #ffffff 0%, #38bdf8 50%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .authors-box { display: flex; justify-content: center; gap: 28px; margin-top: 36px; }
+    .author-card {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px 30px;
+      text-align: center;
+    }
+    .author-name { font-size: 1.2rem; font-weight: 700; color: var(--text-main); }
+    .author-role { font-size: 0.9rem; color: var(--primary); margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+  <div id="progress-container">
+    <div id="progress-bar"></div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <span>PromiseOps</span>
+      <span class="badge">MLOps Bootcamp · Group 3</span>
+    </div>
+    <div class="header-info" id="header-topic">
+      ارائه جامع فنی و چرایی تصمیمات مهندسی
+    </div>
+  </header>
+
+  <main id="slide-deck">
+
+    <!-- SLIDE 1: COVER -->
+    <div class="slide active" data-topic="معرفی">
+      <div class="cover-content">
+        <span class="badge" style="font-size: 1rem; padding: 6px 16px; margin-bottom: 20px; display: inline-block;">MLOps Production Architecture</span>
+        <h1 class="cover-title">PromiseOps: کالبدشکافی ساخت API و مدل</h1>
+        <p class="slide-subtitle" style="font-size: 1.25rem;">
+          بررسی گام‌به‌گام خط‌لوله‌ها، سناریوهای خرابی پروداکشن، و چرایی هر تصمیم فنی (The WHY)
+        </p>
+
+        <div class="authors-box">
+          <div class="author-card">
+            <div class="author-name">پویا چشمه‌خاور</div>
+            <div class="author-role">توسعه‌دهنده API، امنیت همزمانی و مانیتورینگ</div>
+            <div style="font-size: 0.8rem; color: #64748b; margin-top: 4px;">qbc13-g03-01</div>
+          </div>
+          <div class="author-card">
+            <div class="author-name">درسا فرزانه قصری</div>
+            <div class="author-role">معمار یادگیری ماشین، ارکستراسیون و حاکمیت مدل</div>
+            <div style="font-size: 0.8rem; color: #64748b; margin-top: 4px;">qbc13-g03-05</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: BIG PICTURE -->
+    <div class="slide" data-topic="معماری کلان">
+      <h2 class="slide-title">۱. معماری کلان و فلسفه طراحی پلتفرم</h2>
+      <p class="slide-subtitle">سیستم پیش‌بینی تاخیر سفارش‌ها با رویکرد پروداکشن، تغییرناپذیری (Immutability) و پایش پیوسته</p>
+      
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">🚀 FastAPI Serving Layer</div>
+          <ul>
+            <li>سرویس بدون‌حالت با ۲ رپلیکا در پروداکشن (HPA تا ۳).</li>
+            <li>مسیر مدرن <span class="inline-code">/v1/predict</span> و سنتی <span class="inline-code">/predict</span>.</li>
+            <li>پایش پرومتیوس و لاگ‌های تمیز JSON روی stdout.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی:</strong> پادهای سرور کاملاً Stateless هستند تا بار ترافیک با HPA بدون تداخل سشن تقسیم شود.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🐘 PostgreSQL 16 &amp; Storage</div>
+          <ul>
+            <li>طراحی اسکیما نسخه ۴ با ۱۵ جدول جامع.</li>
+            <li>ثبت اسنپ‌شات پیش‌بینی‌ها بدون امکان جعل یا تغییر.</li>
+            <li>مدیریت قرنطینه بچ‌های داده نامعتبر (<span class="inline-code">quarantine</span>).</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی:</strong> حفظ رکوردهای اسنپ‌شات واقعی جهت ممیزی و جلوگیری از پیش‌بینی‌های ساختگی گذشته.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⚙️ Airflow, MLflow &amp; K8s</div>
+          <ul>
+            <li>اینجکشن داده با زمان تاریخی شرکت (<span class="inline-code">company_as_of</span>).</li>
+            <li>آموزش مدل در قالب Kubernetes Job ایزوله.</li>
+            <li>چرخه اتوماتیک ارتقا (<span class="inline-code">promotion.py</span>) در رجیستری.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی:</strong> تغییر مدل در رجیستری هرگز مستقیماً پادهای پروداکشن را تغییر نمی‌دهد (تغییرناپذیری ایمیج داکر).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: API STEP 1 - AUTH & CONCURRENCY -->
+    <div class="slide" data-topic="API: امنیت و قفل همزمانی">
+      <h2 class="slide-title">۲. روند ساخت API: امنیت احراز هویت و قفل همزمانی</h2>
+      <p class="slide-subtitle">چگونه حملات رمزارزی و مسابقه همزمانی را در کلاینت‌های موازی مهار کردیم؟</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">۱. احراز هویت با زمان ثابت (Timing Attacks)</div>
+          <pre><code>def validate_header(api_key: str | None):
+    expected_key = os.getenv("PROMISEOPS_API_KEY")
+    if not expected_key or not api_key:
+        return False
+    return secrets.compare_digest(api_key, expected_key)</code></pre>
+          <div class="why-box">
+            <strong>چرایی استفاده از compare_digest:</strong> عملگر ساده <span class="inline-code">==</span> با اولین کاراکتر غلط متوقف می‌شود و زمان پاسخ تغییر می‌کند. مهاجم با سنجش نانوثانیه‌ای می‌تواند کلید را هک کند؛ این تابع زمان مقایسه را همیشه ثابت نگه می‌دارد.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">۲. کنترل همزمانی با Advisory Lock و Idempotency</div>
+          <pre><code>lock_key = "prediction:" + req_id
+connection.execute(
+    "SELECT pg_advisory_lock(hashtextextended(%s, 0))", 
+    (lock_key,)
+)
+# تراکنش Repeatable Read و بررسی request_id موجود...</code></pre>
+          <div class="why-box">
+            <strong>چرایی استفاده از قفل ادوایزری:</strong> در صورت ارسال همزمان دو درخواست یکسان توسط کلاینت (یا Retry شبکه)، قفل درخواست دوم را معطل نگه می‌دارد تا اولی Commit شود و سپس بدون محاسبه مجدد، همان پاسخ ۲۰۰ را پس می‌دهد.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: API STEP 2 - CONNECTION POOL & CACHING -->
+    <div class="slide" data-topic="API: استخر اتصال و کش">
+      <h2 class="slide-title">۳. روند ساخت API: مهار طوفان اتصال و کش هوشمند</h2>
+      <p class="slide-subtitle">حل بحران Connect Storm و کاهش لتنسی به زیر ۱۱ میلی‌ثانیه در تست بار</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">استخر اتصالات دیتابیس (<span class="inline-code">ConnectionPool</span>)</div>
+          <ul>
+            <li>ایجاد استخر با سقف ۸ کانکشن فعال (<span class="inline-code">max_size=8</span>).</li>
+            <li>کنترل صف درخواست‌ها با <span class="inline-code">threading.BoundedSemaphore</span>.</li>
+            <li>آزادسازی قطعی قفل ادوایزری در بلاک <span class="inline-code">finally</span>.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی:</strong> در تست بار با ۲۰ ریکوئست بر ثانیه، باز کردن ۲۰ کانکشن در ثانیه دیتابیس را با خطای <span class="inline-code">too many clients</span> قطع می‌کرد. استخر کانکشن‌ها را باز نگه می‌دارد و سربار Handshake را ۹۵٪ کاهش داد.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">کش جدول فیچرهای تاریخی در حافظه</div>
+          <ul>
+            <li>ساخت یک‌باره جدول فیچرهای منجمد در حافظه RAM به ازای <span class="inline-code">(as_of, lineage)</span>.</li>
+            <li>Slice کردن سفارش‌های درخواستی در حافظه با لتنسی زیر ۱۱ میلی‌ثانیه.</li>
+            <li>بررسی اکید و پیوسته <span class="inline-code">dataset_identity</span> جهت رفتار Fail-closed.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی:</strong> محاسبه مجدد فیچرهای تاریخی روی تک‌تک ریکوئست‌ها باعث تاخیر ۲ ثانیه‌ای برای هر سفارش می‌شد! کش کردن جدول در رم، تاخیر را از ۲ ثانیه به ۱۱ میلی‌ثانیه رساند.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: API STEP 3 - PROBES & METRICS -->
+    <div class="slide" data-topic="API: پروب‌ها و مانیتورینگ">
+      <h2 class="slide-title">۴. روند ساخت API: مشاهده‌پذیری و تفکیک Probeها</h2>
+      <p class="slide-subtitle">چرا پروب‌های کوبرنتیز و متریک‌های پرومتئوس به این شیوه مهندسی شدند؟</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">تفکیک پروب‌های <span class="inline-code">/healthz</span> و <span class="inline-code">/readyz</span></div>
+          <ul>
+            <li><strong><span class="inline-code">/healthz</span> (Liveness):</strong> فقط بررسی زنده بودن وب‌سرور (بدون اتصال به دیتابیس).</li>
+            <li><strong><span class="inline-code">/readyz</span> (Readiness):</strong> بررسی بارگذاری مدل و اجرای <span class="inline-code">SELECT 1</span> در دیتابیس.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی تفکیک:</strong> اگر دیتابیس به مدت ۳ ثانیه قطع شود، اندپوینت <span class="inline-code">readyz</span> کد ۵۰۳ می‌دهد تا ترافیک کاربر قطع شود، اما <span class="inline-code">healthz</span> کد ۲۰۰ می‌دهد تا کوبرنتیز پادها را ریستارت (CrashLoopBackOff) نکند.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">مانیتورینگ بازآموزی و لاگینگ بدون نشت</div>
+          <ul>
+            <li>رفرش گیج <span class="inline-code">promiseops_retraining_required</span> هر ۶۰ ثانیه از دیتابیس.</li>
+            <li>لاگ‌های تمیز ساخت‌یافته JSON روی stdout پاد.</li>
+            <li>فیلتر کردن نام فیچرهای ۳۲گانه در پرومتئوس.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی:</strong> سرور API نباید به MLflow وصل شود (کوپلینگ سست). همچنین لاگ‌ها هرگز Connection String یا توکن‌ها را ثبت نمی‌کنند تا امنیت پروداکشن حفظ شود.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: MODEL STEP 1 - ALGORITHM & FEATURES -->
+    <div class="slide" data-topic="مدل: الگوریتم و فیچرها">
+      <h2 class="slide-title">۵. روند ساخت مدل: الگوریتم و مهندسی ۳۲ فیچر</h2>
+      <p class="slide-subtitle">چرا رگرسیون لجستیک ۳۲-فیچره بر شبکه‌های عصبی و درخت‌های پیچیده ترجیح داده شد؟</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">الگوریتم Logistic Regression</div>
+          <ul>
+            <li>مدل چمپیون نهایی: <span class="inline-code">logistic_regression-52d3211cb171</span>.</li>
+            <li>سرعت استنباط فوق‌سریع در حد کسری از میلی‌ثانیه با ضرب ماتریسی.</li>
+            <li>خروجی کالیبره‌شده احتمالات و حداقل مصرف رم/CPU در پاد.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی:</strong> کسب‌وکار به احتمال واقعی تاخیر نیاز دارد. رگرسیون لجستیک خطای Brier Score پایینی دارد و در پادهای محدود منابع Kubernetes تاخیر P95 را بسیار پایین نگه می‌دارد.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">ترکیب قدرتمند ۳۲ فیچر گسترش‌یافته</div>
+          <ul>
+            <li>ویژگی‌های سفارش (تعداد آیتم، وزن، مبلغ کل، اقساط).</li>
+            <li>ویژگی‌های جغرافیایی (مسیرهای استانی فروشنده-مشتری).</li>
+            <li>ویژگی‌های سابقه فروشنده و میانگین‌های متحرک ۷ روز اخیر.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی مهندسی ۳۲ فیچر:</strong> ترکیب این فیچرها توان تفکیک مدل خطی را بدون ایجاد Overfitting به حداکثر رساند و تمام معیارهای گیت Recall و PR-AUC را با موفقیت پاس کرد.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: MODEL STEP 2 - CHRONOLOGY GUARD & CUTOFFS -->
+    <div class="slide" data-topic="مدل: سد زمانی و نشت داده">
+      <h2 class="slide-title">۶. روند ساخت مدل: سد انطباق زمانی و ممیزی نشت داده</h2>
+      <p class="slide-subtitle">چگونه از تقلب زمانی، مقایسه‌های Backdated و نشت اطلاعات آینده جلوگیری شد؟</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">کوهورت‌های Point-in-Time (عدم نشت داده)</div>
+          <ul>
+            <li>مرزبندی قطعی فیچرها با <span class="inline-code">train_end</span>، <span class="inline-code">validation_end</span> و <span class="inline-code">as_of</span>.</li>
+            <li>ممنوعیت کامل نگاه به آینده (Lookahead Bias).</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی:</strong> اگر در محاسبه نرخ تاخیر یک فروشنده، رکوردهای فردا یا ماه بعد لحاظ شود، مدل در زمان تست Recall عالی نشان می‌دهد اما در پروداکشن واقعی کارایی نخواهد داشت.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">سد زمانی چمپیون (<span class="inline-code">validate_champion_cutoffs</span>)</div>
+          <pre><code>for name in ("train_end", "validation_end", "as_of"):
+    if getattr(lineage, name) > getattr(cutoffs, name):
+        raise TrainingError("backdated champion comparison refused")</code></pre>
+          <div class="why-box">
+            <strong>چرایی توقف قبل از Fit:</strong> اگر چمپیون قبلی روی داده‌های آینده آموزش دیده باشد، مقایسه با کاندیدای بازه قبل ناعادلانه است. این تابع بلافاصله اجرا را FAILED می‌کند تا ساعت‌ها منابع GPU/CPU بیهوده مصرف نشوند.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: MODEL STEP 3 - MONITORING & MATURITY -->
+    <div class="slide" data-topic="مدل: مانیتورینگ و برچسب‌های دیررس">
+      <h2 class="slide-title">۷. روند ساخت مدل: مانیتورینگ و برچسب‌های دیررس</h2>
+      <p class="slide-subtitle">مدیریت سفارش‌های در راه و سنجش دریفت پایدار پیش از اعلام بازآموزی</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">مدیریت تاخیر برچسب‌ها (Label Maturity)</div>
+          <ul>
+            <li>سفارش‌های پستی بین ۳ تا ۳۰ روز بعد به مقصد می‌رسند.</li>
+            <li>سرکوب بازآموزی خودکار تا زمان رسیدن به حد نصاب <span class="inline-code">mature_orders</span>.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی سرکوب بازآموزی:</strong> اگر مانیتورینگ بلافاصله سفارش‌های دیروز را بررسی کند، سفارش‌هایی که در راه هستند را «تاخیرخورده» فرض کرده و مدل با داده‌های اشتباه بازآموزی می‌شود.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">دریفت پایدار در دو پنجره متوالی (Persistent Drift)</div>
+          <ul>
+            <li>سنجش دریفت آماری توزیع ویژگی‌ها (تست Kolmogorov-Smirnov).</li>
+            <li>الزام مشاهده دریفت در دو پنجره ۷ روزه متوالی.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی الزام دو پنجره:</strong> نوسانات کوتاه‌مدت (مثل تخفیفات یک‌روزه) نباید باعث هزینه سنگین بازآموزی مدل شوند؛ سیگنال بازآموزی تنها پس از اثبات تغییر دائمی رفتار صادر می‌شود.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: MODEL STEP 4 - PROMOTION LIFECYCLE -->
+    <div class="slide" data-topic="مدل: چرخه ارتقا در رجیستری">
+      <h2 class="slide-title">۸. چرخه ارتقای مدل در رجیستری (<span class="inline-code">promotion.py</span>)</h2>
+      <p class="slide-subtitle">چرا ارتقای مدل فقط در رجیستری MLflow است و مستقیماً روی پادها دیپلوی نمی‌شود؟</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">حاکمیت مدل بدون دخالت در پادهای زنده</div>
+          <ul>
+            <li>انتساب الیاس <span class="inline-code">champion</span> به نسخه جدید در MLflow Model Registry.</li>
+            <li>تگ زدن نسخه قبلی با عنوان <span class="inline-code">former_champion</span> (بدون حذف تاریخچه).</li>
+            <li>عدم فراخوانی Kubernetes یا Helm در ماژول ارتقا.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی تفکیک ارتقا از استقرار:</strong> طبق اصول MLOps پروداکشن، مدل مستقر در پادها درون ایمیج داکر بسته‌بندی شده و تغییرناپذیر (Immutable) است. تغییر مدل پروداکشن نیازمند تایید انسانی و پایپ‌لاین CD است، نه تغییر ناگهانی یک الیاس متغیر!
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">ارزیابی بر اساس مقادیر ثبت‌شده (No Re-scoring)</div>
+          <ul>
+            <li>بررسی دروازه‌های ارتقا (Recall floor، PR-AUC، و خطای Brier).</li>
+            <li>خواندن متریک‌های ثبت‌شده در ران به جای فراخوانی مجدد استنباط در Airflow.</li>
+          </ul>
+          <div class="why-box">
+            <strong>چرایی عدم ارزیابی مجدد:</strong> فرآیند ارزیابی یک‌بار توسط Worker با کوهورت اعتبارسنجی یکسان انجام و لاگ شده است؛ ارزیابی دوباره در زمان ارتقا باعث هدر رفتن منابع و احتمال ناهماهنگی در داده‌ها می‌شود.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: COMPARISON & COLLABORATION -->
+    <div class="slide" data-topic="همکاری تیمی">
+      <h2 class="slide-title">۹. تفکیک سهم مشارکت پویا و درسا در یک نگاه</h2>
+      <p class="slide-subtitle">هم‌افزایی تخصصی دو بال پروژه: سرویس‌دهی و امنیت در برابر یادگیری ماشین و حاکمیت داده</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">👨‍💻 پویا چشمه‌خاور (`qbc13-g03-01`)</div>
+          <ul>
+            <li><strong>API &amp; Security:</strong> معماری نسخه‌بندی <span class="inline-code">/v1/predict</span>، احراز هویت زمان ثابت و قفل ادوایزری همزمانی.</li>
+            <li><strong>Performance:</strong> نظارت بر استخر اتصالات و کش حافظه برای رسیدن به تاخیر ۱۱ میلی‌ثانیه.</li>
+            <li><strong>Observability:</strong> متریک‌های پرومتئوس، تفکیک پروب‌ها و لاگ‌های امن JSON.</li>
+            <li><strong>Reviews &amp; Audits:</strong> ممیزی MRهای !48، !60، !61، !62، !64 و کشف نشت توکن در Issue #27.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">👩‍💻 درسا فرزانه قصری (`qbc13-g03-05`)</div>
+          <ul>
+            <li><strong>ML Modeling:</strong> طراحی مدل رگرسیون لجستیک و مهندسی ۳۲ فیچر نقطه‌ای در زمان.</li>
+            <li><strong>Chronology Guard:</strong> سد انطباق زمانی چمپیون (<span class="inline-code">validate_champion_cutoffs</span>).</li>
+            <li><strong>Orchestration:</strong> ارتقای DAGهای Airflow به رویکرد Company-Time و اعتبارسنجی Readback در MLflow.</li>
+            <li><strong>Git Recovery:</strong> هدایت و مهار بحران حذف برنچ develop با ایجاد MR !63 و MR !64.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 11: SUMMARY & VERIFICATION -->
+    <div class="slide" data-topic="جمع‌بندی نهایی">
+      <h2 class="slide-title">۱۰. وضعیت نهایی و دستاوردهای پروژه PromiseOps</h2>
+      <p class="slide-subtitle">سیستم در کامل‌ترین و پایدارترین حالت عملیاتی آماده سرویس‌دهی است</p>
+
+      <div class="grid-3">
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 2.3rem; margin-bottom: 6px;">⚡</div>
+          <div class="card-title" style="justify-content: center;">کارایی شگفت‌انگیز</div>
+          <p>تاخیر پاسخگویی میانگین ۱۱ میلی‌ثانیه‌ای (بیش از ۳۵ برابر سریع‌تر از سقف مجاز ۵۰۰ میلی‌ثانیه‌ای SLA).</p>
+        </div>
+
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 2.3rem; margin-bottom: 6px;">🛡️</div>
+          <div class="card-title" style="justify-content: center;">امنیت و همزمانی</div>
+          <p>قفل ادوایزری، استخر اتصالات ایمن، احراز هویت زمان ثابت و سدهای نشت زمانی و داده‌ای در مدل.</p>
+        </div>
+
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 2.3rem; margin-bottom: 6px;">🟢</div>
+          <div class="card-title" style="justify-content: center;">استقرار پروداکشن</div>
+          <p>۲ پاد آماده در <span class="inline-code">g03-prod</span> با پایپ‌لاین‌های ۱۰۰٪ سبز روی آخرین کامیت برنچ <span class="inline-code">main</span>.</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 28px; text-align: center; color: var(--text-muted); font-size: 0.95rem;">
+        آخرین تغییرات شاخه <span class="inline-code">main</span> (کامیت <span class="inline-code">fa2400e</span>) پول شد؛ تمام بخش‌ها تست‌شده و مستند هستند.
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="controls">
+      <button class="btn" id="prev-btn" onclick="prevSlide()">❮ قبلی</button>
+      <button class="btn" id="next-btn" onclick="nextSlide()">بعدی ❯</button>
+      <button class="btn" onclick="toggleFullscreen()">⛶ تمام‌صفحه</button>
+    </div>
+
+    <div class="slide-counter">
+      <span id="current-slide">1</span> / <span id="total-slides">11</span>
+    </div>
+  </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const progressBar = document.getElementById('progress-bar');
+    const currentSlideEl = document.getElementById('current-slide');
+    const totalSlidesEl = document.getElementById('total-slides');
+    const headerTopicEl = document.getElementById('header-topic');
+    let currentIndex = 0;
+
+    totalSlidesEl.textContent = slides.length;
+
+    function updateSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === index);
+      });
+      currentIndex = index;
+      currentSlideEl.textContent = index + 1;
+      const progress = ((index + 1) / slides.length) * 100;
+      progressBar.style.width = `${progress}%`;
+      const topic = slides[index].getAttribute('data-topic');
+      headerTopicEl.textContent = topic ? `سرفصل: ${topic}` : "PromiseOps Presentation";
+    }
+
+    function nextSlide() {
+      if (currentIndex < slides.length - 1) updateSlide(currentIndex + 1);
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) updateSlide(currentIndex - 1);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'PageDown' || e.key === ' ') nextSlide();
+      else if (e.key === 'ArrowRight' || e.key === 'PageUp') prevSlide();
+      else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    });
+
+    let startX = 0;
+    window.addEventListener('touchstart', e => { startX = e.touches[0].clientX; });
+    window.addEventListener('touchend', e => {
+      const diffX = e.changedTouches[0].clientX - startX;
+      if (diffX > 50) prevSlide();
+      if (diffX < -50) nextSlide();
+    });
+
+    updateSlide(0);
+  </script>
+</body>
+</html>
